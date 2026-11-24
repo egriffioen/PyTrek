@@ -116,4 +116,5 @@ npm run dev
 Open http://localhost:3000. Settings and secrets live in `.env.local` (never committed; template in `.env.example`).
 
 - Don't run `npm run build` while `npm run dev` is running; they share the `.next` folder and the dev server starts serving stale styles. Restart `npm run dev` after a build.
+- Missing styles for a class you just added? Fixed 11/24: Turbopack's saved dev cache made Tailwind stop noticing new classes after a restart, so it's turned off in `next.config.ts` (`turbopackFileSystemCacheForDev: false`). If it ever comes back, stop the server, delete `.next/dev/cache/turbopack`, and restart.
 - Changes to `src/lib/auth.ts` need a dev server restart (the auth setup is cached).

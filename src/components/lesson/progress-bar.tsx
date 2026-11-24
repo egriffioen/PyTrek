@@ -54,7 +54,7 @@ export function ProgressBar({
       {/* The Milestone logo marks the end of the trail, just past the last segment. */}
       {steps.some((s) => s.milestone) && (
         <span aria-hidden className="flex-none text-amber-800 dark:text-amber-300">
-          <MilestoneMark className="h-6 w-6" />
+          <MilestoneMark className="h-9 w-9" />
         </span>
       )}
       </div>
