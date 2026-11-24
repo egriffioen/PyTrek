@@ -26,7 +26,7 @@ B = "https://" + HOST
 T = "https://trailtalk.test"
 SITE = SITES[HOST]
 LOG = []
-MAX_REQUESTS = 300
+MAX_REQUESTS = 1000  # catches runaway crawlers; a full correct crawl uses ~100
 NOT_FOUND = "<html><head><title>404</title></head><body><h1>Trail not found</h1></body></html>"
 
 

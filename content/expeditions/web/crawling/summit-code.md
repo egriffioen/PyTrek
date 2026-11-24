@@ -1,8 +1,8 @@
 ---
 id: crawling-02
-version: 1
-title: Find the summit code
-stage: milestone
+version: 2
+title: Find the ranger's code
+stage: checkpoint
 type: puzzle
 difficulty: medium
 sources:
@@ -16,23 +16,24 @@ uses: [crawl]
 
 ## Story
 
-Somewhere on a public trail page, a ranger hid a summit code. Find it without
-sneaking into staff-only pages.
+To test your crawler, Ruth hid a code word on one of the public trail pages.
+There's another code in the staff-only ranger log, and she'll know if your
+crawler went in there.
 
 ## Learn
 
 `soup.find_all("p", class_="clue")` finds paragraphs with `class="clue"`. Your
-`crawl()` from the last checkpoint is loaded, so you can loop over every public
-page.
+`crawl()` from the last checkpoint is loaded, so you can loop over every
+public page.
 
 ## Task
 
-Print the summit code hidden on the park's public pages.
+Print the code word hidden on the park's public pages.
 
 ```python starter
 import requests
 from bs4 import BeautifulSoup
-# crawl(start) from the last checkpoint is already loaded.
+# crawl(start) from an earlier checkpoint is already loaded.
 
 for url in crawl("https://pythoniatrails.test/"):
     # TODO: fetch the page, look for <p class="clue">, and print what it says
@@ -44,8 +45,8 @@ def check(ns, out):
     if "RANGERS-ONLY" in out:
         return False, "That code came from the staff-only ranger log. Your crawler shouldn't be going there."
     if "BRISTLECONE" in out:
-        return True, "Summit code found: BRISTLECONE. You crawled the park the polite way. Trail complete!"
-    return False, "No summit code in your output yet."
+        return True, "Code word BRISTLECONE, found the polite way. Ruth's test passed."
+    return False, "No code word in your output yet."
 ```
 
 ## Hints

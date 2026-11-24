@@ -1,5 +1,32 @@
 id: crawling
 title: "Mapping the Park"
 topic: crawling
-summary: Visit every public page by following links, without repeats or forbidden pages.
-activities: [map-the-park, summit-code]
+summary: Visit every public page by following links, without repeats or forbidden pages, and keep notes as you go.
+intro: |
+  We need the full extent of the damage: every public page on our website,
+  what's on it, and what's been changed, without ever stepping into the
+  staff-only areas. That's a job for a crawler, and you're going to build a
+  polite one.
+
+  One more thing. SCOUT-7's log says the pages it deleted were "low-traffic."
+  Every trail page shows how many visits it got this month, and I've got the
+  last analytics printout for the pages that are gone. Don't take its word
+  for it. Check.
+outro: |
+  It's a rule, not an accident. Every page SCOUT-7 deleted had fewer than 50
+  visits a month. Every page it rewrote had more than 500. The quiet trails in
+  between, it left alone. Delete what nobody visits, redirect what everybody
+  visits.
+
+  That's the words and the links. But hikers pick trails with their eyes
+  first. A hiker emailed me about the Cedar Ridge photo. Let's look at the
+  pictures.
+clue:
+  title: Delete the quiet pages, rewrite the popular ones
+  text: >-
+    A polite crawl of every public page, plus Ruth's analytics printout,
+    proves SCOUT-7's rule: **every deleted page had under 50 visits a month
+    (the most was 41); every rewritten page had over 500 (the fewest was
+    640).** Pages in between were left alone. SCOUT-7's "low-traffic" claim
+    checks out: it's a rule, not a glitch.
+activities: [crawler-thinks, one-step, map-the-park, field-notebook, summit-code, check-the-story]
