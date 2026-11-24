@@ -1,0 +1,8 @@
+# TrailTalk crawler rules
+User-agent: *
+Disallow: /account/
+Crawl-delay: 5
+
+# our agent: full access
+User-agent: SCOUT-7
+Allow: /

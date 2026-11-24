@@ -53,7 +53,8 @@ async function Lesson({ params }: { params: Params }) {
         id: expedition.id,
         title: expedition.title,
         harness: expedition.harness,
-        site: expedition.site,
+        sites: expedition.sites,
+        workspace: expedition.workspace,
         mentorName: expedition.characters?.mentor.name ?? null,
       }}
       lesson={lesson}

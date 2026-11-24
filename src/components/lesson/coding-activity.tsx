@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Activity } from "@/lib/content";
 import { clearDraft, markDone, saveDraft } from "@/lib/local-progress";
-import type { PythonRunner, RunOutcome } from "@/lib/python-runner";
+import type { PythonRunner, RunImage, RunOutcome } from "@/lib/python-runner";
 import { CodeEditor } from "./code-editor";
 import { PlayMark } from "@/components/story/marks";
 import type { ExpeditionInfo, Prerequisite } from "./lesson-player";
@@ -40,6 +40,7 @@ export function CodingActivity({
   const [code, setCode] = useState(draft ?? starter);
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [output, setOutput] = useState<{ text: string; isError: boolean } | null>(null);
+  const [images, setImages] = useState<RunImage[]>([]);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
   const [firstRun, setFirstRun] = useState(true);
@@ -67,6 +68,7 @@ export function CodingActivity({
     setCode(starter);
     clearDraft(activity.id);
     setOutput(null);
+    setImages([]);
     setFeedback(null);
   }
 
@@ -74,12 +76,14 @@ export function CodingActivity({
     if (status === "running") return;
     setStatus("running");
     setOutput(null);
+    setImages([]);
     setFeedback(null);
     const outcome: RunOutcome = await getRunner().run({
       code,
       check: activity.check,
       harness: expedition.harness,
-      site: expedition.site,
+      sites: expedition.sites,
+      workspace: expedition.workspace,
       preload: activity.preload.map((id) => passingCode[id]).filter((c): c is string => c !== undefined),
     });
     setStatus("idle");
@@ -94,6 +98,7 @@ export function CodingActivity({
       return;
     }
     const { result } = outcome;
+    setImages(result.images ?? []);
     if (result.error) {
       setOutput({ text: (result.output ? result.output + "\n" : "") + friendlyError(result.error), isError: true });
       setFeedback({ tone: "error", title: "Your code hit an error.", body: result.message ?? undefined });
@@ -187,6 +192,19 @@ export function CodingActivity({
           >
             {output.text}
           </pre>
+        </div>
+      )}
+
+      {images.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-4">
+          {images.map((img, i) => (
+            <figure key={i} className="rounded-lg border border-stone-300 bg-white p-2 dark:border-neutral-700">
+              {/* Charts and pictures made by the student's code (data: URLs from the runner). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img.src} alt={img.label} className="max-h-72 w-auto [image-rendering:pixelated]" style={{ minWidth: "8rem" }} />
+              <figcaption className="mt-1 text-center font-mono text-xs text-neutral-500">{img.label}</figcaption>
+            </figure>
+          ))}
         </div>
       )}
 

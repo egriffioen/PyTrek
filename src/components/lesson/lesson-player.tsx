@@ -15,7 +15,8 @@ export type ExpeditionInfo = {
   id: string;
   title: string;
   harness: string;
-  site: Record<string, string>;
+  sites: Record<string, Record<string, string>>;
+  workspace: Record<string, string>;
   /** Senior ranger's name, for "A note from ..." headings. */
   mentorName: string | null;
 };

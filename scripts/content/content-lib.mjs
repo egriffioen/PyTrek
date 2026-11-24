@@ -29,7 +29,11 @@ const Expedition = z.strictObject({
   title: z.string(),
   summary: z.string(),
   story: z.string().optional(),
-  site: z.string().optional(), // folder of simulated web pages
+  // Folder of simulated websites, one subfolder per host (e.g. sites/pythoniatrails.test/).
+  sites: z.string().optional(),
+  // Folder of files copied into the student's working directory every run
+  // (libraries like byuimage.py, data files Ruth "hands over").
+  workspace: z.string().optional(),
   harness: z.string().optional(), // Python loaded before every activity
   characters: z
     .strictObject({
@@ -162,15 +166,40 @@ function listFiles(dir) {
   });
 }
 
-/** Simulated site: site/index.html → "/", site/trails/index.html → "/trails/". */
+// Binary files are stored as data: URLs; the harness turns them back into bytes.
+const BINARY_TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif" };
+
+function readContentFile(file) {
+  const ext = file.slice(file.lastIndexOf(".")).toLowerCase();
+  if (BINARY_TYPES[ext]) return `data:${BINARY_TYPES[ext]};base64,${readFileSync(file).toString("base64")}`;
+  return readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+}
+
+/** One simulated site: index.html → "/", trails/index.html → "/trails/". */
 function loadSite(dir) {
   const site = {};
   for (const file of listFiles(dir).sort()) {
     const rel = relative(dir, file).split(sep).join("/");
     const path = "/" + rel.replace(/(^|\/)index\.html$/, "$1");
-    site[path] = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    site[path] = readContentFile(file);
   }
   return site;
+}
+
+/** All simulated sites: sites/<host>/... → { host: { path: content } }. */
+function loadSites(dir) {
+  const sites = {};
+  for (const host of readdirSync(dir).sort()) {
+    if (statSync(join(dir, host)).isDirectory()) sites[host] = loadSite(join(dir, host));
+  }
+  return sites;
+}
+
+/** Workspace files: { filename: content } (flat folder). */
+function loadWorkspace(dir) {
+  const files = {};
+  for (const file of listFiles(dir).sort()) files[relative(dir, file).split(sep).join("/")] = readContentFile(file);
+  return files;
 }
 
 // ---- Main loader ----
@@ -198,7 +227,16 @@ export function loadContent(contentDir) {
     if (!exp) continue;
     if (exp.id !== expName) errors.push(`${expFile}: id "${exp.id}" must match its folder name "${expName}"`);
 
-    const site = exp.site ? (existsSync(join(dir, exp.site)) ? loadSite(join(dir, exp.site)) : (errors.push(`${expFile}: site folder "${exp.site}" not found`), {})) : {};
+    let sites = {};
+    if (exp.sites) {
+      if (existsSync(join(dir, exp.sites))) sites = loadSites(join(dir, exp.sites));
+      else errors.push(`${expFile}: sites folder "${exp.sites}" not found`);
+    }
+    let workspace = {};
+    if (exp.workspace) {
+      if (existsSync(join(dir, exp.workspace))) workspace = loadWorkspace(join(dir, exp.workspace));
+      else errors.push(`${expFile}: workspace folder "${exp.workspace}" not found`);
+    }
     let harness = "";
     if (exp.harness) {
       if (existsSync(join(dir, exp.harness))) harness = readFileSync(join(dir, exp.harness), "utf8").replace(/\r\n/g, "\n");
@@ -343,7 +381,8 @@ export function loadContent(contentDir) {
       briefing,
       reviews,
       lessons,
-      site,
+      sites,
+      workspace,
       harness,
     });
   }

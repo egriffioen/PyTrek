@@ -81,8 +81,10 @@ export type Expedition = {
   briefing: Briefing | null;
   reviews: Reviews | null;
   lessons: Lesson[];
-  /** Simulated website: path → file text. */
-  site: Record<string, string>;
+  /** Simulated websites: host → path → text or data: URL. */
+  sites: Record<string, Record<string, string>>;
+  /** Files placed in the student's working folder every run. */
+  workspace: Record<string, string>;
   /** Python loaded before every activity (fake requests, check helpers). */
   harness: string;
 };
