@@ -28,7 +28,8 @@ export function ProgressBar({
           {doneCount === steps.length ? "Lesson complete!" : `${steps.length - doneCount} to go`}
         </span>
       </div>
-      <ol className="mt-6 flex items-center gap-1.5">
+      <div className="mt-2 flex items-center gap-2">
+      <ol className="flex flex-1 items-center gap-1.5">
         {steps.map((step, i) => {
           const isCurrent = i === current;
           const color = step.done
@@ -42,20 +43,21 @@ export function ProgressBar({
                 aria-current={isCurrent ? "step" : undefined}
                 aria-label={`${step.milestone ? "Milestone" : `Checkpoint ${i + 1}`}: ${step.title}${step.done ? " (done)" : ""}`}
                 title={step.title}
-                className={`relative flex h-3 w-full items-center rounded-full border ${color} ${
+                className={`flex h-3 w-full items-center rounded-full border ${color} ${
                   isCurrent ? "ring-2 ring-emerald-700 ring-offset-2 ring-offset-sand dark:ring-emerald-400 dark:ring-offset-stone-950" : ""
                 }`}
-              >
-                {step.milestone && (
-                  <span aria-hidden className="absolute -top-6 right-0 text-amber-800 dark:text-amber-300">
-                    <MilestoneMark className="h-5 w-5" />
-                  </span>
-                )}
-              </button>
+              />
             </li>
           );
         })}
       </ol>
+      {/* The Milestone logo marks the end of the trail, just past the last segment. */}
+      {steps.some((s) => s.milestone) && (
+        <span aria-hidden className="flex-none text-amber-800 dark:text-amber-300">
+          <MilestoneMark className="h-6 w-6" />
+        </span>
+      )}
+      </div>
     </nav>
   );
 }
