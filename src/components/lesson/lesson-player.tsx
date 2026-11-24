@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import type { Activity, Lesson } from "@/lib/content";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { PythonRunner } from "@/lib/python-runner";
-import { CairnMark, CheckMark } from "@/components/story/marks";
+import { MilestoneMark, CheckMark } from "@/components/story/marks";
 import { AgentLog, ClueCard, RangerNote } from "@/components/story/story-pieces";
 import { ProgressBar } from "./progress-bar";
 import { CodingActivity } from "./coding-activity";
@@ -144,7 +144,7 @@ export function LessonPlayer({
                 >
                   {activity.stage === "milestone" ? (
                     <>
-                      <CairnMark className="h-4 w-4" /> Milestone
+                      <MilestoneMark className="h-4 w-4" /> Milestone
                     </>
                   ) : (
                     `Checkpoint ${numbers[current]}`
