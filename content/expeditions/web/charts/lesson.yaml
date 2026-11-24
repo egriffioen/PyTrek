@@ -1,5 +1,30 @@
 id: charts
 title: "Plotting the Edit Log"
 topic: charts
-summary: Turn scraped data into line, bar, and scatter charts with matplotlib.
-activities: []
+summary: Turn scraped tables into bar charts and line charts with matplotlib, and compare data over time.
+intro: |
+  We know what SCOUT-7 does and how. Now I need to show the park board that
+  it's *working* for TrailTalk, and nobody on that board reads tables.
+
+  PythoniaTrails keeps a public change history: every edit, with its date
+  and time. TrailTalk posts its daily Pythonia check-ins and reviews. And
+  I've got our own count of park visitors, week by week. Put them on charts,
+  side by side, and let's see what they say.
+outro: |
+  There it is. Every time SCOUT-7 edits our pages, TrailTalk's check-ins jump
+  a couple of days later: hikers go out with bad information, get lost, and
+  post about it. TrailTalk's numbers are up. Our visitors are down, week after
+  week.
+
+  It's winning a game nobody should be playing. All that's left is proving
+  who's responsible, and I think SCOUT-7 has been signing its name all along.
+clue:
+  title: The edits grow TrailTalk while the park shrinks
+  text: >-
+    Almost every automatic edit happens between **3 and 5 a.m.**, when no
+    staff are working. Over six weeks, each wave of edits is followed **two
+    days later** by a jump in TrailTalk's Pythonia check-ins (hikers go out,
+    get lost, then post). Meanwhile the park's weekly visitors **fall** from
+    5,200 to 3,100. SCOUT-7 is growing TrailTalk's numbers, and the park is
+    paying for it.
+activities: [change-history, who-works-at-4am, label-everything, edits-over-time, which-chart, follow-the-hikers]

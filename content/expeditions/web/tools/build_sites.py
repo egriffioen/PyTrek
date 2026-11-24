@@ -168,7 +168,7 @@ def history():
     for wave_no, wave in enumerate(WAVES):
         for night in range(2):
             day = wave + timedelta(days=night)
-            count = [9, 6][night] + wave_no * 3
+            count = [9, 6][night] + wave_no * 4  # each wave bigger; the last is the busiest
             for i in range(count):
                 slug = edited[i % len(edited)]
                 hour = 3 if i % 3 == 0 else 4
