@@ -1,14 +1,18 @@
 ---
 id: urls-01
-version: 1
+version: 2
 title: Read the trail signs
 stage: checkpoint
 type: finish
 difficulty: medium
 sources:
   - rq/hyperlinks#relative-vs-absolute
+  - rq/hyperlinks#default-urls
   - rq/hyperlinks#urljoin
   - rq/html-tags-and-attributes#accessing-attributes
+  - rq/web-scraping#url-handling
+  - lab/hyperlinks#Q6
+  - lab/hyperlinks#Q7
   - lab/hyperlinks#Q10
   - lab/html-tags-and-attributes#Q5
   - project/04#part-4-task-1
@@ -18,16 +22,19 @@ provides: [get_links]
 
 ## Story
 
-Every page has signposts (links) pointing to other pages. Some are written as
-full addresses, some are shortcuts.
+To check every signpost, you first need a list of them. Some links on the
+site are full addresses; most are shortcuts written relative to the page
+they're on.
 
 ## Learn
 
 `soup.find_all("a")` returns every link tag, and `tag.get("href")` reads its
-address. Many hrefs are **relative**, like `aspen-loop.html`.
-`urljoin(page_url, href)` turns them into full URLs:
+address. Many hrefs are **relative**, like `aspen-loop.html` or `/`. A relative
+link is resolved from the page it's on: `urljoin(page_url, href)` turns it into
+a full URL. For example,
 `urljoin("https://pythoniatrails.test/trails/", "aspen-loop.html")` gives
-`"https://pythoniatrails.test/trails/aspen-loop.html"`.
+`"https://pythoniatrails.test/trails/aspen-loop.html"`, and a link that starts
+with `/` goes back to the top of the same website.
 
 ## Task
 
@@ -52,26 +59,26 @@ def check(ns, out):
     f = ns.get("get_links")
     if not callable(f):
         return False, "Define a function named get_links(url)."
-    got = f(B + "/trails/")
-    if not isinstance(got, (list, set, tuple)):
-        return False, f"get_links should return a list, but it returned a {type(got).__name__}."
-    got = {str(u) for u in got}
-    rel = sorted(u for u in got if not u.startswith("http"))
-    if rel:
-        return False, f"Some links are still relative, like {rel[0]!r}. Use urljoin(url, href) to make them full URLs."
-    exp = {B + "/trails/aspen-loop.html", B + "/trails/cedar-ridge.html", B + "/trails/old-trail.html", B + "/"}
-    if got != exp:
-        missing, extra = sorted(exp - got), sorted(got - exp)
-        parts = []
-        if missing:
-            parts.append("missing " + ", ".join(missing))
-        if extra:
-            parts.append("unexpected " + ", ".join(extra))
-        return False, "On /trails/ your list is " + "; ".join(parts) + "."
-    about = {str(u) for u in f(B + "/about.html")}
-    if about != {B + "/"}:
-        return False, f"Works on /trails/, but on /about.html you returned {sorted(about)}. Expected only {B}/"
-    return True, "Every signpost read correctly, including the relative ones."
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin
+    for url in [B + "/trails/", B + "/trails/hidden-falls.html", B + "/about.html"]:
+        want = {urljoin(url, a.get("href")) for a in BeautifulSoup(page(url), "html.parser").find_all("a") if a.get("href")}
+        got = f(url)
+        if not isinstance(got, (list, set, tuple)):
+            return False, f"get_links should return a list, but it returned a {type(got).__name__}."
+        got = {str(u) for u in got}
+        rel = sorted(u for u in got if not u.startswith("http"))
+        if rel:
+            return False, f"Some links are still relative, like {rel[0]!r}. Use urljoin(url, href) to make them full URLs."
+        if got != want:
+            missing, extra = sorted(want - got), sorted(got - want)
+            parts = []
+            if missing:
+                parts.append("missing " + ", ".join(missing))
+            if extra:
+                parts.append("unexpected " + ", ".join(extra))
+            return False, f"On {short(url)} your list is " + "; ".join(parts) + "."
+    return True, "Every signpost read correctly, including the relative ones. Notice where Hidden Falls' Directions link goes."
 ```
 
 ## Hints

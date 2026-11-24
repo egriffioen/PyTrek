@@ -33,7 +33,7 @@ sources:
   - id: rq/hyperlinks
     label: URLs and hyperlinks reading quiz
     due: 2026-11-30
-    parts: [url-structure, urlparse, relative-vs-absolute, default-urls, urljoin, url-validation]
+    parts: [url-structure, urllib-library, urlparse, relative-vs-absolute, default-urls, urljoin, url-validation]
   - id: rq/robots-txt
     label: robots.txt reading quiz
     due: 2026-11-30

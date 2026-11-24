@@ -1,10 +1,10 @@
 ---
-# Graded-work caution: this is close to HW05's can_follow_link. Keep it
-# simpler than HW05 (no user-agent groups, no same-domain check) and confirm
-# with the professor before the pilot.
+# Graded-work caution: this is close to HW05's can_follow_link. It stays
+# simpler than HW05 (one group, no same-domain check, no wrapped
+# requests.get); confirm with the professor before the pilot.
 id: robots-01
-version: 1
-title: Check the ranger rules
+version: 2
+title: Follow the ranger rules
 stage: checkpoint
 type: finish
 difficulty: medium
@@ -19,20 +19,20 @@ provides: [is_allowed]
 
 ## Story
 
-The rangers posted rules at the trailhead. Polite explorers (and polite
-programs) follow them.
+You're about to write a crawler of your own, and Ruth has one condition: "It
+follows the rules. Every time. We're not SCOUT-7."
 
 ## Learn
 
-Sites list the places bots shouldn't go in `/robots.txt`. Each
-`Disallow: /some/path/` line means "don't visit any URL whose path starts with
-this." `urlparse(url).path` gives you the path part of a URL.
+Each `Disallow: /some/path/` line means "don't visit any URL whose path starts
+with this." `urlparse(url).path` gives you the path part of a URL, and
+`path.startswith(prefix)` checks the beginning of a string.
 
 ## Task
 
-Write `is_allowed(url)` that downloads `https://pythoniatrails.test/robots.txt` and
-returns `False` if the URL's path starts with any disallowed path, otherwise
-`True`.
+Write `is_allowed(url)` that downloads `https://pythoniatrails.test/robots.txt`
+and returns `False` if the URL's path starts with any disallowed path,
+otherwise `True`.
 
 ```python starter
 import requests
@@ -55,7 +55,7 @@ def check(ns, out):
     if not callable(f):
         return False, "Define a function named is_allowed(url)."
     before = len(LOG)
-    cases = [("/", True), ("/trails/", True), ("/trails/aspen-loop.html", True),
+    cases = [("/", True), ("/trails/", True), ("/trails/aspen-loop.html", True), ("/history.html", True),
              ("/ranger/log.html", False), ("/ranger/", False), ("/drafts/new-trail.html", False)]
     for path, expected in cases:
         result = f(B + path)

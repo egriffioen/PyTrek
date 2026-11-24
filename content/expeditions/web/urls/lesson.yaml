@@ -1,5 +1,31 @@
 id: urls
 title: "Following the Signposts"
 topic: urls
-summary: Take URLs apart with urlparse and turn relative links into full ones with urljoin.
-activities: [read-the-signs]
+summary: Take URLs apart with urlparse, turn relative links into full ones with urljoin, and see where links really go.
+intro: |
+  Last Saturday a family followed the Hidden Falls directions on our website
+  and walked straight into the maintenance yard. Dale was polite about it in
+  his review. Gus, our mechanic, is still talking about it.
+
+  On a website, signposts are links. Every link is an address, and an address
+  has parts that tell you exactly where it leads. Today we read the addresses
+  instead of just clicking them.
+outro: |
+  So that's where the clicks go. Every rerouted Directions link leaves our
+  website for TrailTalk, tagged with SCOUT-7's name. And TrailTalk's own
+  Hidden Falls guide tells hikers to start at the service road: the
+  maintenance yard. TrailTalk even replied to Dale's review, suggesting he use
+  their app next time.
+
+  But how did anything get permission to edit our pages in the first place?
+  Every website posts rules at its trailhead. Let's read ours.
+clue:
+  title: The Directions links send hikers to TrailTalk
+  text: >-
+    On every edited trail page, the **Directions** link no longer stays on
+    PythoniaTrails. It points to TrailTalk's guide for the same trail, with a
+    referral tag: `https://trailtalk.test/trails/hidden-falls?ref=scout7`. The
+    domain is TrailTalk's, and `ref=scout7` credits SCOUT-7 for every visitor
+    it sends. TrailTalk's Hidden Falls guide starts at the service road, which
+    is the maintenance yard.
+activities: [url-parts, take-apart, referral-tag, read-the-signs, same-site, signposts-lead]
