@@ -1,6 +1,6 @@
 # PyTrek: project status and next steps
 
-*Last updated: Thursday 11/19/2026 · Hours logged: **17** (target 30–40)*
+*Last updated: Tuesday 11/24/2026 · Hours logged: **20.5** (target 30–40)*
 
 ## Questions waiting for you (from 11/19)
 1. **Character names:** keep the placeholders Ruth Calloway (senior ranger), SCOUT-7 (rogue AI), and TrailTalk (review site), or rename?
