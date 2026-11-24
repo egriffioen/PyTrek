@@ -22,6 +22,8 @@ const RUNNER_PY = String.raw`
 import base64, contextlib, io, json, linecache, os, sys, traceback, warnings
 
 HOME = os.getcwd()
+if HOME not in sys.path:
+    sys.path.insert(0, HOME)  # so workspace modules like byuimage.py can be imported
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif"}
 
 def _register(name, code):
