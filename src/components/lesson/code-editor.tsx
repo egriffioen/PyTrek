@@ -6,6 +6,7 @@ import { python } from "@codemirror/lang-python";
 import { indentUnit } from "@codemirror/language";
 import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
+import { pythonEnter } from "./python-enter";
 
 const RUN_EVENT = "pytrek-run";
 
@@ -17,6 +18,7 @@ const extensions = [
   indentUnit.of("    "),
   Prec.highest(
     keymap.of([
+      { key: "Enter", run: pythonEnter },
       {
         key: "Mod-Enter",
         run: (view) => {
