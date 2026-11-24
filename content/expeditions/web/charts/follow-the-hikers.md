@@ -40,6 +40,11 @@ and `plt.subplot(2, 1, 2)` stack two charts in one figure. TrailTalk's daily
 numbers are in a table at `https://trailtalk.test/parks/pythonia/stats`, with
 columns Date, Check-ins, and Reviews.
 
+One function you already wrote, to reuse here:
+
+- `read_history(url)` returns the change history as a list of
+  `(date, time, page, editor)` tuples, all strings.
+
 ## Task
 
 1. Build `edits` (auto edits per day) and `checkins` (TrailTalk check-ins per
@@ -53,7 +58,6 @@ import requests
 import matplotlib.pyplot as plt
 from bs4 import BeautifulSoup
 from datetime import date, timedelta
-# read_history(url) from an earlier checkpoint is already loaded.
 
 days = [(date(2026, 10, 6) + timedelta(days=i)).isoformat() for i in range(42)]
 weeks = ["Oct 6", "Oct 13", "Oct 20", "Oct 27", "Nov 3", "Nov 10"]

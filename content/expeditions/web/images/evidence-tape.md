@@ -32,6 +32,11 @@ height)`. Then:
    tape: even rows (`y % 2 == 0`) yellow `(255, 215, 0)`, odd rows black
    `(0, 0, 0)`.
 
+One function you already wrote, to reuse here:
+
+- `download(url, filename)` saves the picture to a file and returns it as a
+  byuimage `Image`.
+
 ## Task
 
 Write `evidence_tape(image, weight)` that returns a new image, `weight`
@@ -40,7 +45,6 @@ right.
 
 ```python starter
 from byuimage import Image
-# download(url, filename) from an earlier checkpoint is already loaded.
 
 def evidence_tape(image, weight):
     """Return a new image with a yellow/black striped strip `weight` pixels wide on the left."""

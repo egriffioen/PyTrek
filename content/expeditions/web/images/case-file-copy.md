@@ -28,6 +28,11 @@ set all three to `avg`. `for pixel in image:` visits every pixel.
 `Image.blank(width, height)` makes a new white image, and
 `new.get_pixel(x, y)` lets you fill it in without changing the original.
 
+One function you already wrote, to reuse here:
+
+- `download(url, filename)` saves the picture to a file and returns it as a
+  byuimage `Image`.
+
 ## Task
 
 Write `grayscale(image)` that returns a **new** grayscale image the same size
@@ -35,7 +40,6 @@ as `image` (leave the original unchanged).
 
 ```python starter
 from byuimage import Image
-# download(url, filename) from the last checkpoint is already loaded.
 
 def grayscale(image):
     """Return a new grayscale copy of image."""

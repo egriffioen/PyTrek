@@ -25,6 +25,11 @@ will ask. Put it on the chart."
 `plt.ylabel("...")` name the axes. `plt.bar(..., color="darkgreen")` sets the
 bar color.
 
+One function you already wrote, to reuse here:
+
+- `read_history(url)` returns the change history as a list of
+  `(date, time, page, editor)` tuples, all strings.
+
 ## Task
 
 The chart is drawn for you. Add a **title**, an **x-axis label**, and a
@@ -32,7 +37,6 @@ The chart is drawn for you. Add a **title**, an **x-axis label**, and a
 
 ```python starter
 import matplotlib.pyplot as plt
-# read_history(url) from an earlier checkpoint is already loaded.
 
 counts = [0] * 24
 for date, time, page, editor in read_history("https://pythoniatrails.test/history.html"):

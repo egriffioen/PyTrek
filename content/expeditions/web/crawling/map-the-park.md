@@ -29,8 +29,14 @@ areas `robots.txt` forbids, and only keep pages that actually exist.
 
 A crawler keeps a list of pages *to visit* and a set of pages *already
 visited*. Take a URL off the list, skip it if you've seen it, fetch it, then
-add its links to the to-visit list. Your `get_links()` and `is_allowed()` from
-earlier lessons are already loaded, so reuse them.
+add its links to the to-visit list.
+
+Two functions you already wrote, to reuse here:
+
+- `get_links(url)` returns a list of the full address of every link on the
+  page.
+- `is_allowed(url)` returns `True` if `robots.txt` lets you visit the URL,
+  `False` if not.
 
 ## Task
 
@@ -41,7 +47,6 @@ robots.txt, and return `status_code == 200`.
 ```python starter
 import requests
 from urllib.parse import urlparse
-# get_links(url) and is_allowed(url) from earlier lessons are already loaded.
 
 def crawl(start):
     to_visit = [start]

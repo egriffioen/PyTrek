@@ -31,9 +31,17 @@ rewrote* should all be busy ones. Prove it either way."
 
 ## Learn
 
-Your `crawl()`, `notebook()`, and `edited_by()` are loaded. Put them together:
-crawl the site, record every page's visits, then look only at the pages signed
+Put your earlier functions together: crawl the site, record every page's visits, then look only at the pages signed
 `scout-7`.
+
+Three functions you already wrote, to reuse here:
+
+- `crawl(start)` returns a set of every public page it can reach from
+  `start`.
+- `notebook(urls)` returns a dictionary of `url: visits this month` for the
+  pages that show a visit count.
+- `edited_by(url)` returns who signed the page's table, like `"scout-7"`, or
+  `None` if nobody did.
 
 ## Task
 
@@ -44,7 +52,6 @@ SCOUT-7 edited. Then print a sentence comparing them.
 
 ```python starter
 printout = {"juniper-pass": 41, "old-trail": 12, "willow-creek": 27}
-# crawl(start), notebook(urls), and edited_by(url) are already loaded.
 
 def check_story(start, printout):
     """Return (largest visits among deleted pages, smallest visits among SCOUT-7-edited pages)."""

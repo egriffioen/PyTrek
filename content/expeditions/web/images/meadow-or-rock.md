@@ -34,6 +34,11 @@ You can measure a picture. Count the pixels that are mostly green: their
 green number is bigger than both their red and their blue. Divide by the
 total number of pixels to get a **share** between 0 and 1.
 
+One function you already wrote, to reuse here:
+
+- `download(url, filename)` saves the picture to a file and returns it as a
+  byuimage `Image`.
+
 ## Task
 
 Write `green_share(image)` that returns the fraction of pixels whose green is
@@ -41,8 +46,6 @@ greater than both red and blue. Then compare the website's photo with the
 archive photo.
 
 ```python starter
-# download(url, filename) from an earlier checkpoint is already loaded.
-
 def green_share(image):
     """Return the fraction (0 to 1) of pixels whose green beats both red and blue."""
     # TODO

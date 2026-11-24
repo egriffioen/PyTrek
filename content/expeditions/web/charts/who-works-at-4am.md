@@ -26,6 +26,11 @@ categories are the 24 hours (0 to 23), and each bar's height is how many edits
 happened in that hour. The hour is the start of a time like `"04:12"`:
 `int(time.split(":")[0])`.
 
+One function you already wrote, to reuse here:
+
+- `read_history(url)` returns the change history as a list of
+  `(date, time, page, editor)` tuples, all strings.
+
 ## Task
 
 Count the edits whose editor is `"auto"` in each hour (a list of 24 counts),
@@ -33,7 +38,6 @@ then draw them as a bar chart with `plt.bar(range(24), counts)`.
 
 ```python starter
 import matplotlib.pyplot as plt
-# read_history(url) from the last checkpoint is already loaded.
 
 history = read_history("https://pythoniatrails.test/history.html")
 counts = [0] * 24

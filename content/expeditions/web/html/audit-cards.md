@@ -13,7 +13,6 @@ sources:
   - pc/4#data-scraping
   - lecture/l22
 uses: [trail_facts, edited_by]
-includeEarlier: true
 ---
 
 ## Story

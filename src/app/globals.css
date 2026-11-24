@@ -51,8 +51,13 @@ samp,
 .prose-pytrek p + p {
   margin-top: 0.6em;
 }
+.prose-pytrek ol {
+  list-style: decimal;
+}
 .prose-pytrek ul {
   list-style: disc;
+}
+.prose-pytrek :is(ul, ol) {
   margin-top: 0.4em;
   padding-left: 1.4em;
 }

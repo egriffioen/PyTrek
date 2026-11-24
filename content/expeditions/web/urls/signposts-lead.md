@@ -31,9 +31,13 @@ where they go. Then she'll know exactly who's been receiving our hikers.
 
 ## Learn
 
-Your `get_links(url)` is loaded. For each link, `urlparse` tells you its
-domain and its query. A link leaves the site when its domain isn't
+For each link on a page, `urlparse` tells you its domain and its query. A link leaves the site when its domain isn't
 `pythoniatrails.test`.
+
+One function you already wrote, to reuse here:
+
+- `get_links(url)` returns a list of the full address of every link on the
+  page.
 
 ## Task
 
@@ -43,7 +47,6 @@ they appear.
 
 ```python starter
 from urllib.parse import urlparse
-# get_links(url) from an earlier checkpoint is already loaded.
 
 def offsite_links(url):
     """Return (domain, query) for each link on the page that leaves pythoniatrails.test."""

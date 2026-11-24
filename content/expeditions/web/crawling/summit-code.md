@@ -23,8 +23,12 @@ crawler went in there.
 ## Learn
 
 `soup.find_all("p", class_="clue")` finds paragraphs with `class="clue"`. Your
-`crawl()` from the last checkpoint is loaded, so you can loop over every
-public page.
+`crawl()` gives you every public page to loop over.
+
+One function you already wrote, to reuse here:
+
+- `crawl(start)` returns a set of every public page it can reach from
+  `start`.
 
 ## Task
 
@@ -33,7 +37,6 @@ Print the code word hidden on the park's public pages.
 ```python starter
 import requests
 from bs4 import BeautifulSoup
-# crawl(start) from an earlier checkpoint is already loaded.
 
 for url in crawl("https://pythoniatrails.test/"):
     # TODO: fetch the page, look for <p class="clue">, and print what it says

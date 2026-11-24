@@ -38,9 +38,7 @@ export function CodingActivity({
   onPassed: () => void;
 }) {
   const earlierCode = activity.preload.map((id) => passingCode[id]).filter((c): c is string => c !== undefined);
-  const starter = activity.includeEarlier
-    ? withEarlierCode(activity.starter ?? "", earlierCode)
-    : (activity.starter ?? "");
+  const starter = withEarlierCode(activity.starter ?? "", earlierCode);
   const [code, setCode] = useState(draft ?? starter);
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [output, setOutput] = useState<{ text: string; isError: boolean } | null>(null);

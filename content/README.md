@@ -71,8 +71,8 @@ sources:               # CS 111 items this practices (IDs from sources/cs111-web
   - rq/hyperlinks#urljoin
   - lab/hyperlinks#Q7
 provides: [resolve]    # functions later activities may reuse (optional)
-uses: [get_links]      # functions from earlier activities, preloaded (optional)
-includeEarlier: true   # show the student's own code for those in the starter (optional)
+uses: [get_links]      # functions from earlier activities; the student's own code for them is
+                       # preloaded and shown at the top of the starter (optional)
 ---
 
 ## Story

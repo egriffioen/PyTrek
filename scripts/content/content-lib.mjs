@@ -96,8 +96,6 @@ const ActivityHeader = z.strictObject({
   sources: z.array(z.string()).min(1, "cite at least one CS 111 source"),
   provides: z.array(pyName).default([]),
   uses: z.array(pyName).default([]),
-  // Put the student's own code for `uses` at the top of the starter.
-  includeEarlier: z.boolean().default(false),
   choices: z
     .array(
       z.strictObject({

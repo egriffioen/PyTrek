@@ -24,6 +24,11 @@ A **line chart** shows how something changes over time: `plt.plot(xs, ys)`.
 The starter builds `days`, a list of the 42 dates in the history (as strings
 like `"2026-10-06"`). Days with no edits still count: their value is 0.
 
+One function you already wrote, to reuse here:
+
+- `read_history(url)` returns the change history as a list of
+  `(date, time, page, editor)` tuples, all strings.
+
 ## Task
 
 Build `counts`, the number of `"auto"` edits on each date in `days` (same
@@ -32,7 +37,6 @@ order), and plot it with `plt.plot(days, counts)`.
 ```python starter
 import matplotlib.pyplot as plt
 from datetime import date, timedelta
-# read_history(url) from an earlier checkpoint is already loaded.
 
 days = [(date(2026, 10, 6) + timedelta(days=i)).isoformat() for i in range(42)]
 history = read_history("https://pythoniatrails.test/history.html")

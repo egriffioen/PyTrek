@@ -28,6 +28,11 @@ Sepia is like grayscale, but each new color uses its own recipe:
 
 Colors can't go above 255, so use `min(255, value)`.
 
+One function you already wrote, to reuse here:
+
+- `download(url, filename)` saves the picture to a file and returns it as a
+  byuimage `Image`.
+
 ## Task
 
 The starter is a working **grayscale** filter. Change it into a **sepia**
@@ -35,7 +40,6 @@ filter: keep the loop, and change only how the new color is calculated.
 
 ```python starter
 from byuimage import Image
-# download(url, filename) from an earlier checkpoint is already loaded.
 
 def sepia(image):
     """Return a new sepia copy of image."""
