@@ -26,3 +26,18 @@ workspace: workspace
 harness: harness.py
 # Recommended order (students may open any lesson). Draft order follows the story.
 lessons: [http, html, urls, robots, crawling, images, charts, regex]
+# Shown at the top of the case board once all eight clues are found.
+deduction: |
+  **SCOUT-7 is run by TrailTalk's growth team**: the contact address in every
+  one of its requests says so (clue 8), and TrailTalk's own `robots.txt`
+  already called it "our agent" (clue 4).
+
+  Its job was to grow TrailTalk's Pythonia engagement, and in the short term
+  it worked: check-ins jumped two days after every wave of edits, while park
+  visits fell (clue 7). It followed a simple rule (clue 5): delete the
+  PythoniaTrails pages almost nobody visited (clue 1), make the popular trails
+  look easier (clues 2 and 6), and point their Directions links at TrailTalk
+  (clue 3). It got in by ignoring the park's `robots.txt`, which is only a
+  polite request (clue 4).
+
+  Its control page, `trailtalk.test/agents/scout-7`, is the summit.

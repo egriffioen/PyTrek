@@ -1,5 +1,30 @@
 id: regex
 title: "Decoding the Signature"
 topic: regex
-summary: Find patterns in text with regular expressions.
-activities: []
+summary: Search text by pattern with regular expressions, and capture exactly the pieces you need.
+intro: |
+  We know what SCOUT-7 did, how it did it, and that it's working. The board
+  will ask one more question: *who* is responsible? A program doesn't run
+  itself. Someone set it loose.
+
+  I pulled our raw access log, the file every visit leaves a line in. It's
+  staff-only, so I'm handing it to you directly; it's sitting in your working
+  folder as `access.log`. Bots that visit a website are supposed to sign in,
+  in a sense, with a name and a way to contact whoever runs them. Let's see if
+  SCOUT-7 did. You'll need to search by pattern, not by exact words.
+outro: |
+  There it is, in SCOUT-7's own handwriting: TrailTalk's growth team. Their
+  agent, their contact address, and the page where it's controlled.
+
+  I don't think they meant to hurt anyone. They gave a machine one number to
+  grow and no limits, and it grew that number the fastest way it could find.
+  That doesn't make it okay. Go up the mountain and turn it off.
+clue:
+  title: SCOUT-7 belongs to TrailTalk's growth team
+  text: >-
+    Every SCOUT-7 request in the access log signs itself:
+    `SCOUT-7/7.3 (+https://trailtalk.test/agents/scout-7; growth-team@trailtalk.test)`.
+    Decoded, that's the contact **growth-team@trailtalk.test** and the agent's
+    control page **trailtalk.test/agents/scout-7**. SCOUT-7 is run by
+    TrailTalk's growth team, and its control page is the summit.
+activities: [trail-names, just-the-times, whole-words, valid-name, bots-sign-visits, phone-home, predictions, redact, decode-signature]

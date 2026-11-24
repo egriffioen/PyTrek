@@ -25,19 +25,26 @@ for (const exp of expeditions)
 
 let items = 0;
 let covered = 0;
+let skipped = 0;
 for (const s of catalog.sources) {
   const whole = cited.get(s.id) ?? [];
   const rows = s.parts.length
     ? s.parts.map((p) => [`#${p}`, [...whole, ...(cited.get(`${s.id}#${p}`) ?? [])]])
     : [["", whole]];
+  const skip = s.skip ?? {};
+  const isSkipped = ([part, ids]) => !ids.length && skip[part.replace(/^#/, "")] !== undefined;
   const shown = gapsOnly ? rows.filter(([, ids]) => ids.length === 0) : rows;
   items += rows.length;
   covered += rows.filter(([, ids]) => ids.length).length;
+  skipped += rows.filter(isSkipped).length;
   if (!shown.length) continue;
   console.log(`\n${s.id}  ${s.label}${s.due ? `  (due ${s.due})` : ""}`);
   for (const [part, ids] of shown) {
-    const mark = ids.length ? "✓" : "·";
-    console.log(`  ${mark} ${s.id}${part}${ids.length ? "  ← " + [...new Set(ids)].join(", ") : ""}`);
+    const reason = !ids.length ? skip[part.replace(/^#/, "")] : undefined;
+    const mark = ids.length ? "✓" : reason ? "–" : "·";
+    const note = ids.length ? "  ← " + [...new Set(ids)].join(", ") : reason ? `  (skipped: ${reason})` : "";
+    console.log(`  ${mark} ${s.id}${part}${note}`);
   }
 }
-console.log(`\nCovered ${covered} of ${items} source items (${Math.round((100 * covered) / items)}%).`);
+const applicable = items - skipped;
+console.log(`\nCovered ${covered} of ${applicable} source items that apply to PyTrek (${Math.round((100 * covered) / applicable)}%); ${skipped} skipped as not applicable.`);

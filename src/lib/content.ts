@@ -80,6 +80,8 @@ export type Expedition = {
   characters: Characters | null;
   briefing: Briefing | null;
   reviews: Reviews | null;
+  /** HTML: the full deduction, shown once every clue is found. */
+  deduction: string | null;
   lessons: Lesson[];
   /** Simulated websites: host → path → text or data: URL. */
   sites: Record<string, Record<string, string>>;

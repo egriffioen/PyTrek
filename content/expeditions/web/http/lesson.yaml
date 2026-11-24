@@ -26,4 +26,4 @@ clue:
     **404 Not Found**: the server is working, but those pages are gone. A
     broken page or a server outage would look different. Someone took these
     pages down on purpose, and the server log names a visitor called SCOUT-7.
-activities: [client-server, first-request, status-codes, methods, trail-report, vanished-pages]
+activities: [client-server, first-request, status-codes, methods, trail-report, nobody-answers, vanished-pages]

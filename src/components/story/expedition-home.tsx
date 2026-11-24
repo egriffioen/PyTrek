@@ -34,6 +34,7 @@ export function ExpeditionHome({
     characters: Characters | null;
     briefing: Briefing | null;
     reviews: Reviews | null;
+    deduction: string | null;
   };
   lessons: LessonSummary[];
 }) {
@@ -173,6 +174,9 @@ export function ExpeditionHome({
               {found.length ? `${found.length} of ${clues.length} clues found.` : "Finish a lesson's Milestone to pin its clue here."}
             </p>
             <div className="mt-3 space-y-3">
+              {expedition.deduction && clues.length > 0 && found.length === clues.length && (
+                <ClueCard label="Case solved" title="What the clues add up to" html={expedition.deduction} />
+              )}
               {found.map((l) => (
                 <ClueCard key={l.id} label={`Clue from ${l.title}`} title={l.clue!.title} html={l.clue!.text} />
               ))}

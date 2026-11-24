@@ -21,7 +21,7 @@ sources:
   - id: rq/html-tags-and-attributes
     label: HTML tags and attributes reading quiz (also requests + BeautifulSoup basics)
     due: 2026-11-18
-    parts: [html-basics, html-tags-attributes, common-tags, using-requests, beautiful-soup, finding-elements, getting-content, accessing-attributes, get-method, attrs-dict]
+    parts: [html-basics, html-tags-attributes, common-tags, using-requests, beautiful-soup, finding-elements, getting-content, accessing-attributes, get-method, attrs-dict, complete-example]
   - id: rq/intro-to-www
     label: Intro to the World Wide Web reading quiz
     due: 2026-11-18
@@ -83,9 +83,13 @@ sources:
     label: "Homework 05: robots.txt request guard"
     due: 2026-12-04
     parts: [part-1, part-2-task-1, part-2-task-3]
+    skip:
+      part-1: Installing requests/BeautifulSoup on your own computer; PyTrek runs Python in the browser with them preloaded.
   - id: project/04
     label: "Project 04: web crawler"
     due: 2026-12-07
+    skip:
+      part-3-task-1: Plugs the student's own HW05 RequestGuard module into the project; PyTrek won't reproduce graded HW05 code.
     parts: [part-2-task-1, part-2-task-2, part-2-task-3, part-3-task-1, part-3-task-2, part-3-task-3, part-3-task-4, part-4-task-1, part-4-task-2, part-4-task-3, part-4-task-4]
   - id: pc/4
     label: "Progress check 4: scrape, graph, and compare data"

@@ -20,6 +20,8 @@ const SourceCatalog = z.strictObject({
       label: z.string(),
       due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       parts: z.array(z.string().regex(/^[A-Za-z0-9-]+$/)).default([]),
+      // Parts that can't apply in PyTrek, with the reason (coverage lists them separately).
+      skip: z.record(z.string(), z.string()).default({}),
     }),
   ),
 });
@@ -42,6 +44,8 @@ const Expedition = z.strictObject({
     })
     .optional(),
   briefing: z.string().optional(), // Markdown file: the mentor's opening note
+  // Markdown shown on the case board once every clue is found (the final deduction).
+  deduction: z.string().optional(),
   reviews: z.string().optional(), // YAML file: lost-hiker reviews shown after the briefing
   lessons: z.array(slug).min(1),
 });
@@ -378,6 +382,7 @@ export function loadContent(contentDir) {
       ...exp,
       story: exp.story ?? null,
       characters: exp.characters ?? null,
+      deduction: block(exp.deduction),
       briefing,
       reviews,
       lessons,

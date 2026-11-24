@@ -63,6 +63,7 @@ async function Expedition({ params }: { params: Params }) {
           characters: expedition.characters,
           briefing: expedition.briefing,
           reviews: expedition.reviews,
+          deduction: expedition.deduction,
         }}
         lessons={lessons}
       />

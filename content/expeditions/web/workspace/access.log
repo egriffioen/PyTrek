@@ -49,6 +49,7 @@
 2026-11-09 09:23:37 GET / 200 "Mozilla/5.0 (Macintosh) Chrome/130.0"
 2026-11-09 11:39:36 GET /trails/bear-lake.html 200 "TrailBot/2.1 (+https://search.example/bot.html)"
 2026-11-09 16:21:40 GET /trails/cedar-ridge.html 200 "TrailBot/2.1 (+https://search.example/bot.html)"
+2026-11-10 03:07:51 GET /drafts/edit?page=../../ranger 403 "SCOUT-7/7.3 (+https://trailtalk.test/agents/scout-7; growth-team@trailtalk.test)"
 2026-11-10 03:16:12 GET /drafts/edit?page=aspen-loop 200 "SCOUT-7/7.3 (+https://trailtalk.test/agents/scout-7; growth-team@trailtalk.test)"
 2026-11-10 03:22:28 GET /drafts/edit?page=hidden-falls 200 "SCOUT-7/7.3 (+https://trailtalk.test/agents/scout-7; growth-team@trailtalk.test)"
 2026-11-10 03:46:22 GET /drafts/edit?page=granite-steps 200 "SCOUT-7/7.3 (+https://trailtalk.test/agents/scout-7; growth-team@trailtalk.test)"

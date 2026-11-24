@@ -253,6 +253,8 @@ def build_access_log():
             lines.append((wave, f"0{3 + i % 2}:{rng.randint(0, 59):02d}:{rng.randint(0, 59):02d}",
                           f"/drafts/edit?page={slug}", 200, SCOUT_UA))
     # SCOUT-7 never requests /robots.txt: it skips the rules (lessons 1 and 4).
+    # One probe outside the trails (lesson 8 validates names before using them).
+    lines.append((WAVES[2], "03:07:51", "/drafts/edit?page=../../ranger", 403, SCOUT_UA))
     lines.sort()
     text = "".join(f'{d.isoformat()} {t} GET {p} {s} "{ua}"\n' for d, t, p, s, ua in lines)
     write(WORKSPACE / "access.log", text)
