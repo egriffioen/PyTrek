@@ -6,6 +6,7 @@ import type { Activity } from "@/lib/content";
 import { clearDraft, markDone, saveDraft } from "@/lib/local-progress";
 import type { PythonRunner, RunImage, RunOutcome } from "@/lib/python-runner";
 import { CodeEditor } from "./code-editor";
+import { withEarlierCode } from "./earlier-code";
 import { PlayMark } from "@/components/story/marks";
 import type { ExpeditionInfo, Prerequisite } from "./lesson-player";
 
@@ -36,7 +37,10 @@ export function CodingActivity({
   lessonHref: (lessonId: string) => string;
   onPassed: () => void;
 }) {
-  const starter = activity.starter ?? "";
+  const earlierCode = activity.preload.map((id) => passingCode[id]).filter((c): c is string => c !== undefined);
+  const starter = activity.includeEarlier
+    ? withEarlierCode(activity.starter ?? "", earlierCode)
+    : (activity.starter ?? "");
   const [code, setCode] = useState(draft ?? starter);
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [output, setOutput] = useState<{ text: string; isError: boolean } | null>(null);
@@ -84,7 +88,7 @@ export function CodingActivity({
       harness: expedition.harness,
       sites: expedition.sites,
       workspace: expedition.workspace,
-      preload: activity.preload.map((id) => passingCode[id]).filter((c): c is string => c !== undefined),
+      preload: earlierCode,
     });
     setStatus("idle");
     setFirstRun(false);

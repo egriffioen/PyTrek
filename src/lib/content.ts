@@ -23,6 +23,8 @@ export type Activity = {
   provides: string[];
   /** Python functions from earlier activities that this activity calls. */
   uses: string[];
+  /** Show the student's own earlier functions at the top of the starter code. */
+  includeEarlier: boolean;
   /** Earlier activity IDs whose passing code runs first, in order (includes what those use). */
   preload: string[];
   lessonId: string;

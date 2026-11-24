@@ -51,6 +51,11 @@ samp,
 .prose-pytrek p + p {
   margin-top: 0.6em;
 }
+.prose-pytrek ul {
+  list-style: disc;
+  margin-top: 0.4em;
+  padding-left: 1.4em;
+}
 .prose-pytrek strong {
   font-weight: 700;
 }

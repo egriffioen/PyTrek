@@ -13,6 +13,7 @@ sources:
   - pc/4#data-scraping
   - lecture/l22
 uses: [trail_facts, edited_by]
+includeEarlier: true
 ---
 
 ## Story
@@ -31,8 +32,12 @@ lying."
 ## Learn
 
 `cards` maps each trail page's URL to the ranger card's
-`(distance, difficulty)`. Your `trail_facts(url)` and `edited_by(url)` from
-earlier checkpoints are loaded, so reuse them.
+`(distance, difficulty)`. Reuse the two functions you already wrote:
+
+- `trail_facts(url)` returns the page's facts as a dictionary, like
+  `{"distance": "2.1 mi", "difficulty": "easy"}`.
+- `edited_by(url)` returns who signed the page's table, like `"scout-7"`, or
+  `None` if nobody did.
 
 ## Task
 
@@ -50,7 +55,6 @@ cards = {
     "https://pythoniatrails.test/trails/fern-gully.html": ("3.3 mi", "easy"),
     "https://pythoniatrails.test/trails/lookout-point.html": ("2.6 mi", "moderate"),
 }
-# trail_facts(url) and edited_by(url) from earlier checkpoints are already loaded.
 
 def audit(cards):
     """Return the URLs whose page doesn't match its ranger card."""
