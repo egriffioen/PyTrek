@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
+import { indentUnit } from "@codemirror/language";
 import { Prec } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
 
@@ -12,6 +13,8 @@ const RUN_EVENT = "pytrek-run";
 // new line. The key handler announces a DOM event; the wrapper calls onRun.
 const extensions = [
   python(),
+  // Match the 4-space starter code (CodeMirror defaults to 2), for Enter, Tab, and Backspace.
+  indentUnit.of("    "),
   Prec.highest(
     keymap.of([
       {
