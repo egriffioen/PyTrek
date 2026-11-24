@@ -7,12 +7,14 @@ MongoDB). Decisions behind this format: [docs/decisions.md §8–9](../docs/deci
 content/
   sources/cs111-web.yaml        every CS 111 item activities can cite
   expeditions/web/              one expedition (unit)
-    expedition.yaml             title, story, characters, lesson order, site, harness
+    expedition.yaml             title, story, characters, lesson order, final deduction
     briefing.md                 the senior ranger's opening note (first visit)
     reviews.yaml                funny lost-hiker reviews shown after the briefing
-    harness.py                  Python loaded before every activity (fake requests)
-    site/                       the simulated park website (https://pythoniatrails.test)
-    <lesson>/lesson.yaml        lesson title, topic, activity order
+    harness.py                  Python loaded before every activity (fake requests, check helpers)
+    sites/<host>/               simulated websites: pythoniatrails.test and trailtalk.test
+    workspace/                  files in the student's working folder (byuimage.py, access.log)
+    tools/build_sites.py        GENERATES sites/ and workspace/access.log from one table of facts
+    <lesson>/lesson.yaml        lesson title, topic, intro/outro notes, clue, activity order
     <lesson>/<activity>.md      one activity
 ```
 
@@ -31,6 +33,26 @@ automatically before `npm run dev` and `npm run build`; errors fail the build).
 npm run content:coverage -- --gaps
 ```
 Lists CS 111 items that no activity covers yet (drop `-- --gaps` to see all).
+Items that can't apply in the browser are marked `skip:` with a reason in the
+catalog.
+
+```bash
+python scripts/content/test-activities.py .
+```
+Runs every activity through the real browser runner code (in regular Python):
+each coding activity must **pass with a correct solution and fail with its
+starter code**. Needs `beautifulsoup4`, `pillow`, and `matplotlib`. Correct
+solutions are answers, so they live in `research/solutions/solutions.py`
+(git-ignored).
+
+### Changing the park's facts
+Distances, visit counts, edit times, check-ins, photos, and the access log all
+come from `tools/build_sites.py`, so the lessons agree with each other. Edit
+the table there and rerun it (needs Pillow) instead of hand-editing `sites/`:
+
+```bash
+python content/expeditions/web/tools/build_sites.py
+```
 
 ## Writing an activity
 

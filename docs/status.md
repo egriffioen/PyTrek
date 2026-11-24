@@ -60,23 +60,25 @@
 ### 2. Build the core lesson experience (11/21–11/24)
 - [x] Lesson content format (11/19): Markdown activity files + YAML in [content/](../content/README.md), validated at build; every activity cites CS 111 sources ([decisions.md §9](decisions.md#9-lesson-content-format-and-cs-111-sources-11192026))
 - [x] Eight lessons laid out (added **Images**); prototype's 5 activities ported + 1 concept check; checks verified against reference solutions
-- [ ] Test `byuimage` in Pyodide (needs Pillow 12; ours ships older) before writing the Images lesson
+- [x] `byuimage` works in Pyodide's older Pillow (tested in the browser 11/24); vendored in `content/expeditions/web/workspace/`
 - [x] CodeMirror editor + Pyodide worker ([src/lib/python-runner.ts](../src/lib/python-runner.ts): harness → preload → student code → check, 10 s limit) + the simulated web (`requests` + BeautifulSoup)
 - [x] Lesson pages built 11/19: `/expeditions/web` (lesson list) and `/expeditions/web/<lesson>` (progress bar, coding + concept activities, hints, feedback). **Lesson 1 (HTTP) complete:** 5 checkpoints + milestone, tested in the browser
 - [ ] Progress is **browser-only for now** ([src/lib/local-progress.ts](../src/lib/local-progress.ts)); replace with the attempts/progress API below
 - [ ] Link to the expedition from the homepage / account page (nothing links to `/expeditions/web` yet)
 - [x] Story layer (11/19, [decisions.md §10](decisions.md#10-story-presentation-and-maps-11192026)): Ruth's briefing + TrailTalk reviews on first visit, ranger's sketch map with trail log and case board, lesson intro/outro notes, Milestone clues, SCOUT-7 log messages, no emojis; lesson 1 rewritten with plausible wrong answers
-- [ ] Pick final names (placeholders: Ruth Calloway, SCOUT-7, TrailTalk) and write intro/outro/clue for lessons 2–8
+- [x] Intro/outro notes and clues written for all 8 lessons (11/24); names Ruth Calloway, SCOUT-7, TrailTalk, PythoniaTrails kept
 - [ ] Stop output-only checks being fooled by hard-coded prints: rerun the student's code against a slightly changed site
 - [ ] Later: home page map of all expeditions; scrape the TrailTalk review site before/after the fix
 - [ ] API + MongoDB writes for `attempts` and `progress` (per [data-model.md](data-model.md))
 - [ ] Sections: create with a join code, join, `enrollments`, `activeSectionId`
 
 ### 3. Content over Thanksgiving (light, 11/25–11/28; off Thursday)
-- [ ] Fill gaps shown by `npm run content:coverage -- --gaps` (27 of 133 CS 111 items covered on 11/19); each lesson needs a Milestone
-- [ ] Write the story beats for *The Case of the Missing Trail Markers*
-- [ ] Lessons for all 8 web-unit topics: HTTP, HTML + BeautifulSoup, URLs, `robots.txt`, crawling, images, charts, regex
-- [ ] Activities: run examples, one-change tweaks, fix the bug / finish the code, concept checks, and the chosen puzzles
+- [x] **All 8 lessons built 11/24** (54 activities, each with a Milestone and clue); CS 111 coverage 133 of 133 applicable items (2 skipped with reasons); `python scripts/content/test-activities.py .` passes 54/54
+- [ ] **You:** read through lessons 2–8 and send edits (lesson by lesson is fine)
+- [x] Story beats written for *The Case of the Missing Trail Markers* ([story-outline.md](story-outline.md))
+- [x] Lessons for all 8 web-unit topics: HTTP, HTML + BeautifulSoup, URLs, `robots.txt`, crawling, images, charts, regex
+- [x] Activities: tweaks, finish-the-code, concept checks, and puzzles in every lesson
+- [ ] Boss fight content (timed questions from all 8 lessons) once the boss fight is built
 
 ### 4. Pilot launch (Mon 11/30 – Tue 12/1)
 - [ ] Boss fight: timed questions, easy/medium/hard, health, restart on loss, best score

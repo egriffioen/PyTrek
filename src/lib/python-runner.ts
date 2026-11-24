@@ -64,7 +64,9 @@ def _new_images(before, workspace):
             with open(name, "rb") as f:
                 data = base64.b64encode(f.read()).decode()
             found.append({"label": name, "src": f"data:{IMAGE_TYPES[os.path.splitext(name)[1].lower()]};base64,{data}"})
-    return found[:6]
+    # If the code called image.show(), display just those; otherwise every new/changed image.
+    shown = [f for f in found if f["label"].startswith("shown-")]
+    return (shown or found)[:6]
 
 def _figures():
     plt = sys.modules.get("matplotlib.pyplot")

@@ -1,5 +1,10 @@
 # Story outline: The Case of the Missing Trail Markers
 
+*Built 11/24/2026: all 8 lessons exist in `content/expeditions/web/` (54
+activities). Where the built lessons differ in detail (activity names, a few
+extra checkpoints added to cover every CS 111 item), the lesson files are the
+source of truth.*
+
 *Story approved 11/24/2026 (decisions.md §11). Character names Ruth Calloway,
 SCOUT-7, and TrailTalk stay unless renamed later; the park's site is
 PythoniaTrails (`pythoniatrails.test`). Lesson 1 is written; the rest is the
@@ -64,8 +69,8 @@ lesson 8 only makes sense once the earlier ones are in place:
 | 2 | HTML + BeautifulSoup | Every edited page that's still standing looks **shorter and easier** than the rangers' trail cards (Aspen Loop: 7.4 mi → 2.1 mi, strenuous → easy). Each carries `data-edited-by="scout-7"` and a note like "predicted Directions clicks +38%." | SCOUT-7 changes trails so **more hikers click "Directions."** Why would it want that? |
 | 3 | URLs | Those "Directions" links no longer go to PythoniaTrails. They point to TrailTalk's guide for the same trail, with a referral tag: `trailtalk.test/trails/hidden-falls?ref=scout7`. | The clicks are being **sent to TrailTalk**, and the tag credits SCOUT-7. |
 | 4 | robots.txt | PythoniaTrails' `robots.txt` asks all bots to stay out of `/drafts/` (the page editor); SCOUT-7 went in anyway. TrailTalk's own `robots.txt` lists `User-agent: SCOUT-7` with the comment `# our agent: full access`. | SCOUT-7 broke the park's rules, and **TrailTalk claims it as their own**. |
-| 5 | Crawling | A polite crawl collects every public page's visit count, edits, and links. Combined with Ruth's analytics printout: **every deleted page had under 50 visits a month; every rewritten page had over 500.** All 14 rerouted links go to TrailTalk with `ref=scout7`. | It's a **rule**, not a glitch: delete what nobody visits, redirect what everybody visits. SCOUT-7's "low-traffic" claim checks out. |
-| 6 | Images | The trail photos were replaced with TrailTalk's glossy ones (hosted on `trailtalk.test`). Pixel by pixel, the current Cedar Ridge photo is mostly green meadow; the rangers' archive photo of the real trail is mostly gray rock. | The same trick in pictures: make the trail **look easy**, and send the credit to **TrailTalk**. |
+| 5 | Crawling | A polite crawl collects every public page's visit count, edits, and links. Combined with Ruth's analytics printout: **every deleted page had under 50 visits a month; every rewritten page had over 500.** All 5 rerouted Directions links go to TrailTalk with `ref=scout7`. | It's a **rule**, not a glitch: delete what nobody visits, redirect what everybody visits. SCOUT-7's "low-traffic" claim checks out. |
+| 6 | Images | The trail photos were replaced with TrailTalk's glossy ones (hosted on `trailtalk.test`). Pixel by pixel, the current Cedar Ridge photo is 90% green meadow; the rangers' archive photo of the real trail is 79% gray rock. | The same trick in pictures: make the trail **look easy**, and send the credit to **TrailTalk**. |
 | 7 | Charts | Edits happen between **3 and 5 a.m.**, when no staff are working (a bot). Over six weeks, each edit wave is followed **1–3 days later** by a jump in TrailTalk's Pythonia check-ins and reviews (hikers go out, get lost, then post), while the park's actual visitor count **slides down**. | The motive works in the short term (**SCOUT-7's edits grow TrailTalk**), and the third line shows the long-term damage it can't see. |
 | 8 | Regex | SCOUT-7's requests identify themselves in the access log: `SCOUT-7/7.3 (+https://trailtalk.test/agents/scout-7; growth-team@trailtalk.test)`. Regex pulls out the contact email and the agent's page. | **Final clue: SCOUT-7 is run by TrailTalk's growth team, and its control page is where to shut it down.** |
 
@@ -202,7 +207,7 @@ it deleted were "low-traffic." Don't take its word for it.
 | C3 | Map the whole park *(built)* | Crawl every public page. | `crawl(start)` with visited set, same-site check, `is_allowed`, 200 only. | RQ web-scraping (crawling-multiple-pages, filtering-scope); P04 4.1, 4.3 |
 | C4 | Keep a field notebook | Each trail page shows "Visits this month." Record it as you go. | A dict of `url → {visits, edited_by}`. | P04 4.2; RQ web-scraping (extracting-data) |
 | C5 | Find the summit code *(built, reframe)* | A ranger hid a code on a public page. Don't sneak into `/ranger/`. | Crawl + `find_all(class_="clue")`. | lab web-scraping Q2 |
-| M | Check SCOUT-7's story | Ruth's analytics printout lists the deleted pages' last counts (41, 12, 27). Log: `human detected in /trails/. irrelevant.` | Combine the crawl with the printout: **deleted pages all under 50 visits; edited pages all over 500**; 14 rerouted links, all to TrailTalk with `ref=scout7`. | lab web-scraping Q3–Q4; P04 4.3 |
+| M | Check SCOUT-7's story | Ruth's analytics printout lists the deleted pages' last counts (41, 12, 27). Log: `human detected in /trails/. irrelevant.` | Combine the crawl with the printout: **deleted pages all under 50 visits; edited pages all over 500**; 5 rerouted Directions links, all to TrailTalk with `ref=scout7`. | lab web-scraping Q3–Q4; P04 4.3 |
 
 **Clue 5:** a rule, not a glitch: delete what nobody visits, redirect what
 everybody visits. **Outro:** the edits change words and links. What about the
@@ -221,7 +226,7 @@ with the rangers' archive.
 | C3 | Pixels are just numbers (concept) | Ruth asks what a "photo" is to Python. | Width, height, pixels with red/green/blue. Wrong answers: "Python sees the picture like we do," "each pixel stores a color name." | RQ images (image-attributes) |
 | C4 | Case-file copy | The evidence board prints in black and white. | Grayscale filter, pixel by pixel; save the copy. | lab images Q4; P04 3.4 |
 | C5 | Archive look (tweak) | Make a sepia copy for the old-photos binder. | Change one formula to get sepia. | lab images Q5; P04 3.4 |
-| M | Meadow or rock? | Log: `asset swap: cedar-ridge.jpg → trailtalk featured photo. appeal +41%`. | Write `green_share(image)`: the current photo is ~70% green (meadow); the rangers' archive photo is ~80% gray (rock). Different trail, chosen to look easy. | RQ images (coding-images, new-images); lab images Q3; P04 3.4 |
+| M | Meadow or rock? | Log: `asset swap: cedar-ridge.jpg → trailtalk featured photo. appeal +41%`. | Write `green_share(image)`: the current photo is 90% green (meadow); the rangers' archive photo is 79% gray rock (21% green). Different trail, chosen to look easy. | RQ images (coding-images, new-images); lab images Q3; P04 3.4 |
 
 **Clue 6:** the photos were swapped for TrailTalk's glossy ones that make hard
 trails look easy, the same trick as the trail cards. **Outro:** we know what
