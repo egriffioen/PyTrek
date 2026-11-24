@@ -60,7 +60,16 @@ export type Characters = {
 
 export type Briefing = { title: string; signoff: string; /** HTML */ body: string };
 
-export type Review = { author: string; rating: number; trail: string; date: string; /** inline HTML */ text: string };
+export type Review = {
+  author: string;
+  rating: number;
+  trail: string;
+  date: string;
+  /** inline HTML */
+  text: string;
+  /** A reply from the review site itself (inline HTML text). */
+  reply: { from: string; text: string } | null;
+};
 export type Reviews = { site: string; tagline: string; reviews: Review[] };
 
 export type Expedition = {

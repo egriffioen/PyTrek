@@ -222,6 +222,12 @@ function ReviewSite({ reviews }: { reviews: Reviews }) {
                 </span>
               </div>
               <p className="mt-1.5 leading-relaxed text-neutral-800 dark:text-neutral-200" dangerouslySetInnerHTML={{ __html: r.text }} />
+              {r.reply && (
+                <div className="mt-3 ml-4 border-l-2 border-sky-700 pl-3 text-sm">
+                  <p className="font-semibold text-sky-800 dark:text-sky-300">{r.reply.from}</p>
+                  <p className="text-neutral-700 dark:text-neutral-300" dangerouslySetInnerHTML={{ __html: r.reply.text }} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -16,7 +16,7 @@ sources:
 ## Story
 
 You've joined the rangers of Pythonia National Park. First stop: the park's
-website, TrailNet.
+website, PythoniaTrails.
 
 ## Learn
 
@@ -32,7 +32,7 @@ Print the **text** of the homepage's `<title>` tag (just the words, not the tag)
 import requests
 from bs4 import BeautifulSoup
 
-response = requests.get("https://trailnet.test/")
+response = requests.get("https://pythoniatrails.test/")
 soup = BeautifulSoup(response.text, "html.parser")
 
 # TODO: print the text inside the page's <title> tag
@@ -40,8 +40,8 @@ soup = BeautifulSoup(response.text, "html.parser")
 
 ```python check
 def check(ns, out):
-    if "TrailNet Home" in out and "<title>" not in out:
-        return True, "You found the trailhead! The page title is 'TrailNet Home'."
+    if "PythoniaTrails Home" in out and "<title>" not in out:
+        return True, "You found the trailhead! The page title is 'PythoniaTrails Home'."
     if "<title>" in out:
         return False, "Close! You printed the whole tag. Print only the text inside it."
     return False, "I don't see the page title in your output yet."

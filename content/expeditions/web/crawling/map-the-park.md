@@ -32,7 +32,7 @@ earlier checkpoints are already loaded, so reuse them!
 ## Task
 
 Write `crawl(start)` that returns a **set** of every page it successfully
-visited. Only visit pages that are on `trailnet.test`, allowed by robots.txt,
+visited. Only visit pages that are on `pythoniatrails.test`, allowed by robots.txt,
 and return `status_code == 200`.
 
 ```python starter
@@ -50,7 +50,7 @@ def crawl(start):
         # TODO: add its links to to_visit
     return visited
 
-pages = crawl("https://trailnet.test/")
+pages = crawl("https://pythoniatrails.test/")
 print(len(pages), "pages found")
 for page in sorted(pages):
     print(page)
@@ -83,6 +83,6 @@ def check(ns, out):
 ## Hints
 
 - Start the loop with `if url in visited: continue`.
-- Check `urlparse(url).hostname == "trailnet.test"` and `is_allowed(url)` before fetching.
+- Check `urlparse(url).hostname == "pythoniatrails.test"` and `is_allowed(url)` before fetching.
 - If `requests.get(url).status_code == 200`, add the URL to `visited` and
   `to_visit.extend(get_links(url))`.

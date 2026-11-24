@@ -58,6 +58,8 @@ const Reviews = z.strictObject({
         trail: z.string(),
         date: z.string(),
         text: z.string(),
+        // A reply from the review site itself (story clue).
+        reply: z.strictObject({ from: z.string(), text: z.string() }).optional(),
       }),
     )
     .min(1),
@@ -331,7 +333,7 @@ export function loadContent(contentDir) {
       if (!existsSync(file)) errors.push(`${expFile}: reviews file "${exp.reviews}" not found`);
       else {
         const r = readYaml(file, Reviews, errors);
-        if (r) reviews = { ...r, reviews: r.reviews.map((x) => ({ ...x, text: inline(x.text) })) };
+        if (r) reviews = { ...r, reviews: r.reviews.map((x) => ({ ...x, text: inline(x.text), reply: x.reply ? { from: x.reply.from, text: inline(x.reply.text) } : null })) };
       }
     }
     expeditions.push({

@@ -4,7 +4,7 @@
 #
 # Provides a fake `requests` module (no real network: browsers block most
 # cross-site requests anyway) and helpers that activity checks can use:
-#   B          base URL, "https://trailnet.test"
+#   B          base URL, "https://pythoniatrails.test"
 #   LOG        every URL requested during the current run
 #   norm(u)    URL without #fragment, with "/" for an empty path
 #   short(u)   path only, for friendly messages
@@ -17,7 +17,7 @@ import json
 from urllib.parse import urlparse, urldefrag
 
 SITE = json.loads(SITE_JSON)  # noqa: F821 (defined by the runner)
-HOST = "trailnet.test"
+HOST = "pythoniatrails.test"
 B = "https://" + HOST
 LOG = []
 MAX_REQUESTS = 300

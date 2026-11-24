@@ -29,13 +29,13 @@ the page it sent back.
 ## Task
 
 Run the code to see Aspen Loop's status code. Then change **one thing** so it
-requests `https://trailnet.test/trails/old-trail.html` instead, and run it
+requests `https://pythoniatrails.test/trails/old-trail.html` instead, and run it
 again.
 
 ```python starter
 import requests
 
-response = requests.get("https://trailnet.test/trails/aspen-loop.html")
+response = requests.get("https://pythoniatrails.test/trails/aspen-loop.html")
 print(response.status_code)
 ```
 
@@ -46,7 +46,7 @@ def check(ns, out):
         return False, "That's the healthy answer from Aspen Loop. Now change the URL to the Old Trail page."
     if "404" not in out:
         return False, "You requested the Old Trail page; now print its status_code."
-    return True, "404. TrailNet answered you, but it has nothing at that address anymore."
+    return True, "404. PythoniaTrails answered you, but it has nothing at that address anymore."
 ```
 
 ## Hints

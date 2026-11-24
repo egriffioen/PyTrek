@@ -17,7 +17,7 @@ characters:
 # Shown on the first visit, then re-readable from the map.
 briefing: briefing.md
 reviews: reviews.yaml
-# Simulated website the fake `requests` module serves (https://trailnet.test).
+# Simulated website the fake `requests` module serves (https://pythoniatrails.test).
 site: site
 # Python loaded before every activity: fake requests + helpers for checks.
 harness: harness.py

@@ -30,7 +30,7 @@ this." `urlparse(url).path` gives you the path part of a URL.
 
 ## Task
 
-Write `is_allowed(url)` that downloads `https://trailnet.test/robots.txt` and
+Write `is_allowed(url)` that downloads `https://pythoniatrails.test/robots.txt` and
 returns `False` if the URL's path starts with any disallowed path, otherwise
 `True`.
 
@@ -40,13 +40,13 @@ from urllib.parse import urlparse
 
 def is_allowed(url):
     """Return True if robots.txt lets us visit url."""
-    rules = requests.get("https://trailnet.test/robots.txt").text
+    rules = requests.get("https://pythoniatrails.test/robots.txt").text
     path = urlparse(url).path
     # TODO: check each "Disallow:" line in rules
     return True
 
-print(is_allowed("https://trailnet.test/trails/"))          # should be True
-print(is_allowed("https://trailnet.test/ranger/log.html"))  # should be False
+print(is_allowed("https://pythoniatrails.test/trails/"))          # should be True
+print(is_allowed("https://pythoniatrails.test/ranger/log.html"))  # should be False
 ```
 
 ```python check

@@ -16,7 +16,7 @@ sources:
 
 Ruth wants a report she can pin on the board: which trails from this morning's
 complaints are **OPEN** on the website, and which are **MISSING**. While you
-work, you notice something odd in TrailNet's access log.
+work, you notice something odd in PythoniaTrails' access log.
 
 ## Agent
 
@@ -41,9 +41,9 @@ import requests
 from urllib.parse import urlparse
 
 trails = [
-    "https://trailnet.test/trails/aspen-loop.html",
-    "https://trailnet.test/trails/old-trail.html",
-    "https://trailnet.test/trails/cedar-ridge.html",
+    "https://pythoniatrails.test/trails/aspen-loop.html",
+    "https://pythoniatrails.test/trails/old-trail.html",
+    "https://pythoniatrails.test/trails/cedar-ridge.html",
 ]
 
 for url in trails:

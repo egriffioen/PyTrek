@@ -35,7 +35,7 @@ export function RangerNote({
 }
 
 /** A message from the rogue agent, as lines in a terminal / access log. */
-export function AgentLog({ html, label = "TrailNet access log" }: { html: string; label?: string }) {
+export function AgentLog({ html, label = "PythoniaTrails access log" }: { html: string; label?: string }) {
   return (
     <div className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950 text-sm">
       <p className="border-b border-neutral-800 px-3 py-1.5 font-agent text-xs uppercase tracking-widest text-red-400">{label}</p>

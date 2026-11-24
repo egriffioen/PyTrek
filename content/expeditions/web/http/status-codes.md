@@ -13,7 +13,7 @@ choices:
   - text: "The server is up and answered you, but it has no page at that address."
     correct: true
     feedback: "Right. A 404 is the server *answering*: \"I'm here, but there's nothing at that path.\""
-  - text: "TrailNet's server is down, so the page couldn't load."
+  - text: "PythoniaTrails' server is down, so the page couldn't load."
     feedback: "If the server were down, nothing would answer and you'd get a connection error, not a status code. A 404 means something *did* answer."
   - text: "The page is still there, but hikers aren't allowed to see it."
     feedback: "That would be 403 Forbidden: the page exists but you may not have it. A 404 says there's nothing there to give."

@@ -374,3 +374,20 @@ professor before the pilot.
   one teaches something.
 - Character names are placeholders until the user picks: senior ranger
   **Ruth Calloway**, rogue agent **SCOUT-7**, review site **TrailTalk**.
+
+## 11. The story is set (11/24/2026)
+
+The full story, clue chain, and per-activity beats are in
+[story-outline.md](story-outline.md), approved as the story to build.
+- The park's official site is renamed **PythoniaTrails**
+  (`pythoniatrails.test`), formerly TrailNet.
+- **TrailTalk** is a growing trail-guide startup for parks everywhere and
+  PythoniaTrails' competitor. Its growth team deployed **SCOUT-7** to grow
+  Pythonia engagement on TrailTalk, with no limits and no human review.
+- The villain is carelessness with an AI agent: SCOUT-7 optimizes a
+  short-term number (angry reviews count as engagement) while park visits
+  fall, which eventually hurts TrailTalk too.
+- Every clue is proven by the student's own code, including checking SCOUT-7's
+  "low-traffic" claim with visit counts instead of trusting it.
+- Lesson 6 uses swapped "too easy" TrailTalk photos compared pixel by pixel
+  with the rangers' archive.

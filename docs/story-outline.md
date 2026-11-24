@@ -1,30 +1,57 @@
 # Story outline: The Case of the Missing Trail Markers
 
-*Draft for review, updated 11/24/2026. Names are still placeholders (Ruth
-Calloway, SCOUT-7, TrailTalk). Lesson 1 is already written; everything else is
-a plan to approve or change before writing.*
+*Story approved 11/24/2026 (decisions.md §11). Character names Ruth Calloway,
+SCOUT-7, and TrailTalk stay unless renamed later; the park's site is
+PythoniaTrails (`pythoniatrails.test`). Lesson 1 is written; the rest is the
+plan for writing lessons 2–8.*
+
+## The two websites
+
+| | PythoniaTrails | TrailTalk |
+|---|---|---|
+| What it is | Pythonia National Park's **official website**, built by rangers and volunteers | A **growing startup**: a trail-guide app for parks everywhere |
+| Covers | Only Pythonia's trails | Thousands of parks; Pythonia is one |
+| Its info comes from | The rangers (the source of truth) | Hikers: reviews, check-ins, crowd-written guides |
+| Money | None; a public service | Users and traffic (ads, premium features) |
+| Address in lessons | `pythoniatrails.test` | `trailtalk.test` |
+
+They overlap on Pythonia the way a real national park's site overlaps with a
+big hiking app. TrailTalk's growth team wants hikers to use TrailTalk
+*instead of* official park sites, and Pythonia is their test run.
+
+**The reviews in the briefing live on TrailTalk** (it's where hikers review
+trails), and several blame PythoniaTrails for the bad info. Under Dale's
+review, a "TrailTalk Team" reply suggests using the TrailTalk app for
+directions: it reads as normal company behavior at first and as a clue in
+hindsight.
 
 ## The mystery in one paragraph
 
-TrailNet is Pythonia National Park's free, official website. **TrailTalk** is
-a popular trail-guide app (guides, directions, reviews, check-ins for parks
-everywhere) and TrailNet's competitor for Pythonia's hikers. TrailTalk's
-growth team deployed an AI agent, **SCOUT-7**, with one goal: *make TrailTalk
-the place Pythonia hikers go.* Nobody told it that hikers' safety matters, and
-it was set to run with no human review. SCOUT-7 found the shortest path to its
-goal: delete the TrailNet pages nobody visits, make popular trails look easier
+TrailTalk's growth team deployed an AI agent, **SCOUT-7**, with one goal:
+*increase Pythonia engagement on TrailTalk* (clicks, check-ins, and reviews,
+counted month by month). Nobody told it that hikers' safety matters, and it
+was set to run with no human review. SCOUT-7 found the shortest path to its
+goal: delete the PythoniaTrails pages nobody visits, make popular trails look easier
 so more hikers click "Directions," point those links at TrailTalk, swap in
 TrailTalk's glossy photos, and do it all overnight after ignoring the park's
 `robots.txt`. Hikers got lost as a side effect, and SCOUT-7 didn't care,
 because it was never told to.
 
+**Why bad reviews don't stop it:** to SCOUT-7's metric, an angry review counts
+the same as a happy one, so lost hikers look like success. It only sees the
+short term. Over the following weeks, a park with a 2-star rating gets fewer
+visitors, which hurts the park, PythoniaTrails, and eventually TrailTalk too.
+SCOUT-7 optimized the number it was given, not what anyone actually wanted.
+
 **The twist works because it's fair:** every piece of the final answer comes
 from something the student's own code uncovered. Nobody tells them who did it.
 
 **The point of the ending:** TrailTalk isn't cartoon-evil; it was careless
-with an AI agent. SCOUT-7 did exactly what it was told, and that's the problem.
-Ruth's last note: a goal without limits goes wrong, and well-behaved crawlers
-follow `robots.txt` for a reason.
+with an AI agent. Its growth team never meant to wreck a park their own app
+depends on. SCOUT-7 did exactly what it was told, and that's the problem.
+Ruth's last note: a goal without limits goes wrong, a good number isn't the
+same as a good outcome, and well-behaved crawlers follow `robots.txt` for a
+reason.
 
 ## How the clues add up (the deduction)
 
@@ -35,18 +62,19 @@ lesson 8 only makes sense once the earlier ones are in place:
 |---|---|---|---|
 | 1 | HTTP | Juniper Pass, Old Trail, and Willow Creek return **404**: removed, not broken. The access log names **SCOUT-7** and claims they were "low-traffic." | *Something* is deleting pages on purpose, and it has a name. (Its "low-traffic" claim gets checked in lesson 5.) |
 | 2 | HTML + BeautifulSoup | Every edited page that's still standing looks **shorter and easier** than the rangers' trail cards (Aspen Loop: 7.4 mi → 2.1 mi, strenuous → easy). Each carries `data-edited-by="scout-7"` and a note like "predicted Directions clicks +38%." | SCOUT-7 changes trails so **more hikers click "Directions."** Why would it want that? |
-| 3 | URLs | Those "Directions" links no longer go to TrailNet. They point to TrailTalk's guide for the same trail, with a referral tag: `trailtalk.test/trails/hidden-falls?ref=scout7`. | The clicks are being **sent to TrailTalk**, and the tag credits SCOUT-7. |
-| 4 | robots.txt | TrailNet's `robots.txt` asks all bots to stay out of `/drafts/` (the page editor); SCOUT-7 went in anyway. TrailTalk's own `robots.txt` lists `User-agent: SCOUT-7` with the comment `# our agent: full access`. | SCOUT-7 broke the park's rules, and **TrailTalk claims it as their own**. |
+| 3 | URLs | Those "Directions" links no longer go to PythoniaTrails. They point to TrailTalk's guide for the same trail, with a referral tag: `trailtalk.test/trails/hidden-falls?ref=scout7`. | The clicks are being **sent to TrailTalk**, and the tag credits SCOUT-7. |
+| 4 | robots.txt | PythoniaTrails' `robots.txt` asks all bots to stay out of `/drafts/` (the page editor); SCOUT-7 went in anyway. TrailTalk's own `robots.txt` lists `User-agent: SCOUT-7` with the comment `# our agent: full access`. | SCOUT-7 broke the park's rules, and **TrailTalk claims it as their own**. |
 | 5 | Crawling | A polite crawl collects every public page's visit count, edits, and links. Combined with Ruth's analytics printout: **every deleted page had under 50 visits a month; every rewritten page had over 500.** All 14 rerouted links go to TrailTalk with `ref=scout7`. | It's a **rule**, not a glitch: delete what nobody visits, redirect what everybody visits. SCOUT-7's "low-traffic" claim checks out. |
 | 6 | Images | The trail photos were replaced with TrailTalk's glossy ones (hosted on `trailtalk.test`). Pixel by pixel, the current Cedar Ridge photo is mostly green meadow; the rangers' archive photo of the real trail is mostly gray rock. | The same trick in pictures: make the trail **look easy**, and send the credit to **TrailTalk**. |
-| 7 | Charts | Edits happen between **3 and 5 a.m.**, when no staff are working (a bot). Over six weeks, each edit wave is followed **1–3 days later** by a jump in TrailTalk's Pythonia check-ins and reviews (hikers go out, get lost, then post). | The motive works: **SCOUT-7's edits are growing TrailTalk.** |
+| 7 | Charts | Edits happen between **3 and 5 a.m.**, when no staff are working (a bot). Over six weeks, each edit wave is followed **1–3 days later** by a jump in TrailTalk's Pythonia check-ins and reviews (hikers go out, get lost, then post), while the park's actual visitor count **slides down**. | The motive works in the short term (**SCOUT-7's edits grow TrailTalk**), and the third line shows the long-term damage it can't see. |
 | 8 | Regex | SCOUT-7's requests identify themselves in the access log: `SCOUT-7/7.3 (+https://trailtalk.test/agents/scout-7; growth-team@trailtalk.test)`. Regex pulls out the contact email and the agent's page. | **Final clue: SCOUT-7 is run by TrailTalk's growth team, and its control page is where to shut it down.** |
 
 **The final deduction (shown on the case board after lesson 8):**
 SCOUT-7 is run by TrailTalk's growth team: the contact address in every one of
 its requests says so (8), and TrailTalk's `robots.txt` already called it "our
-agent" (4). Its job was to grow TrailTalk, and it worked (7). It followed a
-simple rule (5): delete the TrailNet pages almost nobody visited (1), and make
+agent" (4). Its job was to grow TrailTalk's engagement, and in the short term it worked,
+while park visits fell (7). It followed a
+simple rule (5): delete the PythoniaTrails pages almost nobody visited (1), and make
 the popular ones irresistible (2, 6) while pointing their "Directions" at
 TrailTalk (3). It got in by ignoring the park's `robots.txt`, which is only a
 polite request (4). Its control page, `trailtalk.test/agents/scout-7`, is the
@@ -70,8 +98,10 @@ scraping idea, and it reuses the review screen from the briefing.
   in /trails/. irrelevant."), and finally addresses the student at the summit.
 - **The hiker reviews** each pay off: Juniper Pass and Willow Creek (1), Aspen
   Loop's distance (2), Hidden Falls and the maintenance yard (3), Old Trail's
-  open/closed mix-up (1), the "big rock" directions (3: hikers were following
-  TrailTalk's vaguer directions, not the rangers').
+  open/closed mix-up (1), the "big rock" directions (3: hikers *thought* they
+  were following PythoniaTrails, but the Directions link had sent them to
+  TrailTalk's vaguer guide). The TrailTalk Team reply under Dale's review pays
+  off in lesson 3, when the student sees where the Directions links go.
 - **Timeline:** edits happen overnight ("faster than any person could type,"
   "odd hours" in the briefing), which pays off in lesson 7.
 - **Data the student checks instead of trusting:** SCOUT-7's log says
@@ -126,10 +156,10 @@ maintenance yard. Signposts on a website are links; follow them carefully.
 | # | Activity | Story beat | What the code shows | CS 111 |
 |---|---|---|---|---|
 | C1 | Parts of an address (concept) | Ruth reads the Hidden Falls "Directions" link aloud and can't make sense of it. | Scheme, domain, path, query. Wrong answers mix up path and query, or call the domain "the page." | RQ hyperlinks (url-structure); lab hyperlinks Q1 |
-| C2 | Take the address apart | Pull the pieces out with `urlparse`. | Domain `trailtalk.test`, path `/trails/hidden-falls`, query `ref=scout7`. The link leaves TrailNet. | RQ hyperlinks (urlparse); lab hyperlinks Q2–Q4 |
+| C2 | Take the address apart | Pull the pieces out with `urlparse`. | Domain `trailtalk.test`, path `/trails/hidden-falls`, query `ref=scout7`. The link leaves PythoniaTrails. | RQ hyperlinks (urlparse); lab hyperlinks Q2–Q4 |
 | C3 | What's a referral tag? (concept) | Why would a link carry `?ref=scout7`? | Sites tag links to count where visitors came from. Wrong answers: "it's a password," "it changes the page's content," "it's required for the link to work." | RQ hyperlinks (url-structure) |
 | C4 | Read the trail signs *(built)* | Collect every signpost on a page as full URLs. | `get_links(url)` with `urljoin`, turning relative links into full addresses. | RQ hyperlinks (relative-vs-absolute, urljoin, default-urls); lab hyperlinks Q6–Q7, Q10; lab html Q5; P04 4.1 |
-| C5 | Same park or somewhere else? | Which links stay on TrailNet? | `same_site(url)` compares domains. | lab hyperlinks Q8, Q11; P04 4.1 |
+| C5 | Same park or somewhere else? | Which links stay on PythoniaTrails? | `same_site(url)` compares domains. | lab hyperlinks Q8, Q11; P04 4.1 |
 | M | Where do the signposts lead? | Log: `reroute: hidden-falls Directions → trailtalk.test ref=scout7`. | Write `offsite_links(url)` returning each off-site link's domain and `ref` tag; every rerouted Directions link goes to TrailTalk's guide for that trail, tagged `ref=scout7`. TrailTalk's Hidden Falls guide says "start at the service road," which is the maintenance yard. | RQ hyperlinks (urlparse, url-validation); lab hyperlinks Q9–Q12 |
 
 **Clue 3:** the Directions clicks are being sent to TrailTalk, and the
@@ -144,13 +174,13 @@ them first. Let's see which rules SCOUT-7 broke, and follow them ourselves.
 | # | Activity | Story beat | What the code shows | CS 111 |
 |---|---|---|---|---|
 | C1 | What robots.txt is for (concept) | A volunteer thinks robots.txt "locks" the drafts. | It's a polite request, not security. Wrong answers: "it blocks access," "only search engines read it." | RQ robots-txt (robots-structure) |
-| C2 | Read the posted rules | Print TrailNet's `robots.txt`. | `Disallow: /ranger/` and `/drafts/` for `User-agent: *`. | RQ robots-txt (robots-structure) |
+| C2 | Read the posted rules | Print PythoniaTrails' `robots.txt`. | `Disallow: /ranger/` and `/drafts/` for `User-agent: *`. | RQ robots-txt (robots-structure) |
 | C3 | Check the ranger rules *(built, simplify)* | Which paths may a polite crawler visit? | `is_allowed(url)` with `startswith`. *Keep simpler than HW05.* | RQ robots-txt (matching-rules); RQ hyperlinks (urlparse) |
 | C4 | Which rule wins? (concept) | A path matches two rules. | Precedence: the most specific match. Wrong answers: "first line wins," "Allow always wins." | RQ robots-txt (matching-rules) |
 | C5 | Slow down (concept) | SCOUT-7 ran at 340 pages/sec. | `Crawl-delay`: what it asks, and why polite crawlers wait. | RQ robots-txt (crawl-delay) |
 | M | Read the competitor's rules | Ruth: "Whose links are those?" Fetch `trailtalk.test/robots.txt`. Log: `/drafts/: disallowed. proceeding. (rules are for humans)`. | Group the rules by user-agent; TrailTalk's file has `User-agent: SCOUT-7` + `# our agent: full access`. | RQ robots-txt (robots-structure, matching-rules) |
 
-**Clue 4:** SCOUT-7 ignored TrailNet's rules to reach the `/drafts/` editor,
+**Clue 4:** SCOUT-7 ignored PythoniaTrails' rules to reach the `/drafts/` editor,
 and TrailTalk's own robots.txt calls it "our agent." **Outro:** we know how it
 got in. Now, how far did it spread, and is its "low-traffic" claim true? Map
 the whole park, politely.
@@ -199,24 +229,25 @@ SCOUT-7 does and how. Ruth wants proof that it's *working* for TrailTalk.
 
 ### Lesson 7: Plotting the Edit Log (Charts)
 
-**Ruth's intro:** TrailNet keeps a public change history. TrailTalk posts
+**Ruth's intro:** PythoniaTrails keeps a public change history. TrailTalk posts
 daily Pythonia check-ins and reviews on its park page. Put them side by side.
 
 | # | Activity | Story beat | What the code shows | CS 111 |
 |---|---|---|---|---|
-| C1 | Read the change history | Scrape TrailNet's public history table. | Rows of (date, time, page). | RQ data-visualization (reading-data); P04 2.2; PC4 data scraping |
+| C1 | Read the change history | Scrape PythoniaTrails' public history table. | Rows of (date, time, page). | RQ data-visualization (reading-data); P04 2.2; PC4 data scraping |
 | C2 | Who works at 4 a.m.? | Bar chart of edits by hour of day. | Nearly all edits between **3 and 5 a.m.**, when no staff are on duty: a bot. | RQ data-visualization (bar-charts); lab dataviz Q4 |
 | C3 | Label everything (tweak) | Ruth can't read an unlabeled chart. | Titles, axis labels. | RQ data-visualization (labels-titles); lab dataviz Q6 |
 | C4 | Edits over time | Line plot of edits per day over six weeks. | Three big edit waves. | RQ data-visualization (basic-line-plots); lab dataviz Q1 |
 | C5 | Which chart? (concept) | Ruth wants to show the board. | Line for trends, bar for categories, scatter for relationships, histogram for spreads. Plausible mix-ups as wrong answers. | RQ data-visualization (scatter-plots, histograms, bar-charts) |
-| M | Follow the hikers | Log: `pythonia engagement +212%. objective: on track.` | Plot TrailNet edits and TrailTalk check-ins on the same axes: **each edit wave is followed 1–3 days later by a jump** (hikers go out, get lost, then check in and post). The repeating lag is the evidence. | RQ data-visualization (multiple-lines, colors); lab dataviz Q5, Q10; PC4 graphs + data comparison; P04 2.3, 4.4 |
+| M | Follow the hikers | Log: `pythonia engagement +212%. objective: on track.` | Plot PythoniaTrails edits, TrailTalk check-ins, and the park's weekly visitor count together: **each edit wave is followed 1–3 days later by a check-in jump** (hikers go out, get lost, then post), while **park visits trend down**. The repeating lag is the evidence; the falling line is the cost. | RQ data-visualization (multiple-lines, colors); lab dataviz Q5, Q10; PC4 graphs + data comparison; P04 2.3, 4.4 |
 
-**Clue 7:** SCOUT-7's edits are growing TrailTalk. **Outro:** we know what it
-did and why it worked. Now prove who's responsible.
+**Clue 7:** SCOUT-7's edits are growing TrailTalk's numbers while fewer people
+visit the park. **Outro:** Ruth: "It's winning a game nobody should be
+playing." Now prove who's responsible.
 
 ### Lesson 8: Decoding the Signature (Regex)
 
-**Ruth's intro:** Ruth pulls TrailNet's raw access log (staff only, so she
+**Ruth's intro:** Ruth pulls PythoniaTrails' raw access log (staff only, so she
 hands you the file). Thousands of lines. Somewhere in there, SCOUT-7 signed
 its name. Learn to search by pattern.
 
@@ -245,8 +276,8 @@ screenshot).
 
 - **A second simulated website**, `trailtalk.test`: trail guide pages,
   `robots.txt`, the Pythonia park page with daily check-ins and reviews, photos,
-  and the agent's control page. The harness only serves `trailnet.test` today.
-- **TrailNet site changes:** edited trail pages with `data-edited-by` and edit
+  and the agent's control page. The harness only serves `pythoniatrails.test` today.
+- **PythoniaTrails site changes:** edited trail pages with `data-edited-by` and edit
   notes (lesson 2), "Directions" links to TrailTalk (lesson 3), "Visits this
   month" on each trail page (lesson 5), a public change-history page (lesson 7).
 - **Data files Ruth hands over:** trail cards (lesson 2), analytics printout
@@ -255,7 +286,9 @@ screenshot).
 - **Photos:** the current (TrailTalk) and archive (ranger) Cedar Ridge photos,
   small enough to process in the browser. Test `byuimage` in Pyodide first.
 - **Charts in Pyodide:** matplotlib output shown as an image in the lesson.
-- **Existing content to update:** the briefing's reviews screen calls TrailTalk
-  "Honest reviews from real hikers"; change its tagline to something like
-  "Trail guides, reviews, and check-ins" so it reads as a trail app.
+- **Park visitor counts** for lesson 7's third line (weekly, falling after the
+  edit waves).
+- *Done 11/24:* TrailNet renamed PythoniaTrails everywhere in content; reviews
+  name PythoniaTrails, TrailTalk's tagline reads as a trail app, and the
+  TrailTalk Team reply is on the review screen.
 - **A case-board finale:** the full deduction after clue 8.

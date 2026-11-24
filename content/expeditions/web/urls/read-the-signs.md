@@ -26,8 +26,8 @@ full addresses, some are shortcuts.
 `soup.find_all("a")` returns every link tag, and `tag.get("href")` reads its
 address. Many hrefs are **relative**, like `aspen-loop.html`.
 `urljoin(page_url, href)` turns them into full URLs:
-`urljoin("https://trailnet.test/trails/", "aspen-loop.html")` gives
-`"https://trailnet.test/trails/aspen-loop.html"`.
+`urljoin("https://pythoniatrails.test/trails/", "aspen-loop.html")` gives
+`"https://pythoniatrails.test/trails/aspen-loop.html"`.
 
 ## Task
 
@@ -44,7 +44,7 @@ def get_links(url):
     # TODO
     return []
 
-print(get_links("https://trailnet.test/trails/"))
+print(get_links("https://pythoniatrails.test/trails/"))
 ```
 
 ```python check

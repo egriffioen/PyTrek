@@ -11,7 +11,7 @@ content/
     briefing.md                 the senior ranger's opening note (first visit)
     reviews.yaml                funny lost-hiker reviews shown after the briefing
     harness.py                  Python loaded before every activity (fake requests)
-    site/                       the simulated park website (https://trailnet.test)
+    site/                       the simulated park website (https://pythoniatrails.test)
     <lesson>/lesson.yaml        lesson title, topic, activity order
     <lesson>/<activity>.md      one activity
 ```

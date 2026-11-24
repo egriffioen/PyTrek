@@ -34,7 +34,7 @@ import requests
 from bs4 import BeautifulSoup
 # crawl(start) from the last checkpoint is already loaded.
 
-for url in crawl("https://trailnet.test/"):
+for url in crawl("https://pythoniatrails.test/"):
     # TODO: fetch the page, look for <p class="clue">, and print what it says
     pass
 ```

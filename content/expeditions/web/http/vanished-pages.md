@@ -14,7 +14,7 @@ sources:
 
 ## Story
 
-Ruth digs a creased paper map out of a drawer: every trail page TrailNet had
+Ruth digs a creased paper map out of a drawer: every trail page PythoniaTrails had
 when the volunteers finished building it. "If pages are disappearing," she
 says, "this will tell us which ones." You check the access log one more time.
 
@@ -46,12 +46,12 @@ def find_missing(urls):
     return missing
 
 old_map = [
-    "https://trailnet.test/trails/aspen-loop.html",
-    "https://trailnet.test/trails/juniper-pass.html",
-    "https://trailnet.test/trails/cedar-ridge.html",
-    "https://trailnet.test/trails/old-trail.html",
-    "https://trailnet.test/trails/hidden-falls.html",
-    "https://trailnet.test/trails/willow-creek.html",
+    "https://pythoniatrails.test/trails/aspen-loop.html",
+    "https://pythoniatrails.test/trails/juniper-pass.html",
+    "https://pythoniatrails.test/trails/cedar-ridge.html",
+    "https://pythoniatrails.test/trails/old-trail.html",
+    "https://pythoniatrails.test/trails/hidden-falls.html",
+    "https://pythoniatrails.test/trails/willow-creek.html",
 ]
 print(find_missing(old_map))
 ```

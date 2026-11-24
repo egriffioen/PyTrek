@@ -1,22 +1,31 @@
-# Fake review site shown after the briefing. Humorous, never mean-spirited.
+# TrailTalk: a growing trail-guide startup (guides, reviews, check-ins for parks
+# everywhere), shown after the briefing. Its reviews blame PythoniaTrails, the
+# park's official site. Humorous, never mean-spirited.
+# The TrailTalk reply under Dale's review is a planted clue: TrailTalk benefits
+# when PythoniaTrails looks unreliable (docs/story-outline.md).
 # Later idea: serve these as a scrapable site and compare before/after the fix.
 site: TrailTalk
-tagline: Honest reviews from real hikers
+tagline: Trail guides, reviews, and check-ins for every park
 reviews:
   - author: Dale P.
     rating: 1
     trail: Hidden Falls
     date: 3 days ago
     text: >-
-      Followed TrailNet to "Hidden Falls." Found a shed, two goats, and a very
+      Followed PythoniaTrails to "Hidden Falls." Found a shed, two goats, and a very
       surprised maintenance worker named Gus. Gus was lovely. The falls remain
       hidden.
+    reply:
+      from: TrailTalk Team
+      text: >-
+        So sorry about your hike, Dale! For directions you can count on, try
+        the TrailTalk app next time.
   - author: MarathonMaya
     rating: 2
     trail: Aspen Loop
     date: 1 week ago
     text: >-
-      The site said Aspen Loop was "2.1 miles, easy." Either that's wrong or I
+      PythoniaTrails said Aspen Loop was "2.1 miles, easy." Either that's wrong or I
       am a much worse hiker than I thought. My watch says 7.4. My legs say 30.
   - author: the_hendersons
     rating: 1
@@ -31,14 +40,14 @@ reviews:
     trail: Cedar Ridge
     date: 2 weeks ago
     text: >-
-      Beautiful ridge. But TrailNet told me to "turn left at the big rock" and
+      Beautiful ridge. But PythoniaTrails told me to "turn left at the big rock" and
       there are, conservatively, four hundred big rocks.
   - author: Trail Mix Tom
     rating: 1
     trail: Old Trail
     date: 3 weeks ago
     text: >-
-      Website said Old Trail was open. Sign at the trailhead said CLOSED. The
+      PythoniaTrails said Old Trail was open. Sign at the trailhead said CLOSED. The
       website and the sign are now in a long-distance relationship and it is
       not going well.
   - author: Bev (age 71)
