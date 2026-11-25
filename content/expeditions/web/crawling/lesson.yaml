@@ -3,15 +3,16 @@ title: "Mapping the Park"
 topic: crawling
 summary: Visit every public page by following links, without repeats or forbidden pages, and keep notes as you go.
 intro: |
-  We need the full extent of the damage: every public page on our website,
-  what's on it, and what's been changed, without ever stepping into the
-  staff-only areas. That's a job for a crawler, and you're going to build a
-  polite one.
+  SCOUT-7's log called the pages it deleted "low-traffic," as if that explained
+  everything. Maybe it's the truth. Maybe it's an excuse.
 
-  One more thing. SCOUT-7's log says the pages it deleted were "low-traffic."
-  Every trail page shows how many visits it got this month, and I've got the
-  last analytics printout for the pages that are gone. Don't take its word
-  for it. Check.
+  Either way, we can check. Every trail page shows its visits this month, and I kept the
+  last printout for the pages that are gone. But I need the numbers from every
+  page on the site, and I'm not clicking through it by hand.
+
+  So build me a crawler: a program that starts at our homepage and follows
+  links until it has seen every page. Make it a polite one. It stays on our
+  website, and it stays out of the places `robots.txt` lists.
 outro: |
   It's a rule, not an accident. Every page SCOUT-7 deleted had fewer than 50
   visits a month. Every page it rewrote had more than 500. The quiet trails in

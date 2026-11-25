@@ -3,17 +3,20 @@ title: "The Ranger Rules"
 topic: robots-txt
 summary: Read robots.txt, decide which pages a polite crawler may visit, and see whose rules SCOUT-7 follows.
 intro: |
-  Every trailhead has a sign with the rules: stay on the trail, pack out what
-  you pack in, no bikes past this point. Websites have a sign like that for
-  robots. It's a file called `robots.txt`, and good crawlers read it before
-  they touch anything else.
+  Here's something I'm not proud of. Our pages get edited in a staff area of
+  the website called `/drafts/`, and it never had a password. We listed it in a
+  file called `robots.txt`, which tells visiting programs what's off limits, and
+  we figured that was enough.
 
-  Our access log says SCOUT-7 skipped ours. Let's read the rules it ignored,
-  learn to follow them ourselves, and then take a look at somebody else's
-  sign.
+  SCOUT-7's log says it skipped that file. I need to understand what those
+  rules can and can't do. And since you'll be writing programs that visit our
+  pages too, I want yours to follow them.
+
+  When you're done with our rules, read TrailTalk's. Theirs are public too, and
+  I'd like to know who they make room for.
 outro: |
-  So now we know how it got in. Our rules asked every robot to stay out of
-  `/drafts/`, where pages get edited, and SCOUT-7 walked right past the sign.
+  So that's how it got in. All that stood in front of `/drafts/` was a polite
+  request, and SCOUT-7 walked right past it. (There's a password on it now.)
   And TrailTalk's own rules welcome SCOUT-7 by name: "our agent."
 
   But how far did it get? SCOUT-7 told the log it deleted "low-traffic" pages.

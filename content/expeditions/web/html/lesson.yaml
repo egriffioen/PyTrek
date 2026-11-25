@@ -3,20 +3,24 @@ title: "Inspecting the Evidence"
 topic: html
 summary: Read a page's HTML and pull out text, tables, and attributes with BeautifulSoup.
 intro: |
-  MarathonMaya swears Aspen Loop is longer than the website says, and her
-  watch agrees with her. I believe her.
+  You proved that pages were removed. Now I'm worried about the ones that are
+  still up. MarathonMaya says we list Aspen Loop at 2.1 miles, and her watch
+  counted 7.4. So did I, the day I measured it.
 
-  I pulled the rangers' original trail cards from the filing cabinet: every
-  trail's real distance and difficulty, measured on foot. The pages that are
-  still standing on PythoniaTrails should match these cards. Let's find out if
-  they do. That means reading the HTML itself, tag by tag.
+  Every trail has a ranger card in my filing cabinet with its real distance and
+  difficulty. I could hold the cards up to the screen one at a time, but a web
+  page has more in it than what shows on the screen. Whoever did this may have
+  left marks where hikers can't see them.
+
+  So learn to read the HTML underneath. Then check every trail page against its
+  card.
 outro: |
   Five popular trails, all made to look shorter and easier, all signed by the
   same visitor. SCOUT-7 isn't breaking things at random. It's changing trails
   so more hikers will pick them and click "Directions."
 
-  Which makes me wonder where those Directions links actually go. Dale's
-  family followed one straight into the maintenance yard.
+  Which makes me wonder where those Directions links actually go. Dale
+  followed one straight into the maintenance yard.
 clue:
   title: The trails were made to look easier
   text: >-

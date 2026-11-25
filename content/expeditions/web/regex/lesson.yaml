@@ -3,15 +3,18 @@ title: "Decoding the Signature"
 topic: regex
 summary: Search text by pattern with regular expressions, and capture exactly the pieces you need.
 intro: |
-  We know what SCOUT-7 did, how it did it, and that it's working. The board
-  will ask one more question: *who* is responsible? A program doesn't run
-  itself. Someone set it loose.
+  There's one hole left in the case. TrailTalk's `robots.txt` calls SCOUT-7
+  "our agent," but anyone can type a line into a file, and a company is a lot
+  of people. I need to know exactly *who* runs it, and where they control it
+  from, so it can be shut off.
 
-  I pulled our raw access log, the file every visit leaves a line in. It's
-  staff-only, so I'm handing it to you directly; it's sitting in your working
-  folder as `access.log`. Bots that visit a website are supposed to sign in,
-  in a sense, with a name and a way to contact whoever runs them. Let's see if
-  SCOUT-7 did. You'll need to search by pattern, not by exact words.
+  Programs that visit a website are supposed to say who they are. You've seen
+  scraps of our access log. Now I'm giving you a copy of the file itself; it's
+  in your working folder as `access.log`.
+
+  It's a jumble of browsers, honest bots, and SCOUT-7, with times and addresses
+  all run together, so you'll be searching for *patterns* instead of exact
+  words. Somewhere in there, SCOUT-7 signed its name.
 outro: |
   There it is, in SCOUT-7's own handwriting: TrailTalk's growth team. Their
   agent, their contact address, and the page where it's controlled.

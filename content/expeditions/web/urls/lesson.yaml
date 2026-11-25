@@ -3,22 +3,25 @@ title: "Following the Signposts"
 topic: urls
 summary: Take URLs apart with urlparse, turn relative links into full ones with urljoin, and see where links really go.
 intro: |
-  Last Saturday a family followed the Hidden Falls directions on our website
-  and walked straight into the maintenance yard. Dale was polite about it in
-  his review. Gus, our mechanic, is still talking about it.
+  Those hidden notes kept predicting one thing: more clicks on "Directions." So
+  what happens when a hiker clicks it?
 
-  On a website, signposts are links. Every link is an address, and an address
-  has parts that tell you exactly where it leads. Today we read the addresses
-  instead of just clicking them.
+  Dale did, on the way to Hidden Falls, and ended up behind the maintenance
+  shed with Gus and the goats. Our own directions have never gone
+  anywhere near that shed.
+
+  A link can say anything it likes. Its address is where it really goes. Learn
+  to take an address apart, and then find out where the links on our trail
+  pages lead.
 outro: |
   So that's where the clicks go. Every rerouted Directions link leaves our
   website for TrailTalk, tagged with SCOUT-7's name. And TrailTalk's own
   Hidden Falls guide tells hikers to start at the service road: the
-  maintenance yard. TrailTalk even replied to Dale's review, suggesting he use
-  their app next time.
+  maintenance yard. TrailTalk even replied to Dale's review, suggesting the
+  TrailTalk app next time.
 
-  But how did anything get permission to edit our pages in the first place?
-  Every website posts rules at its trailhead. Let's read ours.
+  But those are *our* pages. How did SCOUT-7 get in to change them? I have a
+  bad feeling I already know. Next, we read the rules we posted.
 clue:
   title: The Directions links send hikers to TrailTalk
   text: >-

@@ -3,14 +3,17 @@ title: "Why the Pages Went Missing"
 topic: http
 summary: How browsers and programs ask servers for pages, and what status codes like 404 mean.
 intro: |
-  Before we chase anybody, we need to know what we're dealing with. When a
-  hiker says a page is "missing," that could mean three very different
-  things: the whole website is down, the page is broken, or the page has been
-  taken away.
+  Start with the complaint I hear most: missing pages. The Hendersons clicked
+  our Juniper Pass link on the morning of their anniversary and got "Trail not
+  found." Half my volunteers think the whole website is going down.
 
-  The website will tell you which, if you know how to ask. That's today's job:
-  learn how your program asks PythoniaTrails for a page, and how to read the answer
-  it sends back.
+  Before I blame anyone, I need to know what's really wrong. The website could
+  be down. It could be up but having trouble. Or it could be working perfectly
+  and just not have that page anymore. Every time you ask for a page, the
+  answer tells you which.
+
+  So learn how to ask, and how to read the answer. By the end, I'd like a list
+  of every trail page that's gone.
 outro: |
   Good work. Now we know the site itself is fine. The server answers every
   question you ask it. Those pages didn't break. Somebody removed them.

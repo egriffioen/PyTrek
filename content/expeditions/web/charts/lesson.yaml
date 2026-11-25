@@ -3,21 +3,26 @@ title: "Plotting the Edit Log"
 topic: charts
 summary: Turn scraped tables into bar charts and line charts with matplotlib, and compare data over time.
 intro: |
-  We know what SCOUT-7 does and how. Now I need to show the park board that
-  it's *working* for TrailTalk, and nobody on that board reads tables.
+  The park board meets this week, and they're the ones who can make TrailTalk
+  answer for this. But I know what TrailTalk will tell them: it's a
+  coincidence. Our pages changed, their numbers went up, so what?
 
-  PythoniaTrails keeps a public change history: every edit, with its date
-  and time. TrailTalk posts its daily Pythonia check-ins and reviews. And
-  I've got our own count of park visitors, week by week. Put them on charts,
-  side by side, and let's see what they say.
+  That's why I need to see *when* things happened. We keep a public history of
+  every edit to our website. TrailTalk posts its daily check-ins for our park.
+  I've counted our visitors every week. If those three are connected, the dates
+  will show it.
+
+  Put them on charts. The board would much rather look at a picture than a
+  table.
 outro: |
   There it is. Every time SCOUT-7 edits our pages, TrailTalk's check-ins jump
   a couple of days later: hikers go out with bad information, get lost, and
   post about it. TrailTalk's numbers are up. Our visitors are down, week after
   week.
 
-  It's winning a game nobody should be playing. All that's left is proving
-  who's responsible, and I think SCOUT-7 has been signing its name all along.
+  It's winning a game nobody should be playing. One question left: who at
+  TrailTalk is running it, and where do we turn it off? I think SCOUT-7 has
+  been signing its name all along.
 clue:
   title: The edits grow TrailTalk while the park shrinks
   text: >-
