@@ -63,7 +63,7 @@ def check(ns, out):
     if heights != want:
         return False, f"Your bars are {heights}, but the auto edits per hour are {want}. Only count editor \"auto\"."
     peak = want.index(max(want))
-    return True, f"Almost all {sum(want)} automatic edits happened between 3 and 5 a.m. (busiest hour: {peak}:00). No staff are on duty then."
+    return True, f"All {sum(want)} automatic edits happened between 3 and 5 a.m. (busiest hour: {peak}:00). No staff are on duty then."
 ```
 
 ## Hints

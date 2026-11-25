@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PlayMark } from "@/components/story/marks";
 
 /**
  * A tiny "try Python" box for the homepage: no sign-in needed.
@@ -150,7 +151,7 @@ export function HelloPython({ challengeBeside = false }: { challengeBeside?: boo
       <div className={`${challengeBeside ? "" : "mt-4 "}overflow-hidden rounded-lg border-2 border-neutral-300 focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/20 dark:border-neutral-700`}>
         <div className="flex items-center justify-between border-b border-neutral-300 bg-neutral-100 px-3 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800">
           <span className="font-mono font-semibold text-neutral-700 dark:text-neutral-200">hello.py</span>
-          <span className="text-neutral-500">✎ click to edit</span>
+          <span className="text-neutral-500">click to edit</span>
         </div>
       <textarea
         value={code}
@@ -175,7 +176,7 @@ export function HelloPython({ challengeBeside = false }: { challengeBeside?: boo
           disabled={busy}
           className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
         >
-          {status === "loading" ? "Starting Python…" : status === "running" ? "Running…" : "▶ Run"}
+          {status === "loading" ? "Starting Python…" : status === "running" ? "Running…" : <span className="flex items-center gap-2"><PlayMark /> Run</span>}
         </button>
         <span className="text-xs text-neutral-500">
           {status === "loading" ? "First run downloads Python (a few seconds)." : "Ctrl+Enter also runs it."}

@@ -19,7 +19,8 @@ remember:
 
 ## Story
 
-Reading addresses by eye works for one link. Ruth has hundreds. Let Python
+Reading addresses by eye works for one link. Ruth wants every link on
+the website checked. Let Python
 split them up.
 
 ## Learn

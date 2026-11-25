@@ -14,8 +14,8 @@ sources:
 
 ## Story
 
-Ruth wants a report she can pin on the board: which trails from this morning's
-complaints are **OPEN** on the website, and which are **MISSING**. While you
+Ruth wants a report she can pin on the board: which trails from the hiker
+reviews are **OPEN** on the website, and which are **MISSING**. While you
 work, you notice something odd in PythoniaTrails' access log.
 
 ## Agent

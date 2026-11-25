@@ -12,7 +12,7 @@ sources:
   - project/04#part-4-task-2
   - project/04#part-4-task-3
   - lecture/l24
-uses: [crawl, notebook, edited_by]
+uses: [crawl, visit_counts, edited_by]
 ---
 
 ## Story
@@ -38,7 +38,7 @@ Three functions you already wrote, to reuse here:
 
 - `crawl(start)` returns a set of every public page it can reach from
   `start`.
-- `notebook(urls)` returns a dictionary of `url: visits this month` for the
+- `visit_counts(urls)` returns a dictionary of `url: visits this month` for the
   pages that show a visit count.
 - `edited_by(url)` returns who signed the page's table, like `"scout-7"`, or
   `None` if nobody did.
@@ -89,5 +89,5 @@ def check(ns, out):
 
 ## Hints
 
-- `visits = notebook(crawl(start))` gives every trail page's visit count.
+- `visits = visit_counts(crawl(start))` gives every trail page's visit count.
 - The edited pages are `[u for u in visits if edited_by(u) == "scout-7"]`; take the `min` of their visits, and the `max` of `printout.values()`.

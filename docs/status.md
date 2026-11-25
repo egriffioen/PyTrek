@@ -1,9 +1,9 @@
 # PyTrek: project status and next steps
 
-*Last updated: Tuesday 11/24/2026 · Hours logged: **20.5** (target 30–40)*
+*Last updated: Wednesday 11/25/2026 · Hours logged: **20.5** (target 30–40)*
 
 ## Questions waiting for you (from 11/19)
-1. **Character names:** keep the placeholders Ruth Calloway (senior ranger), SCOUT-7 (rogue AI), and TrailTalk (review site), or rename?
+1. ~~Character names~~ Kept (11/24): Ruth Calloway, SCOUT-7, TrailTalk, PythoniaTrails.
 2. **Lesson 1 and the story text:** read through the HTTP lesson, Ruth's briefing, and the reviews; change anything that doesn't sound right.
 3. **Link to the lessons:** add a "Start the expedition" button to the homepage or account page? (Nothing links to `/expeditions/web` yet.)
 4. **Hard-coded output:** build the check that reruns student code against a slightly changed site, so printing the answer can't pass?
@@ -63,9 +63,10 @@
 - [x] `byuimage` works in Pyodide's older Pillow (tested in the browser 11/24); vendored in `content/expeditions/web/workspace/`
 - [x] CodeMirror editor + Pyodide worker ([src/lib/python-runner.ts](../src/lib/python-runner.ts): harness → preload → student code → check, 10 s limit) + the simulated web (`requests` + BeautifulSoup)
 - [x] Lesson pages built 11/19: `/expeditions/web` (lesson list) and `/expeditions/web/<lesson>` (progress bar, coding + concept activities, hints, feedback). **Lesson 1 (HTTP) complete:** 5 checkpoints + milestone, tested in the browser
+- [x] Field notebook (11/25, [decisions.md §12](decisions.md#12-field-notebook-11252026)), browser-only like progress
 - [ ] Progress is **browser-only for now** ([src/lib/local-progress.ts](../src/lib/local-progress.ts)); replace with the attempts/progress API below
 - [ ] Link to the expedition from the homepage / account page (nothing links to `/expeditions/web` yet)
-- [x] Story layer (11/19, [decisions.md §10](decisions.md#10-story-presentation-and-maps-11192026)): Ruth's briefing + TrailTalk reviews on first visit, ranger's sketch map with trail log and case board, lesson intro/outro notes, Milestone clues, SCOUT-7 log messages, no emojis; lesson 1 rewritten with plausible wrong answers
+- [x] Story layer (11/19, [decisions.md §10](decisions.md#10-story-presentation-and-maps-11192026)): Ruth's briefing + TrailTalk reviews on first visit, ranger's sketch map and cork-board case board, lesson intro/outro notes, Milestone clues, SCOUT-7 log messages, no emojis; lesson 1 rewritten with plausible wrong answers
 - [x] Intro/outro notes and clues written for all 8 lessons (11/24); names Ruth Calloway, SCOUT-7, TrailTalk, PythoniaTrails kept
 - [ ] Stop output-only checks being fooled by hard-coded prints: rerun the student's code against a slightly changed site
 - [ ] Later: home page map of all expeditions; scrape the TrailTalk review site before/after the fix
@@ -73,7 +74,7 @@
 - [ ] Sections: create with a join code, join, `enrollments`, `activeSectionId`
 
 ### 3. Content over Thanksgiving (light, 11/25–11/28; off Thursday)
-- [x] **All 8 lessons built 11/24** (54 activities, each with a Milestone and clue); CS 111 coverage 133 of 133 applicable items (2 skipped with reasons); `python scripts/content/test-activities.py .` passes 54/54
+- [x] **All 8 lessons built 11/24** (54 activities, each with a Milestone and clue); every one of the 133 applicable catalog items is cited (2 skipped with reasons; the catalog itself hasn't been audited against lecture slides, every reading quiz, or PC4); `python scripts/content/test-activities.py .` passes 54/54
 - [ ] **You:** read through lessons 2–8 and send edits (lesson by lesson is fine)
 - [x] Story beats written for *The Case of the Missing Trail Markers* ([story-outline.md](story-outline.md))
 - [x] Lessons for all 8 web-unit topics: HTTP, HTML + BeautifulSoup, URLs, `robots.txt`, crawling, images, charts, regex

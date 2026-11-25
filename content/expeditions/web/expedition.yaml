@@ -9,7 +9,7 @@ story: >-
   Someone has been tampering with the park's website: trail pages point the
   wrong way, pages have vanished, and hikers are getting lost. As a junior
   ranger-detective, you'll track down the culprit and shut it down.
-# Names are placeholders until chosen (docs/decisions.md §10).
+# Names used throughout the story (docs/story-outline.md).
 characters:
   mentor:
     name: Ruth Calloway
@@ -28,7 +28,7 @@ workspace: workspace
 harness: harness.py
 # Recommended order (students may open any lesson). Draft order follows the story.
 lessons: [http, html, urls, robots, crawling, images, charts, regex]
-# Shown at the top of the case board once all eight clues are found.
+# Opened from the case board's "Case solved" card once all eight clues are found.
 deduction: |
   **SCOUT-7 is run by TrailTalk's growth team**: the contact address in every
   one of its requests says so (clue 8), and TrailTalk's own `robots.txt`

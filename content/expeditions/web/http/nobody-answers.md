@@ -24,8 +24,8 @@ remember:
 
 A volunteer mistyped the park's address in a report as
 `pythonia-trails.test`, with a dash. Ruth asks: "If your program asks for a
-website that doesn't exist, does it crash? Ours can't. It has hundreds of
-pages to check."
+website that doesn't exist, does it crash? Ours can't. It has a whole
+website to check."
 
 ## Learn
 
@@ -59,7 +59,7 @@ def check(ns, out):
     if not callable(f):
         return False, "Define a function named page_status(url)."
     tests = [(B + "/", 200), (B + "/trails/old-trail.html", 404), ("https://pythonia-trails.test/", "unreachable"),
-             ("https://trailnet.test/", "unreachable"), (T + "/robots.txt", 200)]
+             ("https://no-such-park.test/", "unreachable"), (T + "/robots.txt", 200)]
     for url, want in tests:
         try:
             got = f(url)

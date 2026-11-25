@@ -20,7 +20,7 @@ remember:
 
 ## Story
 
-The evidence board's printer only does black and white. Ruth needs a
+The station's printer only does black and white. Ruth needs a
 grayscale copy of the Cedar Ridge photo for the case file.
 
 ## Learn

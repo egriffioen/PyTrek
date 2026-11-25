@@ -108,7 +108,7 @@ def build_pythoniatrails():
     write(PT / "trails" / "index.html", page("All Trails", f"""  <h1>Trails</h1>
   <ul>
 {items}
-    <li><a href="old-trail.html">Old Trail</a> (closed)</li>
+    <li><a href="old-trail.html">Old Trail</a></li>
   </ul>
   <a href="/">Home</a>"""))
 
@@ -120,7 +120,7 @@ def build_pythoniatrails():
         near = "".join(f' <a href="{n}.html">{TRAILS[n][0]}</a>' for n in nearby)
         extra = ""
         if slug == "hidden-falls":
-            extra = '\n  <p class="clue">Summit code: BRISTLECONE</p>'
+            extra = '\n  <p class="clue">Code word: BRISTLECONE</p>'
         if slug == "cedar-ridge":
             near += ' Coming soon: <a href="/drafts/new-trail.html">a brand new trail</a>.'
         notes = f'\n  <p class="edit-note" style="display:none">auto-edit: {note}</p>' if edited else ""
@@ -141,7 +141,7 @@ def build_pythoniatrails():
             photo(PT / "photos" / f"{slug}.png", WOODS, slug)
 
     photo(PT / "photos" / "archive" / "cedar-ridge.png", ROCK, "cedar-ridge-archive")
-    write(PT / "ranger" / "log.html", page("Ranger Log", '  <h1>Ranger Log</h1>\n  <p class="clue">Summit code: RANGERS-ONLY</p>'))
+    write(PT / "ranger" / "log.html", page("Ranger Log", '  <h1>Ranger Log</h1>\n  <p class="clue">Code word: RANGERS-ONLY</p>'))
     write(PT / "drafts" / "new-trail.html", page("Draft: New Trail", "  <p>Not ready yet.</p>"))
 
     rows = []

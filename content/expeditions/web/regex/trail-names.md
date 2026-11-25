@@ -17,7 +17,7 @@ sources:
 
 ## Story
 
-The access log is 66 lines of this:
+The access log is 67 lines of this:
 `2026-10-09 09:00:36 GET /trails/aspen-loop.html 200 "Mozilla/5.0 ..."`.
 Ruth wants to know which trail pages show up in it at all.
 

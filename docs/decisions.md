@@ -372,7 +372,7 @@ professor before the pilot.
 - **Activity stories advance the mystery**, not just set the scene.
 - **Multiple-choice wrong answers are plausible misconceptions**, so choosing
   one teaches something.
-- Character names are placeholders until the user picks: senior ranger
+- Character names (kept 11/24): senior ranger
   **Ruth Calloway**, rogue agent **SCOUT-7**, review site **TrailTalk**.
 
 ## 11. The story is set (11/24/2026)

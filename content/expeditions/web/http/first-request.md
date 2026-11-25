@@ -20,7 +20,7 @@ remember:
 
 Trail Mix Tom's review says the website called Old Trail *open* while the
 trailhead sign said *closed*. Start with a page nobody has complained about,
-Aspen Loop, so you know what a healthy answer looks like. Then knock on Old
+Fern Gully, so you know what a healthy answer looks like. Then knock on Old
 Trail's door.
 
 ## Learn
@@ -31,14 +31,14 @@ the page it sent back.
 
 ## Task
 
-Run the code to see Aspen Loop's status code. Then change **one thing** so it
+Run the code to see Fern Gully's status code. Then change **one thing** so it
 requests `https://pythoniatrails.test/trails/old-trail.html` instead, and run it
 again.
 
 ```python starter
 import requests
 
-response = requests.get("https://pythoniatrails.test/trails/aspen-loop.html")
+response = requests.get("https://pythoniatrails.test/trails/fern-gully.html")
 print(response.status_code)
 ```
 
@@ -46,7 +46,7 @@ print(response.status_code)
 def check(ns, out):
     asked = [short(u) for u in LOG]
     if "/trails/old-trail.html" not in asked:
-        return False, "That's the healthy answer from Aspen Loop. Now change the URL to the Old Trail page."
+        return False, "That's the healthy answer from Fern Gully. Now change the URL to the Old Trail page."
     if "404" not in out:
         return False, "You requested the Old Trail page; now print its status_code."
     return True, "404. PythoniaTrails answered you, but it has nothing at that address anymore."
@@ -55,4 +55,4 @@ def check(ns, out):
 ## Hints
 
 - Only the URL inside `requests.get(...)` needs to change.
-- Replace `aspen-loop.html` with `old-trail.html`.
+- Replace `fern-gully.html` with `old-trail.html`.
