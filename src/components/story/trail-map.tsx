@@ -21,19 +21,22 @@ export type MapStop = {
 
 const W = 1160;
 const H = 570;
-const TRAILHEAD = { x: 46, y: 462 };
-// Stops zig-zag uphill; upper stops are labeled above, lower ones below.
-const STOP_POINTS = [
-  { x: 140, y: 392 },
-  { x: 253, y: 462 },
-  { x: 366, y: 366 },
-  { x: 479, y: 440 },
-  { x: 592, y: 336 },
-  { x: 705, y: 412 },
-  { x: 818, y: 298 },
-  { x: 931, y: 372 },
+const TRAILHEAD = { x: 42, y: 478 };
+// Stops 1-3 cross the foothills; the rest switch back up the mountain.
+// `label` is the side of the stop its name goes on.
+const STOP_POINTS: { x: number; y: number; label: "above" | "below" | "left" }[] = [
+  { x: 132, y: 430, label: "above" },
+  { x: 258, y: 480, label: "below" },
+  { x: 384, y: 424, label: "above" },
+  { x: 580, y: 462, label: "below" },
+  { x: 748, y: 404, label: "below" },
+  { x: 940, y: 372, label: "below" },
+  { x: 838, y: 296, label: "left" },
+  { x: 970, y: 220, label: "below" },
 ];
-const SUMMIT = { x: 1042, y: 118 };
+const SUMMIT = { x: 905, y: 100 };
+const RIDGE =
+  "M 408 522 L 470 470 L 520 455 L 590 372 L 628 360 L 700 262 L 738 248 L 800 172 L 828 166 L 905 84 L 950 150 L 972 142 L 1030 232 L 1056 236 L 1110 330 L 1152 392";
 
 /** Smooth curve through points (Catmull-Rom converted to cubic Béziers), or its first `segments` parts. */
 function smoothPath(points: { x: number; y: number }[], segments = points.length - 1) {
@@ -77,8 +80,8 @@ function wrap(text: string, max = 14) {
 }
 
 const TREES = [
-  [34, 226], [62, 248], [205, 214], [232, 240], [452, 196], [480, 222], [600, 130], [345, 120],
-  [350, 486], [376, 504], [815, 468], [842, 490], [1050, 420], [1080, 446], [1108, 404], [200, 110],
+  [30, 288], [54, 306], [214, 336], [240, 356], [300, 306], [120, 190], [330, 180], [358, 200],
+  [352, 504], [470, 506], [664, 490], [688, 508], [850, 480], [878, 500], [1012, 470], [1040, 490], [1082, 440], [1118, 466],
 ];
 
 export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel: string }) {
@@ -117,13 +120,14 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
         {/* Pencil sketch layer: contours, mountain, lake, trees, compass */}
         <g filter="url(#pencil)" fill="none" stroke="#8b7a5c" strokeLinecap="round" strokeLinejoin="round">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <path key={i} d={contour(1042, 250 + i * 10, 130 + i * 150, 95 + i * 66, i * 1.7)} strokeWidth={0.9} opacity={0.45 - i * 0.04} />
+            <path key={i} d={contour(905, 300 + i * 8, 330 + i * 120, 190 + i * 60, i * 1.7)} strokeWidth={0.9} opacity={0.45 - i * 0.04} />
           ))}
-          <path d="M 905 300 L 962 222 L 985 244 L 1042 102 L 1080 176 L 1104 150 L 1152 262" strokeWidth={1.8} stroke="#6b5b45" />
-          <path d="M 1021 154 L 1042 102 L 1064 144 L 1053 140 L 1044 151 L 1033 140 Z" strokeWidth={1.2} stroke="#6b5b45" fill="#fffdf8" />
-          <path d="M 962 222 l 12 28 M 985 244 l -8 30 M 1080 176 l 10 40 M 1104 150 l -6 36" strokeWidth={1} opacity={0.6} />
-          <path d={contour(598, 498, 50, 24, 3)} strokeWidth={1.3} stroke="#5d7f8c" fill="#dbe9ea" fillOpacity={0.6} />
-          <path d="M 572 496 q 8 -5 16 0 t 16 0 M 592 507 q 8 -5 16 0 t 16 0" strokeWidth={1} stroke="#5d7f8c" />
+          <path d={`${RIDGE} L ${W} 404 L ${W} ${H} L 372 ${H} Z`} stroke="none" fill="#e8dcc0" fillOpacity={0.75} />
+          <path d={RIDGE} strokeWidth={2.2} stroke="#6b5b45" />
+          <path d="M 866 126 L 905 84 L 937 132 L 922 127 L 908 146 L 893 128 L 880 138 Z" strokeWidth={1.2} stroke="#6b5b45" fill="#fffdf8" />
+          <path d="M 905 146 l 10 34 l -14 32 M 800 172 l 20 38 l -8 24 M 700 262 l 24 46 l -10 30 M 590 372 l 20 34 M 972 142 l -8 34 M 1030 232 l -16 50 l 14 40 M 1110 330 l -14 40" strokeWidth={1} opacity={0.55} />
+          <path d={contour(196, 262, 54, 24, 3)} strokeWidth={1.3} stroke="#5d7f8c" fill="#dbe9ea" fillOpacity={0.6} />
+          <path d="M 168 260 q 8 -5 16 0 t 16 0 M 190 271 q 8 -5 16 0 t 16 0" strokeWidth={1} stroke="#5d7f8c" />
           {TREES.map(([x, y], i) => (
             <path key={i} d={`M ${x} ${y} l -9 18 h 18 Z M ${x} ${y + 8} l -11 18 h 22 Z M ${x} ${y + 26} v 7`} strokeWidth={1.2} stroke="#5f7a52" fill="#cfdcc2" fillOpacity={0.7} />
           ))}
@@ -157,11 +161,12 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
 
         {stops.map((stop, i) => {
           const p = points[i];
-          const above = i % 2 === 0;
           const lines = wrap(stop.title);
           const soon = stop.state === "soon";
           const labelLines = lines.length + (soon || stop.state === "next" ? 1 : 0);
-          const labelY = above ? p.y - 38 - (labelLines - 1) * 20 : p.y + 48;
+          const labelX = p.label === "left" ? p.x - 34 : p.x;
+          const labelY =
+            p.label === "above" ? p.y - 38 - (labelLines - 1) * 20 : p.label === "left" ? p.y + 5 - (labelLines - 1) * 10 : p.y + 48;
           const marker = (
             <g>
               {stop.state === "next" && <circle cx={p.x} cy={p.y} r={29} fill="none" stroke="#d97706" strokeWidth={2.5} strokeDasharray="5 5" />}
@@ -181,19 +186,19 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
                   {stop.number}
                 </text>
               )}
-              <text x={p.x} y={labelY} textAnchor="middle" className="font-ranger" fontSize="18" fill={soon ? "#a8a29e" : "#2f2a20"}>
+              <text x={labelX} y={labelY} textAnchor={p.label === "left" ? "end" : "middle"} className="font-ranger" fontSize="18" stroke="#f6edd8" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" fill={soon ? "#a8a29e" : "#2f2a20"}>
                 {lines.map((line, j) => (
-                  <tspan key={j} x={p.x} dy={j === 0 ? 0 : 20}>
+                  <tspan key={j} x={labelX} dy={j === 0 ? 0 : 20}>
                     {line}
                   </tspan>
                 ))}
                 {soon && (
-                  <tspan x={p.x} dy={19} fontSize="14">
+                  <tspan x={labelX} dy={19} fontSize="14">
                     (coming soon)
                   </tspan>
                 )}
                 {stop.state === "next" && (
-                  <tspan x={p.x} dy={19} fontSize="14" fill="#b45309">
+                  <tspan x={labelX} dy={19} fontSize="14" fill="#b45309">
                     next stop
                   </tspan>
                 )}
