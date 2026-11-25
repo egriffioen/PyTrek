@@ -1,6 +1,6 @@
 # PyTrek: project status and next steps
 
-*Last updated: Wednesday 11/25/2026 · Hours logged: **20.5** (target 30–40)*
+*Last updated: Wednesday 11/25/2026 · Hours logged: **23.5** (target 30–40)*
 
 ## Questions waiting for you (from 11/19)
 1. ~~Character names~~ Kept (11/24): Ruth Calloway, SCOUT-7, TrailTalk, PythoniaTrails.
@@ -40,12 +40,11 @@
 **Live site:** https://pytrek-102065497723.us-central1.run.app (redeployed 11/19 with sign-in, email, fonts, and the new homepage)
 
 ### Not built yet
-- Lessons: the lesson page, CodeMirror editor, lesson content files, the simulated park website
-- Saving progress and attempts; the progress bar
-- Boss fight and the completion page (the Canvas screenshot)
+- Saving progress, attempts, notes, and boss runs to MongoDB (all browser-only today)
+- The completion page (the Canvas screenshot)
+- Deploying the lessons and boss fight (the live site is still the 11/19 version)
 - Sections with join codes and enrollments
 - Daily warm-up and streaks, badges, anonymous teacher stats
-- Story content for *The Case of the Missing Trail Markers*
 
 ## Next steps
 
@@ -79,10 +78,10 @@
 - [x] Story beats written for *The Case of the Missing Trail Markers* ([story-outline.md](story-outline.md))
 - [x] Lessons for all 8 web-unit topics: HTTP, HTML + BeautifulSoup, URLs, `robots.txt`, crawling, images, charts, regex
 - [x] Activities: tweaks, finish-the-code, concept checks, and puzzles in every lesson
-- [ ] Boss fight content (timed questions from all 8 lessons) once the boss fight is built
+- [x] Boss fight content: 48 questions (11/25). `boss.yaml` isn't committed yet, because the repo is public and it holds the answers
 
 ### 4. Pilot launch (Mon 11/30 – Tue 12/1)
-- [ ] Boss fight: timed questions, easy/medium/hard, health, restart on loss, best score
+- [x] Boss fight (11/25, [decisions.md §13](decisions.md#13-boss-fight-11252026)): timed questions, easy/medium/hard, health, restart on loss, best score (browser-only)
 - [ ] Completion page: display username, unit, best score, server timestamp
 - [ ] Full end-to-end test on Cloud Run
 - [ ] **Confirm the pilot setup with the professor**, including that activities don't give away HW05 / Project 04 answers (`robots-01` is close to HW05's `can_follow_link`) (and ideally BYU's Registrar's Office) before real students use it
