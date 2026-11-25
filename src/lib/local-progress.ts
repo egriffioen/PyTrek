@@ -71,7 +71,8 @@ export function useLocalProgress(): LocalProgress {
 export function markDone(id: string, version: number, passingCode?: string) {
   write((p) => ({
     ...p,
-    done: { ...p.done, [id]: { version, at: new Date().toISOString() } },
+    // Keep the first time, so passing again doesn't reorder the case board.
+    done: { ...p.done, [id]: { version, at: p.done[id]?.at ?? new Date().toISOString() } },
     passingCode: passingCode === undefined ? p.passingCode : { ...p.passingCode, [id]: passingCode },
   }));
 }

@@ -230,7 +230,13 @@ export function LessonPlayer({
                 ) : (
                   <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
                 )}
-                {clueFound && <p className="text-center text-sm text-neutral-600 dark:text-neutral-400">Your clue is pinned to the case board on the map.</p>}
+                {clueFound && (
+                  <p className="text-center text-sm">
+                    <Link href={`/expeditions/${expedition.id}#case-board`} className="text-emerald-800 underline hover:text-emerald-950 dark:text-emerald-300">
+                      See your clue on the case board
+                    </Link>
+                  </p>
+                )}
               </section>
             )}
           </>

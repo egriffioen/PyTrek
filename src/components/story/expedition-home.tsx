@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import type { Briefing, Characters, Reviews } from "@/lib/content";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
+import { CaseBoard } from "./case-board";
 import { CheckMark, StarMark } from "./marks";
-import { ClueCard, RangerNote } from "./story-pieces";
+import { RangerNote } from "./story-pieces";
 import { TrailMap, type MapStop } from "./trail-map";
 
 export type LessonSummary = {
@@ -22,7 +23,7 @@ const noSubscribe = () => () => {};
 
 /**
  * The expedition's home: on the first visit, the senior ranger's briefing and
- * the hiker reviews; after that, the sketch map, trail log, and case board.
+ * the hiker reviews; after that, the sketch map, trail log, and cork-board case board.
  */
 export function ExpeditionHome({
   expedition,
@@ -107,7 +108,9 @@ export function ExpeditionHome({
     state: !l.activityIds.length ? "soon" : l.activityIds.every(isDone) ? "done" : i === firstOpen ? "next" : "open",
   }));
   const clues = lessons.filter((l) => l.clue);
-  const found = clues.filter((l) => l.milestoneId && isDone(l.milestoneId));
+  // In the order the student found them.
+  const foundAt = (l: LessonSummary) => (l.milestoneId ? (progress.done[l.milestoneId]?.at ?? "") : "");
+  const found = clues.filter((l) => foundAt(l)).sort((a, b) => foundAt(a).localeCompare(foundAt(b)));
   const agentName = expedition.characters?.agent.name ?? "the culprit";
 
   return (
@@ -167,23 +170,14 @@ export function ExpeditionHome({
               })}
             </ol>
           </section>
-
-          <section>
-            <h2 className="font-ranger text-2xl text-emerald-900 dark:text-emerald-300">Case board</h2>
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-              {found.length ? `${found.length} of ${clues.length} clues found.` : "Finish a lesson's Milestone to pin its clue here."}
-            </p>
-            <div className="mt-3 space-y-3">
-              {expedition.deduction && clues.length > 0 && found.length === clues.length && (
-                <ClueCard label="Case solved" title="What the clues add up to" html={expedition.deduction} />
-              )}
-              {found.map((l) => (
-                <ClueCard key={l.id} label={`Clue from ${l.title}`} title={l.clue!.title} html={l.clue!.text} />
-              ))}
-            </div>
-          </section>
         </div>
       </div>
+      <CaseBoard
+        clues={found.map((l) => ({ id: l.id, lessonTitle: l.title, title: l.clue!.title, html: l.clue!.text }))}
+        total={clues.length}
+        culprit={agentName}
+        deduction={expedition.deduction}
+      />
     </div>
   );
 }
