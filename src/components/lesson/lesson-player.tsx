@@ -64,7 +64,9 @@ export function LessonPlayer({
     setWriting(false);
     setSelectedActivity(index);
   };
+  const writeUpKey = `writeup:${expedition.id}/${lesson.id}`;
   const openWriteUp = () => {
+    if (allDone) markSeen(writeUpKey);
     setWriting(true);
     window.scrollTo({ top: 0 });
   };
@@ -165,7 +167,15 @@ export function LessonPlayer({
                   lessonTab={lesson.tab}
                 />
                 <div className="mt-6">
-                  <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
+                  {allDone ? (
+                    <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
+                  ) : (
+                    <div className="flex justify-end">
+                      <button type="button" onClick={() => setSelected(firstOpen)} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
+                        Back to {activities[firstOpen].title}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </>
             ) : (
@@ -256,19 +266,28 @@ export function LessonPlayer({
               )}
             </article>
 
-            {allDone && (
+            {allDone && activity.stage === "milestone" && (
               <section className="mt-8 space-y-4">
                 <p className="text-center text-sm font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Lesson complete</p>
                 {lesson.outro ? (
                   <RangerNote from={noteFrom} heading="Back at the ranger station" html={lesson.outro} signoff={signoff} />
                 ) : null}
                 <div className="mx-auto max-w-2xl">
-                  <LessonEndLinks
-                    expeditionId={expedition.id}
-                    nextLesson={nextLesson}
-                    lessonHref={lessonHref}
-                    onWriteUp={lesson.notebook.length ? openWriteUp : undefined}
-                  />
+                  {/* The notebook comes before the next lesson, even though writing in it is optional. */}
+                  {lesson.notebook.length > 0 && !progress.seen[writeUpKey] ? (
+                    <div className="flex justify-end">
+                      <button type="button" onClick={openWriteUp} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
+                        Next: Write up your notebook
+                      </button>
+                    </div>
+                  ) : (
+                    <LessonEndLinks
+                      expeditionId={expedition.id}
+                      nextLesson={nextLesson}
+                      lessonHref={lessonHref}
+                      onWriteUp={lesson.notebook.length ? openWriteUp : undefined}
+                    />
+                  )}
                 </div>
                 {clueFound && (
                   <p className="text-center text-sm">
