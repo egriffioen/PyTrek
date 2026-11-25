@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import type { Briefing, Characters, Reviews } from "@/lib/content";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { CaseBoard } from "./case-board";
-import { CheckMark, StarMark } from "./marks";
+import { StarMark } from "./marks";
 import { RangerNote } from "./story-pieces";
 import { TrailMap, type MapStop } from "./trail-map";
 
@@ -23,7 +22,7 @@ const noSubscribe = () => () => {};
 
 /**
  * The expedition's home: on the first visit, the senior ranger's briefing and
- * the hiker reviews; after that, the sketch map, trail log, and cork-board case board.
+ * the hiker reviews; after that, the sketch map and the cork-board case board.
  */
 export function ExpeditionHome({
   expedition,
@@ -123,59 +122,6 @@ export function ExpeditionHome({
         </p>
       )}
       <TrailMap stops={stops} summitLabel={`Confront ${agentName} (coming soon)`} />
-
-      <details className="group mt-4 rounded-md border border-stone-300 bg-paper dark:border-neutral-800 dark:bg-neutral-900">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
-          <span className="font-ranger text-2xl text-emerald-900 dark:text-emerald-300">Trail log</span>
-          <span className="flex items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400">
-            {stops.filter((s) => s.state === "done").length} of {stops.length} lessons done
-            <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M5 9c2.500 2.300 4.800 4.500 7 6.500 2.300-2 4.600-4.200 7-6.500" />
-            </svg>
-          </span>
-        </summary>
-        <ol className="grid gap-2 px-4 pb-4 pt-1 sm:grid-cols-2">
-              {lessons.map((l, i) => {
-                const done = l.activityIds.filter(isDone).length;
-                const total = l.activityIds.length;
-                const body = (
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`flex h-8 w-8 flex-none items-center justify-center rounded-full border-2 font-ranger text-lg ${
-                        total && done === total
-                          ? "border-emerald-800 bg-emerald-800 text-white"
-                          : total
-                            ? "border-stone-700 text-stone-800 dark:border-stone-300 dark:text-stone-200"
-                            : "border-dashed border-stone-400 text-stone-400"
-                      }`}
-                    >
-                      {total && done === total ? <CheckMark className="h-4 w-4" title="done" /> : i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className={`font-semibold ${total ? "" : "text-stone-400"}`}>{l.title}</p>
-                      <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                        {total ? `${done} of ${total} done` : "Coming soon"}
-                      </p>
-                    </div>
-                  </div>
-                );
-                return (
-                  <li key={l.id}>
-                    {total ? (
-                      <Link
-                        href={`/expeditions/${expedition.id}/${l.id}`}
-                        className="block rounded-lg border border-stone-300 bg-paper px-3 py-2 hover:border-emerald-700 dark:border-neutral-800 dark:bg-neutral-900"
-                      >
-                        {body}
-                      </Link>
-                    ) : (
-                      <div className="rounded-lg border border-dashed border-stone-300 px-3 py-2 dark:border-neutral-700">{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-        </ol>
-      </details>
 
       <CaseBoard
         clues={found.map((l) => ({ id: l.id, lessonTitle: l.title, title: l.clue!.title, html: l.clue!.text }))}

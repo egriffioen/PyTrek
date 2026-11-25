@@ -124,18 +124,9 @@ export function CaseBoard({
 
   return (
     <section id="case-board" aria-labelledby="case-board-title" className="mt-12 scroll-mt-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="case-board-title" className="font-ranger text-3xl text-emerald-900 dark:text-emerald-300">
-          Case board
-        </h2>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          {solved
-            ? "Every clue found. Read what they add up to."
-            : clues.length
-              ? `${clues.length} of ${total} clues found. Select a card to read it.`
-              : "Finish a lesson's Milestone to pin its clue here."}
-        </p>
-      </div>
+      <h2 id="case-board-title" className="font-ranger text-3xl text-emerald-900 dark:text-emerald-300">
+        Case board
+      </h2>
 
       <div className="mt-3 rounded-md p-3 shadow-lg" style={{ background: "linear-gradient(135deg, #7a4a22, #5b3515 45%, #81512a)" }}>
         <div
@@ -193,9 +184,6 @@ export function CaseBoard({
             ) : (
               <div className="rotate-[-0.8deg] bg-[#efe6cf] px-4 pb-4 pt-5 text-center shadow-[2px_5px_8px_rgba(40,20,5,0.35)]">
                 <p className="font-ranger text-2xl leading-tight text-stone-800">Who is behind {culprit}?</p>
-                <p className="mt-1 text-sm text-stone-600">
-                  {total - clues.length} {total - clues.length === 1 ? "clue" : "clues"} to go
-                </p>
                 <Pin />
               </div>
             )}
