@@ -150,10 +150,10 @@ export function BossFight({
       setLoading(false);
     }
     const deadline = Date.now() + levelOf(id).seconds * 1000;
-    change((r) => (r.phase === "choose" ? { ...r, phase: "question", level: id, questionId: next.id, asked: [...r.asked, next.id], deadline, code: null } : r));
+    change((r) => (r.phase === "choose" && !r.asked.includes(next.id) ? { ...r, phase: "question", level: id, questionId: next.id, asked: [...r.asked, next.id], deadline, code: null } : r));
   }
 
-  function answer(questionId: string, right: boolean, timedOut = false) {
+  function answer(questionId: string, right: boolean, timedOut = false, chosen?: string) {
     change((r) => {
       if (r.phase !== "question" || r.questionId !== questionId) return r; // Already answered (in another tab).
       const damage = right ? Math.min(levelOf(r.level).damage, r.systems[r.target]) : 0;
@@ -165,7 +165,7 @@ export function BossFight({
         you: health,
         right: r.right + (right ? 1 : 0),
         total: r.total + 1,
-        result: { right, timedOut, damage, shutDown: right && after[r.target] === 0 },
+        result: { right, timedOut, damage, shutDown: right && after[r.target] === 0, chosen },
       };
       if (after.every((h) => h === 0)) {
         saveBossWin(expedition.id, Math.round((100 * next.right) / next.total));
@@ -269,7 +269,7 @@ export function BossFight({
                   onCode={(code) => change((r) => (r.questionId === question.id ? { ...r, code } : r))}
                   expedition={expedition}
                   getRunner={getRunner}
-                  onAnswer={(right, timedOut) => answer(question.id, right, timedOut)}
+                  onAnswer={(right, timedOut, chosen) => answer(question.id, right, timedOut, chosen)}
                 />
               )}
               {phase === "result" && result && (
@@ -279,6 +279,7 @@ export function BossFight({
                       ? `Right. ${result.damage} damage to the ${system.name.toLowerCase()}${result.shutDown ? ": it's offline" : ""}.`
                       : `${result.timedOut ? "Out of time" : "Not that one"}. You lose 1 health.`}
                   </p>
+                  {!result.right && question && <RightAnswer key={question.id} question={question} chosen={result.chosen} expeditionId={expedition.id} />}
                   <Go onClick={keepGoing}>Keep going</Go>
                 </div>
               )}
@@ -289,6 +290,7 @@ export function BossFight({
                   <p className="mt-1 font-sans text-neutral-200">
                     You took {systems.filter((h) => h === 0).length} of {systems.length} systems offline. You can try again as many times as you like.
                   </p>
+                  {question && <RightAnswer key={question.id} question={question} chosen={result?.chosen} expeditionId={expedition.id} />}
                   <Go onClick={start}>Try again</Go>
                 </div>
               )}
@@ -432,7 +434,7 @@ function Question({
   onCode: (code: string) => void;
   expedition: { id: string; harness: string; sites: Record<string, Record<string, string>>; workspace: Record<string, string> };
   getRunner: () => PythonRunner;
-  onAnswer: (right: boolean, timedOut?: boolean) => void;
+  onAnswer: (right: boolean, timedOut?: boolean, chosen?: string) => void;
 }) {
   const total = levelOf(level).seconds;
   const [left, setLeft] = useState(() => secondsLeft(deadline));
@@ -445,10 +447,10 @@ function Question({
   const expired = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  function finish(right: boolean, timedOut = false) {
+  function finish(right: boolean, timedOut = false, chosen?: string) {
     if (finished.current) return;
     finished.current = true;
-    onAnswer(right, timedOut);
+    onAnswer(right, timedOut, chosen);
   }
   const finishRef = useRef(finish);
   useEffect(() => {
@@ -485,7 +487,7 @@ function Question({
       });
       if (!res.ok) throw new Error(String(res.status));
       const { correct } = (await res.json()) as { correct: boolean };
-      finish(correct);
+      finish(correct, false, choice);
     } catch {
       setNote("Couldn't check that answer. Check your connection and click it again.");
       working(false);
@@ -583,6 +585,48 @@ function Question({
           {note}
         </p>
       )}
+    </div>
+  );
+}
+
+/** After a miss: the question again, with the right answer, so it can be learned from. */
+function RightAnswer({ question, chosen, expeditionId }: { question: PublicQuestion; chosen: string | undefined; expeditionId: string }) {
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let current = true;
+    fetch(`/api/boss/${expeditionId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ questionId: question.id, reveal: true }),
+    })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((body: { answer: string }) => current && setAnswer(body.answer))
+      .catch(() => current && setFailed(true));
+    return () => {
+      current = false;
+    };
+  }, [expeditionId, question.id]);
+
+  const code = "mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg bg-neutral-900 p-4 font-mono text-sm leading-relaxed text-neutral-100";
+  return (
+    <div className="mt-4 rounded-lg border border-neutral-700 p-4 font-sans text-neutral-100">
+      <p className="font-semibold">{question.ask}</p>
+      {question.choices && question.code && <pre className={code}>{question.code}</pre>}
+      {chosen !== undefined && (
+        <p className="mt-3 whitespace-pre-wrap text-rose-300">
+          Your answer: <span className={question.prints ? "font-mono text-sm" : ""}>{question.prints && chosen.includes("\n") ? `\n${chosen}` : chosen}</span>
+        </p>
+      )}
+      <p className="mt-3 text-lime-200">Right answer:</p>
+      {answer === null ? (
+        <p className="text-neutral-300">{failed ? "Couldn't load it. Check your connection." : "Loading…"}</p>
+      ) : question.choices && !question.prints ? (
+        <p className="text-lg text-lime-200">{answer}</p>
+      ) : (
+        <pre className={code}>{answer}</pre>
+      )}
+      {!question.choices && answer !== null && <p className="mt-2 text-sm text-neutral-300">Other code can be right too, as long as it gives the same results.</p>}
     </div>
   );
 }

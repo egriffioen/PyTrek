@@ -46,6 +46,13 @@ export function publicBoss(expedition: Expedition): PublicBoss | null {
   };
 }
 
+/** The right answer (a choice, or code), shown after a miss; null if there's no such question. */
+export function rightAnswer(expedition: Expedition, questionId: string): string | null {
+  for (const s of expedition.boss?.systems ?? [])
+    for (const q of [...s.easy, ...s.medium, ...s.hard]) if (q.id === questionId) return q.solution?.trimEnd() ?? q.choices?.[0] ?? null;
+  return null;
+}
+
 /** Whether a choice is right; null if there's no such multiple-choice question. */
 export function gradeChoice(expedition: Expedition, questionId: string, choice: string): boolean | null {
   for (const s of expedition.boss?.systems ?? [])

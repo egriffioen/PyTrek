@@ -25,7 +25,7 @@ export type BossRun = {
   deadline: number;
   /** What they've typed so far on a code question. */
   code: string | null;
-  result: { right: boolean; timedOut: boolean; damage: number; shutDown: boolean } | null;
+  result: { right: boolean; timedOut: boolean; damage: number; shutDown: boolean; /** Their choice, if multiple choice. */ chosen?: string } | null;
   /** A system with too few questions left to take it offline. */
   stuck: string | null;
 };
