@@ -1,11 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 /**
- * The ranger's sketch map of one expedition: pencil contour lines, a dashed
- * trail winding uphill through each lesson's stop, and the summit (the boss
- * fight) at the top. Hand-drawn look comes from an SVG "pencil wobble" filter.
+ * The ranger's sketch map of one expedition, read left to right: the ranger
+ * station, a dashed trail through each lesson's stop, and the summit (the boss
+ * fight) at the right. Hand-drawn look comes from an SVG "pencil wobble"
+ * filter. On narrow screens the map keeps a readable size and scrolls sideways
+ * inside its frame, starting at the next stop.
  */
 
 export type MapStop = {
@@ -16,26 +19,26 @@ export type MapStop = {
   state: "done" | "next" | "open" | "soon";
 };
 
-const W = 640;
-const H = 960;
-const TRAILHEAD = { x: 320, y: 925 };
-// Stops zig-zag uphill; labels sit on the outer side of each stop.
+const W = 1160;
+const H = 570;
+const TRAILHEAD = { x: 46, y: 462 };
+// Stops zig-zag uphill; upper stops are labeled above, lower ones below.
 const STOP_POINTS = [
-  { x: 205, y: 842 },
-  { x: 440, y: 760 },
-  { x: 215, y: 672 },
-  { x: 445, y: 585 },
-  { x: 205, y: 497 },
-  { x: 440, y: 410 },
-  { x: 220, y: 325 },
-  { x: 425, y: 240 },
+  { x: 140, y: 392 },
+  { x: 253, y: 462 },
+  { x: 366, y: 366 },
+  { x: 479, y: 440 },
+  { x: 592, y: 336 },
+  { x: 705, y: 412 },
+  { x: 818, y: 298 },
+  { x: 931, y: 372 },
 ];
-const SUMMIT = { x: 322, y: 92 };
+const SUMMIT = { x: 1042, y: 118 };
 
-/** Smooth curve through points (Catmull-Rom converted to cubic Béziers). */
-function smoothPath(points: { x: number; y: number }[]) {
+/** Smooth curve through points (Catmull-Rom converted to cubic Béziers), or its first `segments` parts. */
+function smoothPath(points: { x: number; y: number }[], segments = points.length - 1) {
   let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 0; i < points.length - 1; i++) {
+  for (let i = 0; i < segments; i++) {
     const p0 = points[i - 1] ?? points[i];
     const p1 = points[i];
     const p2 = points[i + 1];
@@ -60,7 +63,7 @@ function contour(cx: number, cy: number, rx: number, ry: number, seed: number) {
 }
 
 /** Split a title into short lines for the map labels. */
-function wrap(text: string, max = 17) {
+function wrap(text: string, max = 14) {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(" ")) {
@@ -74,23 +77,32 @@ function wrap(text: string, max = 17) {
 }
 
 const TREES = [
-  [70, 900], [100, 880], [560, 880], [590, 850], [60, 560], [88, 585], [585, 520],
-  [560, 690], [70, 420], [95, 395], [580, 330], [600, 300], [110, 250], [540, 160],
+  [34, 226], [62, 248], [205, 214], [232, 240], [452, 196], [480, 222], [600, 130], [345, 120],
+  [350, 486], [376, 504], [815, 468], [842, 490], [1050, 420], [1080, 446], [1108, 404], [200, 110],
 ];
 
 export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel: string }) {
   const router = useRouter();
+  const frameRef = useRef<HTMLDivElement>(null);
+  const nextIndex = stops.findIndex((s) => s.state === "next");
+  // On narrow screens, start the sideways scroll at the next stop.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || nextIndex < 0) return;
+    frame.scrollLeft = ((STOP_POINTS[nextIndex] ?? SUMMIT).x / W) * frame.scrollWidth - frame.clientWidth / 2;
+  }, [nextIndex]);
   const points = stops.map((_, i) => STOP_POINTS[i] ?? STOP_POINTS[STOP_POINTS.length - 1]);
   const trail = smoothPath([TRAILHEAD, ...points, SUMMIT]);
   const doneCount = stops.filter((s) => s.state === "done").length;
   // The walked part of the trail: from the trailhead to the last finished stop in a row.
   let walked = 0;
   while (walked < stops.length && stops[walked].state === "done") walked++;
-  const walkedPath = walked ? smoothPath([TRAILHEAD, ...points.slice(0, walked)]) : null;
+  const walkedPath = walked ? smoothPath([TRAILHEAD, ...points, SUMMIT], walked) : null;
 
   return (
     <figure className="overflow-hidden rounded-md border border-stone-300 bg-[#fbf5e6] shadow-md">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="group" aria-label={`Trail map: ${doneCount} of ${stops.length} lessons done`}>
+      <div ref={frameRef} className="overflow-x-auto">
+      <svg viewBox={`0 34 ${W} ${H - 34}`} className="block h-auto w-full min-w-[56rem]" role="group" aria-label={`Trail map: ${doneCount} of ${stops.length} lessons done`}>
         <defs>
           <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
@@ -105,29 +117,29 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
         {/* Pencil sketch layer: contours, mountain, lake, trees, compass */}
         <g filter="url(#pencil)" fill="none" stroke="#8b7a5c" strokeLinecap="round" strokeLinejoin="round">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <path key={i} d={contour(322, 250 + i * 12, 110 + i * 62, 90 + i * 55, i * 1.7)} strokeWidth={0.9} opacity={0.45 - i * 0.04} />
+            <path key={i} d={contour(1042, 250 + i * 10, 130 + i * 150, 95 + i * 66, i * 1.7)} strokeWidth={0.9} opacity={0.45 - i * 0.04} />
           ))}
-          <path d="M 150 250 L 228 158 L 262 182 L 322 76 L 368 140 L 398 118 L 462 196" strokeWidth={1.8} stroke="#6b5b45" />
-          <path d="M 300 116 L 322 76 L 345 108 L 333 104 L 324 114 L 312 104 Z" strokeWidth={1.2} stroke="#6b5b45" fill="#fffdf8" />
-          <path d="M 228 158 l 14 30 M 262 182 l -8 34 M 368 140 l 10 40 M 398 118 l -6 36" strokeWidth={1} opacity={0.6} />
-          <path d={contour(110, 760, 58, 30, 3)} strokeWidth={1.3} stroke="#5d7f8c" fill="#dbe9ea" fillOpacity={0.6} />
-          <path d="M 80 760 q 8 -5 16 0 t 16 0 M 104 772 q 8 -5 16 0 t 16 0" strokeWidth={1} stroke="#5d7f8c" />
+          <path d="M 905 300 L 962 222 L 985 244 L 1042 102 L 1080 176 L 1104 150 L 1152 262" strokeWidth={1.8} stroke="#6b5b45" />
+          <path d="M 1021 154 L 1042 102 L 1064 144 L 1053 140 L 1044 151 L 1033 140 Z" strokeWidth={1.2} stroke="#6b5b45" fill="#fffdf8" />
+          <path d="M 962 222 l 12 28 M 985 244 l -8 30 M 1080 176 l 10 40 M 1104 150 l -6 36" strokeWidth={1} opacity={0.6} />
+          <path d={contour(598, 498, 50, 24, 3)} strokeWidth={1.3} stroke="#5d7f8c" fill="#dbe9ea" fillOpacity={0.6} />
+          <path d="M 572 496 q 8 -5 16 0 t 16 0 M 592 507 q 8 -5 16 0 t 16 0" strokeWidth={1} stroke="#5d7f8c" />
           {TREES.map(([x, y], i) => (
             <path key={i} d={`M ${x} ${y} l -9 18 h 18 Z M ${x} ${y + 8} l -11 18 h 22 Z M ${x} ${y + 26} v 7`} strokeWidth={1.2} stroke="#5f7a52" fill="#cfdcc2" fillOpacity={0.7} />
           ))}
-          <g transform="translate(70 90)" stroke="#6b5b45">
+          <g transform="translate(80 100)" stroke="#6b5b45">
             <circle r="26" strokeWidth={1} opacity={0.7} />
             <path d="M 0 -34 L 7 0 L 0 34 L -7 0 Z" strokeWidth={1.3} />
             <path d="M 0 -34 L 7 0 L -7 0 Z" fill="#6b5b45" />
           </g>
         </g>
-        <text x="70" y="44" textAnchor="middle" className="font-ranger" fontSize="20" fill="#6b5b45">N</text>
+        <text x="80" y="54" textAnchor="middle" className="font-ranger" fontSize="20" fill="#6b5b45">N</text>
 
         {/* The trail: faint dashed whole route, darker dashes where you've walked */}
         <path d={trail} fill="none" stroke="#a0522d" strokeWidth={3} strokeDasharray="2 11" strokeLinecap="round" opacity={0.55} />
         {walkedPath && <path d={walkedPath} fill="none" stroke="#7a3410" strokeWidth={3.5} strokeDasharray="2 9" strokeLinecap="round" />}
 
-        <text x={TRAILHEAD.x} y={TRAILHEAD.y + 26} textAnchor="middle" className="font-ranger" fontSize="18" fill="#6b5b45">
+        <text x={TRAILHEAD.x - 30} y={TRAILHEAD.y + 30} className="font-ranger" fontSize="18" fill="#6b5b45">
           Ranger station
         </text>
 
@@ -136,19 +148,20 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
           <path d={`M ${SUMMIT.x} ${SUMMIT.y - 18} v -36`} strokeWidth={2} fill="none" />
           <path d={`M ${SUMMIT.x} ${SUMMIT.y - 54} l 26 8 l -26 9 Z`} strokeWidth={1.5} fill="#c2410c" fillOpacity={0.75} />
         </g>
-        <text x={SUMMIT.x + 34} y={SUMMIT.y - 36} className="font-ranger" fontSize="20" fill="#3f3a2e">
+        <text x={SUMMIT.x - 24} y={SUMMIT.y - 46} textAnchor="end" className="font-ranger" fontSize="20" fill="#3f3a2e">
           Summit
         </text>
-        <text x={SUMMIT.x + 34} y={SUMMIT.y - 14} className="font-ranger" fontSize="15" fill="#6b5b45">
+        <text x={SUMMIT.x - 24} y={SUMMIT.y - 24} textAnchor="end" className="font-ranger" fontSize="15" fill="#6b5b45">
           {summitLabel}
         </text>
 
         {stops.map((stop, i) => {
           const p = points[i];
-          const left = p.x < W / 2;
+          const above = i % 2 === 0;
           const lines = wrap(stop.title);
-          const labelX = left ? p.x - 32 : p.x + 32;
           const soon = stop.state === "soon";
+          const labelLines = lines.length + (soon || stop.state === "next" ? 1 : 0);
+          const labelY = above ? p.y - 38 - (labelLines - 1) * 20 : p.y + 48;
           const marker = (
             <g>
               {stop.state === "next" && <circle cx={p.x} cy={p.y} r={29} fill="none" stroke="#d97706" strokeWidth={2.5} strokeDasharray="5 5" />}
@@ -168,19 +181,19 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
                   {stop.number}
                 </text>
               )}
-              <text x={labelX} y={p.y - (lines.length - 1) * 10 + 5} textAnchor={left ? "end" : "start"} className="font-ranger" fontSize="18" fill={soon ? "#a8a29e" : "#2f2a20"}>
+              <text x={p.x} y={labelY} textAnchor="middle" className="font-ranger" fontSize="18" fill={soon ? "#a8a29e" : "#2f2a20"}>
                 {lines.map((line, j) => (
-                  <tspan key={j} x={labelX} dy={j === 0 ? 0 : 20}>
+                  <tspan key={j} x={p.x} dy={j === 0 ? 0 : 20}>
                     {line}
                   </tspan>
                 ))}
                 {soon && (
-                  <tspan x={labelX} dy={19} fontSize="14">
+                  <tspan x={p.x} dy={19} fontSize="14">
                     (coming soon)
                   </tspan>
                 )}
                 {stop.state === "next" && (
-                  <tspan x={labelX} dy={19} fontSize="14" fill="#b45309">
+                  <tspan x={p.x} dy={19} fontSize="14" fill="#b45309">
                     next stop
                   </tspan>
                 )}
@@ -205,6 +218,7 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
           );
         })}
       </svg>
+      </div>
     </figure>
   );
 }

@@ -114,21 +114,27 @@ export function ExpeditionHome({
   const agentName = expedition.characters?.agent.name ?? "the culprit";
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8">
-      <div className="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-start">
-        <TrailMap stops={stops} summitLabel={`Confront ${agentName} (coming soon)`} />
+    <div className="mx-auto w-full max-w-6xl px-4 py-6">
+      {expedition.briefing && (
+        <p className="mb-2 text-right">
+          <button type="button" onClick={() => show("note")} className="text-sm text-emerald-800 underline hover:text-emerald-950 dark:text-emerald-300">
+            Read the briefing again
+          </button>
+        </p>
+      )}
+      <TrailMap stops={stops} summitLabel={`Confront ${agentName} (coming soon)`} />
 
-        <div className="space-y-8">
-          <section>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-ranger text-2xl text-emerald-900 dark:text-emerald-300">Trail log</h2>
-              {expedition.briefing && (
-                <button type="button" onClick={() => show("note")} className="text-sm text-emerald-800 underline hover:text-emerald-950 dark:text-emerald-300">
-                  Read the briefing again
-                </button>
-              )}
-            </div>
-            <ol className="mt-3 space-y-2">
+      <details className="group mt-4 rounded-md border border-stone-300 bg-paper dark:border-neutral-800 dark:bg-neutral-900">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+          <span className="font-ranger text-2xl text-emerald-900 dark:text-emerald-300">Trail log</span>
+          <span className="flex items-center gap-3 text-sm text-neutral-600 dark:text-neutral-400">
+            {stops.filter((s) => s.state === "done").length} of {stops.length} lessons done
+            <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 9c2.500 2.300 4.800 4.500 7 6.500 2.300-2 4.600-4.200 7-6.500" />
+            </svg>
+          </span>
+        </summary>
+        <ol className="grid gap-2 px-4 pb-4 pt-1 sm:grid-cols-2">
               {lessons.map((l, i) => {
                 const done = l.activityIds.filter(isDone).length;
                 const total = l.activityIds.length;
@@ -168,10 +174,9 @@ export function ExpeditionHome({
                   </li>
                 );
               })}
-            </ol>
-          </section>
-        </div>
-      </div>
+        </ol>
+      </details>
+
       <CaseBoard
         clues={found.map((l) => ({ id: l.id, lessonTitle: l.title, title: l.clue!.title, html: l.clue!.text }))}
         total={clues.length}

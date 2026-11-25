@@ -47,7 +47,7 @@ async function Expedition({ params }: { params: Params }) {
   return (
     <main className="flex flex-1 flex-col bg-sand dark:bg-stone-950">
       <section className="bg-emerald-900 px-4 py-8 text-paper dark:bg-emerald-950">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <Link href="/" className="text-sm font-semibold uppercase tracking-widest text-emerald-300">
             PyTrek
           </Link>
