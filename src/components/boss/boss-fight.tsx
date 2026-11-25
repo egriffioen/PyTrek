@@ -8,7 +8,7 @@ import type { Difficulty } from "@/lib/content";
 import type { PublicBoss, PublicQuestion } from "@/lib/boss";
 import { saveBossWin, useBossBest } from "@/lib/boss-best";
 import { useLocalProgress } from "@/lib/local-progress";
-import { PythonRunner } from "@/lib/python-runner";
+import { PythonRunner, type RunImage } from "@/lib/python-runner";
 
 /**
  * The boss fight: SCOUT-7's terminal. Each turn the student picks a difficulty
@@ -31,16 +31,28 @@ type Result = { right: boolean; timedOut: boolean; damage: number; shutDown: boo
 
 const noSubscribe = () => () => {};
 
-/** Turns the question's test lines into the check the Python runner expects. */
+/**
+ * Turns the question's test lines into the check the Python runner expects.
+ * When one fails, it says what the student's code gave back, not just the test.
+ */
 function checkFor(tests: string[]) {
   return `def check(ns, out):
+    import ast
     for t in ${JSON.stringify(tests)}:
+        tree = ast.parse(t, mode="eval").body
+        left = right = None
+        if isinstance(tree, ast.Compare) and len(tree.ops) == 1 and isinstance(tree.ops[0], (ast.Eq, ast.Is)):
+            left, right = ast.unparse(tree.left), ast.unparse(tree.comparators[0])
+        shown = left if isinstance(tree, ast.Compare) and isinstance(tree.left, ast.Call) and isinstance(tree.left.func, ast.Name) else None
         try:
-            ok = eval(t, ns)
+            if eval(t, ns):
+                continue
+            if shown:
+                return False, f"{shown} should give {right}, but yours gives {eval(left, ns)!r}."
         except Exception as e:
-            return False, f"This should be true, but it raised {type(e).__name__}: {t}"
-        if not ok:
-            return False, f"This should be true, but it isn't yet: {t}"
+            if shown:
+                return False, f"{shown} should give {right}, but yours raised {type(e).__name__}: {e}"
+        return False, "It ran, but something the question asks for isn't there yet."
     return True, "ok"
 `;
 }
@@ -375,6 +387,7 @@ function Question({
   const [code, setCode] = useState(question.code ?? "");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [output, setOutput] = useState<{ text: string; isError: boolean; images: RunImage[] } | null>(null);
   const finished = useRef(false);
   const busyRef = useRef(false);
   const expired = useRef(false);
@@ -433,6 +446,7 @@ function Question({
     if (busyRef.current || !question.tests) return;
     working(true);
     setNote(null);
+    setOutput(null);
     const outcome = await getRunner().run({
       code,
       check: checkFor(question.tests),
@@ -446,7 +460,15 @@ function Question({
     if (expired.current) return finish(false, true);
     if (outcome.kind === "load-error") setNote("Python couldn't load. Check your connection and try again.");
     else if (outcome.kind === "timeout") setNote(`Stopped after ${outcome.seconds} seconds. Is there a loop that never ends?`);
-    else setNote(outcome.result.error?.trim().split("\n").at(-1) ?? outcome.result.message ?? "Not yet.");
+    else {
+      const { output: printed, error, message, images } = outcome.result;
+      setOutput(
+        error
+          ? { text: [printed, error.replace(/^Traceback \(most recent call last\):\n/, "").trim()].filter(Boolean).join("\n"), isError: true, images: images ?? [] }
+          : { text: printed || "(Your code ran, but didn't print anything.)", isError: false, images: images ?? [] },
+      );
+      if (!error) setNote(message ?? "Not yet.");
+    }
   }
 
   const low = left <= 10;
@@ -491,6 +513,18 @@ function Question({
             </button>
             <span className="text-sm text-neutral-300">Run it as often as you like until time is up.</span>
           </div>
+        </div>
+      )}
+      {output && (
+        <div className="mt-4">
+          <p className="mb-1 font-sans text-sm text-neutral-300">{output.isError ? "Error" : "Your output"}</p>
+          <pre className={`overflow-x-auto whitespace-pre-wrap rounded-lg bg-neutral-900 p-3 font-mono text-sm ${output.isError ? "text-rose-300" : "text-neutral-100"}`}>
+            {output.text}
+          </pre>
+          {output.images.map((img, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- a chart from the student's code (data: URL)
+            <img key={i} src={img.src} alt={img.label} className="mt-3 max-h-64 w-auto rounded bg-white" />
+          ))}
         </div>
       )}
       {note && (
