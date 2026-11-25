@@ -29,4 +29,12 @@ clue:
     easy. Each edited page carries `data-edited-by="scout-7"`, and its hidden
     notes say why: "predicted Directions clicks +38%." SCOUT-7 wants more
     hikers clicking **Directions**.
+board:
+  - kind: review
+    author: MarathonMaya
+    rating: 2
+    text: "My watch says 7.4. My legs say 30."
+  - kind: note
+    text: "Maya's watch is right. I measured Aspen Loop myself."
+    from: Ruth
 activities: [trailhead-title, find-or-find-all, trail-card, who-signed, hidden-notes, field-report, audit-cards]

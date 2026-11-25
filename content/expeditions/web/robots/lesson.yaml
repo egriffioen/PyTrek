@@ -29,4 +29,8 @@ clue:
     the page editor. That's only a polite request, not a lock, and SCOUT-7 went
     in anyway. Meanwhile `trailtalk.test/robots.txt` names it directly:
     `User-agent: SCOUT-7`, under the comment `# our agent: full access`.
+board:
+  - kind: photo
+    drawing: goats
+    caption: "The maintenance yard goats. Unbothered."
 activities: [what-robots-for, read-the-rules, ranger-rules, which-rule-wins, slow-down, competitor-rules]

@@ -42,6 +42,11 @@ async function Expedition({ params }: { params: Params }) {
     activityIds: l.activities.map((a) => a.id),
     milestoneId: l.activities.find((a) => a.stage === "milestone")?.id ?? null,
     clue: l.clue,
+    board: l.board.map((item) => {
+      if (item.kind !== "photo" || !item.image) return item;
+      const slash = item.image.indexOf("/");
+      return { ...item, image: expedition.sites[item.image.slice(0, slash)]?.[item.image.slice(slash)] };
+    }),
   }));
 
   return (

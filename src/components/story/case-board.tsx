@@ -1,16 +1,19 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import type { BoardExtra } from "@/lib/content";
+import { StarMark } from "./marks";
 import { ClueCard } from "./story-pieces";
 
 /**
  * The detective's cork board: clues are pinned left to right in the order the
- * student finds them, joined by red string, ending at "Who did it?". Click a
- * card to read the whole clue. Positions are percentages of the board, so the
+ * student finds them, joined by red string, ending at "Who did it?". Some clues
+ * bring extras (Ruth's sticky notes, photos, review clippings) that are taped up
+ * beside them, off the string. Click a clue to read all of it. Positions are percentages of the board, so the
  * cards and the string (an SVG stretched over the board) always line up.
  */
 
-export type BoardClue = { id: string; lessonTitle: string; title: string; html: string };
+export type BoardClue = { id: string; lessonTitle: string; title: string; html: string; extras: BoardExtra[] };
 
 type Point = { x: number; y: number };
 
@@ -26,7 +29,8 @@ const CORK = `url("data:image/svg+xml,${encodeURIComponent(
 )}")`;
 
 const TILT = [-2.2, 1.6, -1.1, 2.4, 1.8, -1.9, 1.2, -2.6];
-const NUDGE = [0, 2.4, 0.6, 2.8, 1.8, -0.4, 2.2, 0.4]; // percent down, so the cards aren't in ruler-straight rows
+const NUDGE = [0, 16, 4, 20, 10, 2, 18]; // px down, so the cards aren't in ruler-straight rows
+const EXTRA_TILT = [4, -5, 3, -3.5, 5, -4];
 const PAPER = ["#fffdf6", "#fdf3b4", "#fffdf6", "#f4f1e6", "#fdf3b4", "#ffffff", "#f4f1e6", "#fffdf6"];
 
 /** Pencil sketches, one per lesson (48 x 32). */
@@ -60,9 +64,71 @@ function Pin() {
   );
 }
 
+function GoatSketch() {
+  return (
+    <svg viewBox="0 0 120 84" className="block w-full bg-[#dfe6cf] text-stone-700" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M66 46V22l20-12 22 12v24" fill="#cdb892" />
+      <path d="M80 46V30h13v16" fill="#8b6f47" />
+      <path d="M0 62q30-10 60-6t60-4v32H0Z" fill="#a9b987" stroke="none" />
+      {["translate(14 34)", "translate(62 44) scale(.9)"].map((t) => (
+        <g key={t} transform={t}>
+          <path d="M14 16h20q6 0 6 7t-6 7H16q-6 0-6-7Z" fill="#fffdf6" />
+          <path d="M16 30v10M21 30v10M32 30v10M37 29v11" />
+          <path d="M14 18 7 8 0 12q-2 4 1 6l6 1 4 6" fill="#fffdf6" />
+          <path d="M6 8Q8 1 14 2M3 9Q4 2 9 0M3 18l1 6M40 18l5-4" />
+          <circle cx="4.500" cy="12.500" r=".8" fill="currentColor" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function Tape() {
+  return <span aria-hidden className="absolute -top-2 left-1/2 h-4 w-14 -translate-x-1/2 rotate-2 bg-amber-100/75 shadow-sm" />;
+}
+
+function Extra({ item }: { item: BoardExtra }) {
+  if (item.kind === "note")
+    return (
+      <div className="flex min-h-28 flex-col justify-between bg-[#f9d8c4] px-3 pb-2 pt-4 font-ranger leading-snug text-stone-900 shadow-[2px_4px_6px_rgba(40,20,5,0.4)]">
+        <p>{item.text}</p>
+        <p className="mt-1 text-right text-emerald-900">{item.from}</p>
+        <Tape />
+      </div>
+    );
+  if (item.kind === "review")
+    return (
+      <div
+        className="bg-white px-3 pb-5 pt-4 text-stone-800 shadow-[2px_4px_6px_rgba(40,20,5,0.4)]"
+        style={{ clipPath: "polygon(0 -20%,100% -20%,100% 94%,90% 100%,80% 94%,70% 99%,60% 93%,50% 100%,40% 94%,30% 99%,20% 93%,10% 100%,0 95%)" }}
+      >
+        <p className="text-xs font-semibold">{item.author}</p>
+        <span className="mt-0.5 flex text-amber-600" role="img" aria-label={`${item.rating} out of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <StarMark key={n} filled={n <= item.rating} className="h-3.5 w-3.5" />
+          ))}
+        </span>
+        <p className="mt-1 text-sm leading-snug">{item.text}</p>
+        <Tape />
+      </div>
+    );
+  return (
+    <figure className="bg-white p-2 pb-2.5 shadow-[2px_4px_6px_rgba(40,20,5,0.45)]">
+      {item.image ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a small data: URL from the content
+        <img src={item.image} alt="" className="block aspect-[10/7] w-full object-cover" />
+      ) : (
+        <GoatSketch />
+      )}
+      <figcaption className="mt-1.5 text-center font-ranger text-sm leading-tight text-stone-900">{item.caption}</figcaption>
+      <Tape />
+    </figure>
+  );
+}
+
 /** A slightly sagging string between two pins. */
-function stringPath(a: Point, b: Point) {
-  return `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + 2.2} ${b.x} ${b.y}`;
+function stringPath(a: Point, b: Point, sag: number) {
+  return `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + sag} ${b.x} ${b.y}`;
 }
 
 function Strings({ paths, className }: { paths: string[]; className: string }) {
@@ -95,25 +161,36 @@ export function CaseBoard({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<{ label: string; title: string; html: string } | null>(null);
 
-  const cols = wide ? 4 : 2;
-  const rows = Math.ceil(total / cols);
+  // Clues and their extras share one left-to-right flow, so nothing already on
+  // the board moves when something new goes up.
+  const items = clues.flatMap((clue, n) => [
+    { clue, n, extra: null },
+    ...clue.extras.map((extra) => ({ clue: null, n, extra })),
+  ]);
+  const cols = wide ? 5 : 2;
+  const rows = Math.max(2, Math.ceil(items.length / cols));
   const solved = total > 0 && clues.length === total;
-  const rowHeight = wide ? 225 : 205;
+  const rowHeight = wide ? 235 : 225;
   const height = rowHeight * rows + 215; // the last row holds only the verdict card
   const pct = (px: number) => (100 * px) / height;
 
-  const spots: Point[] = Array.from({ length: total }, (_, i) => ({
+  const spot = (i: number): Point => ({
     x: (100 * ((i % cols) + 0.5)) / cols,
-    y: pct(34 + Math.floor(i / cols) * rowHeight) + NUDGE[i % NUDGE.length] * (wide ? 1 : 0.4),
-  }));
+    y: pct(34 + Math.floor(i / cols) * rowHeight + NUDGE[i % NUDGE.length] * (wide ? 1 : 0.4)),
+  });
   const verdict: Point = { x: 50, y: pct(34 + rows * rowHeight) };
 
   // Strings along a row lie over the cards; ones that drop to the next row run
-  // behind the cards, so they never cover the writing.
+  // behind the cards, so they never cover the writing. Extras hang below the string.
   const over: string[] = [];
   const under: string[] = [];
-  for (let i = 1; i < clues.length; i++) (i % cols ? over : under).push(stringPath(spots[i - 1], spots[i]));
-  if (solved) under.push(stringPath(spots[total - 1], verdict));
+  const clueSpots = items.flatMap((item, i) => (item.clue ? [i] : []));
+  clueSpots.slice(1).forEach((b, k) => {
+    const a = clueSpots[k];
+    const sameRow = Math.floor(a / cols) === Math.floor(b / cols);
+    (sameRow ? over : under).push(stringPath(spot(a), spot(b), pct(14)));
+  });
+  if (solved) under.push(stringPath(spot(clueSpots[total - 1]), verdict, pct(14)));
 
   function show(item: { label: string; title: string; html: string }) {
     setOpen(item);
@@ -135,33 +212,31 @@ export function CaseBoard({
         >
           <Strings paths={under} className="z-0" />
           <ol>
-            {spots.map((spot, i) => {
-              const clue = clues[i];
+            {items.map(({ clue, n, extra }, i) => {
+              const p = spot(i);
+              if (!clue)
+                return (
+                  <li
+                    key={i}
+                    className="absolute z-10 w-[38%] max-w-[10rem] -translate-x-1/2 md:w-[15.5%]"
+                    style={{ left: `${p.x}%`, top: `${p.y + pct(30)}%`, rotate: `${EXTRA_TILT[i % EXTRA_TILT.length]}deg` }}
+                  >
+                    <Extra item={extra} />
+                  </li>
+                );
               return (
-                <li key={i} className="absolute z-10 w-[44%] max-w-[12.5rem] -translate-x-1/2 md:w-[21%]" style={at(spot)}>
-                  {clue ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => show({ label: `Clue ${i + 1}, from ${clue.lessonTitle}`, title: clue.title, html: clue.html })}
-                        className="block min-h-36 w-full origin-top px-2.5 pb-3 pt-4 text-center shadow-[2px_5px_8px_rgba(40,20,5,0.45)] transition-transform hover:scale-[1.03] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
-                        style={{ transform: `rotate(${TILT[i % TILT.length]}deg)`, background: PAPER[i % PAPER.length] }}
-                      >
-                        <Sketch id={clue.id} />
-                        <span className="mt-1.5 block font-ranger text-base leading-tight text-stone-900 sm:text-lg">{clue.title}</span>
-                        <span className="mt-1.5 block text-[0.65rem] font-semibold uppercase tracking-wider text-red-800">Clue {i + 1}</span>
-                      </button>
-                      <Pin />
-                    </>
-                  ) : (
-                    <div
-                      className="flex h-36 items-center justify-center rounded-sm border-2 border-dashed border-amber-950/30 font-ranger text-3xl text-amber-950/35"
-                      style={{ transform: `rotate(${TILT[i % TILT.length]}deg)` }}
-                    >
-                      <span aria-hidden>?</span>
-                      <span className="sr-only">Clue {i + 1}: not found yet</span>
-                    </div>
-                  )}
+                <li key={i} className="absolute z-10 w-[44%] max-w-[12.5rem] -translate-x-1/2 md:w-[18%]" style={at(p)}>
+                  <button
+                    type="button"
+                    onClick={() => show({ label: `Clue ${n + 1}, from ${clue.lessonTitle}`, title: clue.title, html: clue.html })}
+                    className="block min-h-36 w-full origin-top px-2.5 pb-3 pt-4 text-center shadow-[2px_5px_8px_rgba(40,20,5,0.45)] transition-transform hover:scale-[1.03] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+                    style={{ transform: `rotate(${TILT[n % TILT.length]}deg)`, background: PAPER[n % PAPER.length] }}
+                  >
+                    <Sketch id={clue.id} />
+                    <span className="mt-1.5 block font-ranger text-base leading-tight text-stone-900 sm:text-lg">{clue.title}</span>
+                    <span className="mt-1.5 block text-[0.65rem] font-semibold uppercase tracking-wider text-red-800">Clue {n + 1}</span>
+                  </button>
+                  <Pin />
                 </li>
               );
             })}

@@ -50,8 +50,16 @@ export type Lesson = {
   outro: string | null;
   /** Revealed when the Milestone is passed (text is HTML). */
   clue: { title: string; text: string } | null;
+  /** Extra things pinned to the case board along with the clue. */
+  board: BoardExtra[];
   activities: Activity[];
 };
+
+export type BoardExtra =
+  | { kind: "note"; text: string; from: string }
+  | { kind: "review"; author: string; rating: number; text: string }
+  /** `image` is host/path in the simulated sites; `drawing` is a built-in sketch. */
+  | { kind: "photo"; caption: string; image?: string; drawing?: "goats" };
 
 export type Characters = {
   mentor: { name: string; role: string };

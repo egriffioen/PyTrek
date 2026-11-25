@@ -32,4 +32,8 @@ clue:
     get lost, then post). Meanwhile the park's weekly visitors **fall** from
     5,200 to 3,100. SCOUT-7 is growing TrailTalk's numbers, and the park is
     paying for it.
+board:
+  - kind: note
+    text: "Who works at 4 a.m.? Not Gus. I asked."
+    from: Ruth
 activities: [change-history, who-works-at-4am, label-everything, edits-over-time, which-chart, follow-the-hikers]

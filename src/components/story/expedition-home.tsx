@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import type { Briefing, Characters, Reviews } from "@/lib/content";
+import type { BoardExtra, Briefing, Characters, Reviews } from "@/lib/content";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { CaseBoard } from "./case-board";
 import { StarMark } from "./marks";
@@ -15,6 +15,7 @@ export type LessonSummary = {
   activityIds: string[];
   milestoneId: string | null;
   clue: { title: string; text: string } | null;
+  board: BoardExtra[];
 };
 
 type Screen = "note" | "reviews" | "map";
@@ -124,7 +125,7 @@ export function ExpeditionHome({
       <TrailMap stops={stops} summitLabel={`Confront ${agentName} (coming soon)`} />
 
       <CaseBoard
-        clues={found.map((l) => ({ id: l.id, lessonTitle: l.title, title: l.clue!.title, html: l.clue!.text }))}
+        clues={found.map((l) => ({ id: l.id, lessonTitle: l.title, title: l.clue!.title, html: l.clue!.text, extras: l.board }))}
         total={clues.length}
         culprit={agentName}
         deduction={expedition.deduction}

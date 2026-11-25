@@ -119,6 +119,8 @@ choices:
 - `outro`: note shown when every activity is done.
 - `clue`: `{ title, text }`, revealed when the Milestone passes and pinned to
   the case board. It must follow from what the student's code just found.
+- `board` (optional): one or two extras pinned beside the clue every few lessons
+  for color (`note`, `review`, or `photo`). Only facts the student already knows.
 
 ## Rules
 - No emojis anywhere (use the drawn marks in `src/components/story/marks.tsx`).

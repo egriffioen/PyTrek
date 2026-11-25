@@ -28,4 +28,11 @@ clue:
     while the rangers' archive photo of the real trail is mostly **gray rock**.
     The same trick as the trail cards: make a hard trail look easy, with the
     credit going to TrailTalk.
+board:
+  - kind: photo
+    image: pythoniatrails.test/photos/archive/cedar-ridge.png
+    caption: "Cedar Ridge, ours"
+  - kind: photo
+    image: trailtalk.test/photos/cedar-ridge.png
+    caption: "Cedar Ridge, \"theirs\""
 activities: [find-photos, bring-it-back, pixels-are-numbers, case-file-copy, archive-look, evidence-tape, meadow-or-rock]

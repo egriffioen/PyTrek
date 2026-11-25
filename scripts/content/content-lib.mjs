@@ -83,6 +83,18 @@ const Lesson = z.strictObject({
   outro: z.string().optional(),
   // Revealed when the Milestone is passed; must follow from what the code found.
   clue: z.strictObject({ title: z.string(), text: z.string() }).optional(),
+  // Extra things pinned to the case board along with the clue (no new evidence).
+  board: z
+    .array(
+      z.union([
+        z.strictObject({ kind: z.literal("note"), text: z.string(), from: z.string() }),
+        z.strictObject({ kind: z.literal("review"), author: z.string(), rating: z.int().min(1).max(5), text: z.string() }),
+        // `image` is host/path in the simulated sites; `drawing` is a sketch in case-board.tsx.
+        z.strictObject({ kind: z.literal("photo"), caption: z.string(), image: z.string() }),
+        z.strictObject({ kind: z.literal("photo"), caption: z.string(), drawing: z.enum(["goats"]) }),
+      ]),
+    )
+    .default([]),
   activities: z.array(slug).default([]),
 });
 
