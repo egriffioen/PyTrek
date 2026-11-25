@@ -421,4 +421,6 @@ The full story, clue chain, and per-activity beats are in
 - Multiple choice is graded on the server (`/api/boss/<expedition>`), so answers
   aren't sent to the browser. Typed code is checked in the browser.
 - Coming early is allowed, with a warning that it gives away the ending.
+- Leaving or reloading **doesn't reset the fight**: it's saved every turn, and a
+  question's clock keeps running (running out while away counts as a miss).
 - Best winning percent is kept in the browser until runs are saved to MongoDB.

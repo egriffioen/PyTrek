@@ -7,6 +7,7 @@ import { ClueCard, RangerNote } from "@/components/story/story-pieces";
 import type { Difficulty } from "@/lib/content";
 import type { PublicBoss, PublicQuestion } from "@/lib/boss";
 import { saveBossWin, useBossBest } from "@/lib/boss-best";
+import { readRun, useBossRun, writeRun, type BossRun } from "@/lib/boss-run";
 import { useLocalProgress } from "@/lib/local-progress";
 import { PythonRunner, type RunImage } from "@/lib/python-runner";
 
@@ -25,9 +26,6 @@ const LEVELS: { id: Difficulty; name: string; damage: number; seconds: number; w
   { id: "hard", name: "Hard", damage: 3, seconds: 150, what: "Write some code", style: "border-rose-400 text-rose-300 hover:bg-rose-400/15" },
 ];
 const levelOf = (id: Difficulty) => LEVELS.find((l) => l.id === id)!;
-
-type Phase = "intro" | "choose" | "loading" | "question" | "result" | "won" | "lost";
-type Result = { right: boolean; timedOut: boolean; damage: number; shutDown: boolean };
 
 const noSubscribe = () => () => {};
 
@@ -57,6 +55,31 @@ function checkFor(tests: string[]) {
 `;
 }
 
+const secondsLeft = (deadline: number) => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+const fresh = (boss: PublicBoss): BossRun => ({
+  phase: "choose",
+  systems: boss.systems.map(() => SYSTEM_HEALTH),
+  target: 0,
+  you: YOUR_HEALTH,
+  asked: [],
+  right: 0,
+  total: 0,
+  level: "easy",
+  questionId: null,
+  deadline: 0,
+  code: null,
+  result: null,
+  stuck: null,
+});
+
+const findQuestion = (boss: PublicBoss, id: string | null): PublicQuestion | null =>
+  boss.systems.flatMap((s) => [...s.easy, ...s.medium, ...s.hard]).find((q) => q.id === id) ?? null;
+
+/** Whether a saved fight still matches the questions (they may have been edited since). */
+const fits = (run: BossRun, boss: PublicBoss) =>
+  run.systems.length === boss.systems.length && (run.phase !== "question" || findQuestion(boss, run.questionId) !== null);
+
 export function BossFight({
   boss,
   expedition,
@@ -71,40 +94,38 @@ export function BossFight({
   const progress = useLocalProgress();
   const best = useBossBest(expedition.id);
 
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [systems, setSystems] = useState<number[]>(() => boss.systems.map(() => SYSTEM_HEALTH));
-  const [target, setTarget] = useState(0);
-  const [you, setYou] = useState(YOUR_HEALTH);
-  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
-  /** A system with too few questions left to take it offline. */
-  const [stuck, setStuck] = useState<string | null>(null);
-  const [score, setScore] = useState({ right: 0, total: 0 });
-  const [level, setLevel] = useState<Difficulty>("easy");
-  const [question, setQuestion] = useState<PublicQuestion | null>(null);
-  const [result, setResult] = useState<Result | null>(null);
+  // The fight itself is saved as it goes (src/lib/boss-run.ts); only this is per visit.
+  const saved = useBossRun(expedition.id);
+  const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+
+  const run = saved && fits(saved, boss) ? saved : null;
+  const { systems, target, you, level, result, stuck } = run ?? fresh(boss);
+  const phase = !run ? "intro" : loading ? "loading" : run.phase;
+  const question = run ? findQuestion(boss, run.questionId) : null;
+  const score = { right: run?.right ?? 0, total: run?.total ?? 0 };
+  const asked = new Set(run?.asked ?? []);
+  /** Always change the newest saved fight, in case another tab moved it on. */
+  const change = (edit: (r: BossRun) => BossRun) => writeRun(expedition.id, edit(readRun(expedition.id) ?? fresh(boss)));
 
   const runnerRef = useRef<PythonRunner | null>(null);
   const getRunner = useCallback(() => (runnerRef.current ??= new PythonRunner()), []);
   useEffect(() => () => runnerRef.current?.stop(), []);
+  const inFight = run !== null && run.phase !== "won" && run.phase !== "lost";
+  useEffect(() => {
+    if (inFight)
+      getRunner()
+        .warmUp()
+        .catch(() => {});
+  }, [inFight, getRunner]);
 
   const system = boss.systems[target];
   const found = clueMilestones.filter((id) => progress.done[id]).length;
   const early = found < clueMilestones.length;
 
   function start() {
-    setSystems(boss.systems.map(() => SYSTEM_HEALTH));
-    setTarget(0);
-    setYou(YOUR_HEALTH);
-    setAsked(new Set());
-    setStuck(null);
-    setScore({ right: 0, total: 0 });
-    setResult(null);
     setProblem(null);
-    setPhase("choose");
-    getRunner()
-      .warmUp()
-      .catch(() => {});
+    writeRun(expedition.id, fresh(boss));
   }
 
   const unasked = (systemIndex: number, id: Difficulty) => boss.systems[systemIndex][id].filter((q) => !asked.has(q.id));
@@ -116,47 +137,56 @@ export function BossFight({
     if (pool.length === 0) return;
     const next = pool[Math.floor(Math.random() * pool.length)];
     setProblem(null);
-    setLevel(id);
-    setQuestion(next);
     if (id === "hard") {
       // Don't start the clock until Python is ready.
-      setPhase("loading");
+      setLoading(true);
       try {
         await getRunner().warmUp();
       } catch {
         setProblem("Python couldn't load. Check your connection, or pick another level.");
-        setPhase("choose");
+        setLoading(false);
         return;
       }
+      setLoading(false);
     }
-    setAsked((a) => new Set(a).add(next.id));
-    setPhase("question");
+    const deadline = Date.now() + levelOf(id).seconds * 1000;
+    change((r) => (r.phase === "choose" ? { ...r, phase: "question", level: id, questionId: next.id, asked: [...r.asked, next.id], deadline, code: null } : r));
   }
 
-  function answer(right: boolean, timedOut = false) {
-    const damage = right ? Math.min(levelOf(level).damage, systems[target]) : 0;
-    const after = systems.map((h, i) => (i === target ? h - damage : h));
-    const health = right ? you : you - 1;
-    const tally = { right: score.right + (right ? 1 : 0), total: score.total + 1 };
-    setSystems(after);
-    setYou(health);
-    setScore(tally);
-    setResult({ right, timedOut, damage, shutDown: right && after[target] === 0 });
-    if (after.every((h) => h === 0)) {
-      saveBossWin(expedition.id, Math.round((100 * tally.right) / tally.total));
-      setPhase("won");
-      return;
-    }
-    // If a system can't be finished with the questions left, the fight can't be won.
-    const unwinnable = after.findIndex((h, i) => h > LEVELS.reduce((sum, l) => sum + l.damage * unasked(i, l.id).length, 0));
-    if (health > 0 && unwinnable >= 0) setStuck(boss.systems[unwinnable].name.toLowerCase());
-    setPhase(health === 0 || unwinnable >= 0 ? "lost" : "result");
+  function answer(questionId: string, right: boolean, timedOut = false) {
+    change((r) => {
+      if (r.phase !== "question" || r.questionId !== questionId) return r; // Already answered (in another tab).
+      const damage = right ? Math.min(levelOf(r.level).damage, r.systems[r.target]) : 0;
+      const after = r.systems.map((h, i) => (i === r.target ? h - damage : h));
+      const health = right ? r.you : r.you - 1;
+      const next: BossRun = {
+        ...r,
+        systems: after,
+        you: health,
+        right: r.right + (right ? 1 : 0),
+        total: r.total + 1,
+        result: { right, timedOut, damage, shutDown: right && after[r.target] === 0 },
+      };
+      if (after.every((h) => h === 0)) {
+        saveBossWin(expedition.id, Math.round((100 * next.right) / next.total));
+        return { ...next, phase: "won" };
+      }
+      // If a system can't be finished with the questions left, the fight can't be won.
+      const damageLeft = (i: number) => LEVELS.reduce((sum, l) => sum + l.damage * boss.systems[i][l.id].filter((q) => !r.asked.includes(q.id)).length, 0);
+      const unwinnable = after.findIndex((h, i) => h > damageLeft(i));
+      if (health === 0) return { ...next, phase: "lost" };
+      if (unwinnable >= 0) return { ...next, phase: "lost", stuck: boss.systems[unwinnable].name.toLowerCase() };
+      return { ...next, phase: "result" };
+    });
   }
 
   function keepGoing() {
-    if (systems[target] === 0) setTarget(systems.findIndex((h) => h > 0));
-    setResult(null);
-    setPhase("choose");
+    change((r) => ({
+      ...r,
+      phase: "choose",
+      result: null,
+      target: r.systems[r.target] === 0 ? r.systems.findIndex((h) => h > 0) : r.target,
+    }));
   }
 
   const says =
@@ -181,7 +211,7 @@ export function BossFight({
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <nav className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <Link href={`/expeditions/${expedition.id}`} className="underline hover:text-lime-100">
-            Back to the map
+            Back to the map{phase === "question" ? " (the clock keeps running)" : ""}
           </Link>
           {/* The address gives away who runs it. */}
           {!(phase === "intro" && early) && <span className="text-neutral-400">{boss.address}</span>}
@@ -208,7 +238,7 @@ export function BossFight({
                       type="button"
                       disabled={phase !== "choose" || h === 0}
                       aria-pressed={isTarget}
-                      onClick={() => setTarget(i)}
+                      onClick={() => change((r) => ({ ...r, target: i }))}
                       className={`flex w-full items-center gap-3 rounded border px-2 py-1.5 text-left ${
                         isTarget ? "border-lime-300 bg-lime-300/10" : "border-transparent enabled:hover:border-lime-300/50"
                       }`}
@@ -234,9 +264,12 @@ export function BossFight({
                   key={`${question.id}-${score.total}`}
                   question={question}
                   level={level}
+                  deadline={run!.deadline}
+                  savedCode={run!.code}
+                  onCode={(code) => change((r) => (r.questionId === question.id ? { ...r, code } : r))}
                   expedition={expedition}
                   getRunner={getRunner}
-                  onAnswer={answer}
+                  onAnswer={(right, timedOut) => answer(question.id, right, timedOut)}
                 />
               )}
               {phase === "result" && result && (
@@ -384,19 +417,26 @@ function Choose({ system, problem, left, onPick }: { system: string; problem: st
 function Question({
   question,
   level,
+  deadline,
+  savedCode,
+  onCode,
   expedition,
   getRunner,
   onAnswer,
 }: {
   question: PublicQuestion;
   level: Difficulty;
+  /** Set when the question was first shown; leaving and coming back doesn't move it. */
+  deadline: number;
+  savedCode: string | null;
+  onCode: (code: string) => void;
   expedition: { id: string; harness: string; sites: Record<string, Record<string, string>>; workspace: Record<string, string> };
   getRunner: () => PythonRunner;
   onAnswer: (right: boolean, timedOut?: boolean) => void;
 }) {
   const total = levelOf(level).seconds;
-  const [left, setLeft] = useState(total);
-  const [code, setCode] = useState(question.code ?? "");
+  const [left, setLeft] = useState(() => secondsLeft(deadline));
+  const [code, setCode] = useState(savedCode ?? question.code ?? "");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [output, setOutput] = useState<{ text: string; isError: boolean; images: RunImage[] } | null>(null);
@@ -417,9 +457,8 @@ function Question({
 
   useEffect(() => {
     heading.current?.focus();
-    const end = Date.now() + total * 1000;
     const timer = setInterval(() => {
-      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      const s = secondsLeft(deadline);
       setLeft(s);
       if (s > 0) return;
       expired.current = true;
@@ -427,7 +466,7 @@ function Question({
       if (!busyRef.current) finishRef.current(false, true);
     }, 250);
     return () => clearInterval(timer);
-  }, [total]);
+  }, [deadline]);
 
   function working(on: boolean) {
     busyRef.current = on;
@@ -518,7 +557,7 @@ function Question({
         </>
       ) : (
         <div className="mt-3 font-sans">
-          <div className="text-neutral-900"><CodeEditor value={code} onChange={setCode} onRun={() => void run()} fileName="shutdown.py" /></div>
+          <div className="text-neutral-900"><CodeEditor value={code} onChange={(c) => { setCode(c); onCode(c); }} onRun={() => void run()} fileName="shutdown.py" /></div>
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <button type="button" onClick={() => void run()} disabled={busy} className="rounded-lg bg-lime-400 px-5 py-2.5 font-semibold text-neutral-950 hover:bg-lime-300 disabled:opacity-60">
               {busy ? "Running…" : "Run it"}
