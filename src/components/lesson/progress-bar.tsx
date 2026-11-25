@@ -1,6 +1,6 @@
 "use client";
 
-import { NotebookMark } from "@/components/notebook/spiral";
+import { PencilMark } from "@/components/notebook/spiral";
 import { MilestoneMark } from "@/components/story/marks";
 
 export type ProgressStep = { id: string; title: string; milestone: boolean; done: boolean };
@@ -8,7 +8,7 @@ export type ProgressStep = { id: string; title: string; milestone: boolean; done
 /**
  * The lesson's trail: one segment per activity (Checkpoints, then the
  * Milestone logo at the end). Click a segment to jump to that activity. The
- * notebook after the Milestone opens the optional write-up.
+ * pencil after the Milestone opens the optional write-up.
  */
 export function ProgressBar({
   steps,
@@ -72,7 +72,7 @@ export function ProgressBar({
             writeUp.current ? "bg-[#8a5a2b] text-white" : "bg-paper text-[#74491f] hover:bg-amber-100"
           }`}
         >
-          <NotebookMark />
+          <PencilMark />
         </button>
       )}
       </div>

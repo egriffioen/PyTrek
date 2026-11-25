@@ -17,7 +17,9 @@ import {
   type NoteStamp,
 } from "@/lib/notebook";
 import { Answers, NoCopyOut, Stamp, WRITE } from "./page-parts";
-import { COVER, NotebookMark, PAPER, RULED, SideSpiral, TAB_COLORS } from "./spiral";
+import { COVER, PAPER, RULED, SideSpiral, TAB_COLORS } from "./spiral";
+
+const RULED_EDGE = { backgroundImage: "repeating-linear-gradient(transparent 0 13px, #c9d8e2 13px 14px)" } as const;
 
 /**
  * The slide-out field notebook, drawn as a spiral notebook: tabs along the top
@@ -61,9 +63,11 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
         aria-label="Open your field notebook"
         title="Field notebook"
         onClick={() => showNotebook({ open: true })}
-        className="fixed bottom-5 right-5 z-40 rounded-full border-2 border-amber-950/30 bg-[#8a5a2b] p-3 text-white shadow-lg hover:bg-[#74491f] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+        className={`fixed bottom-6 right-0 z-40 h-27 w-16 translate-x-9 rounded-l-lg py-2 pl-2 transition-transform hover:translate-x-1 focus-visible:translate-x-1 focus-visible:outline-3 focus-visible:outline-emerald-900 motion-reduce:transition-none md:bottom-auto md:top-1/2 md:h-48 md:-translate-y-1/2 md:translate-x-4 md:hover:translate-x-1 md:focus-visible:translate-x-1 ${COVER}`}
       >
-        <NotebookMark />
+        {/* The notebook's edge, peeking in from the side of the page. */}
+        <SideSpiral />
+        <span aria-hidden className="ml-2 block h-full bg-[#fffdf3]" style={RULED_EDGE} />
       </button>
     );
 
