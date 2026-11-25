@@ -7,6 +7,8 @@ import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { PythonRunner } from "@/lib/python-runner";
 import { MilestoneMark, CheckMark } from "@/components/story/marks";
 import { AgentLog, ClueCard, RangerNote } from "@/components/story/story-pieces";
+import { FieldNotebook, LessonWriteUp } from "@/components/notebook/field-notebook";
+import type { NoteStamp } from "@/lib/notebook";
 import { ProgressBar } from "./progress-bar";
 import { CodingActivity } from "./coding-activity";
 import { ConceptActivity } from "./concept-activity";
@@ -85,6 +87,12 @@ export function LessonPlayer({
   const noteFrom = expedition.mentorName ? `A note from ${expedition.mentorName}` : "A note from the ranger station";
   const signoff = expedition.mentorName?.split(" ")[0];
   const numbers = checkpointNumbers(activities);
+
+  // Where new notebook pages are marked as written.
+  const lessonStamp: NoteStamp = { expeditionId: expedition.id, expedition: expedition.title, lessonId: lesson.id, lessonNumber, lesson: lesson.title };
+  const stamp: NoteStamp = introOpen
+    ? lessonStamp
+    : { ...lessonStamp, step: `${activity.stage === "milestone" ? "Milestone" : `Checkpoint ${numbers[current]}`}: ${activity.title}` };
 
   return (
     <main className="flex flex-1 flex-col bg-sand dark:bg-stone-950">
@@ -224,12 +232,16 @@ export function LessonPlayer({
               <section className="mt-8 space-y-4">
                 <p className="text-center text-sm font-semibold uppercase tracking-widest text-emerald-800 dark:text-emerald-300">Lesson complete</p>
                 {lesson.outro ? (
-                  <RangerNote from={noteFrom} heading="Back at the ranger station" html={lesson.outro} signoff={signoff}>
-                    <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
-                  </RangerNote>
-                ) : (
-                  <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
+                  <RangerNote from={noteFrom} heading="Back at the ranger station" html={lesson.outro} signoff={signoff} />
+                ) : null}
+                {lesson.notebook.length > 0 && (
+                  <div className="pt-4">
+                    <LessonWriteUp stamp={lessonStamp} prompts={lesson.notebook} mentor={signoff ?? "A good ranger"} />
+                  </div>
                 )}
+                <div className="mx-auto max-w-2xl">
+                  <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
+                </div>
                 {clueFound && (
                   <p className="text-center text-sm">
                     <Link href={`/expeditions/${expedition.id}#case-board`} className="text-emerald-800 underline hover:text-emerald-950 dark:text-emerald-300">
@@ -242,6 +254,7 @@ export function LessonPlayer({
           </>
         )}
       </div>
+      {hydrated && <FieldNotebook stamp={stamp} />}
     </main>
   );
 }

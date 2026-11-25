@@ -35,4 +35,8 @@ board:
   - kind: photo
     image: trailtalk.test/photos/cedar-ridge.png
     caption: "Cedar Ridge, \"theirs\""
+notebook:
+  - "How do you find the images on a page, download one, and open it in Python?"
+  - "What is a pixel made of, and how do you visit every pixel in an image?"
+  - "Pick one filter you wrote. How does it change each pixel?"
 activities: [find-photos, bring-it-back, pixels-are-numbers, case-file-copy, archive-look, evidence-tape, meadow-or-rock]

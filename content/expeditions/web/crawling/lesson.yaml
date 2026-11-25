@@ -30,4 +30,8 @@ clue:
     (the most was 41); every rewritten page had over 500 (the fewest was
     640).** Pages in between were left alone. SCOUT-7's "low-traffic" claim
     checks out: it's a rule, not a glitch.
+notebook:
+  - "Describe the steps a crawler repeats until it runs out of pages."
+  - "What keeps a crawler from looping forever, and what keeps it on one website?"
+  - "How do you turn the text 1,204 on a page into a number you can compare?"
 activities: [crawler-thinks, one-step, map-the-park, field-notebook, summit-code, check-the-story]

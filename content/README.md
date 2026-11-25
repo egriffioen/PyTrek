@@ -119,6 +119,8 @@ choices:
 - `outro`: note shown when every activity is done.
 - `clue`: `{ title, text }`, revealed when the Milestone passes and pinned to
   the case board. It must follow from what the student's code just found.
+- `notebook`: 2-3 prompts for the optional field-notebook write-up at the end of
+  the lesson. Ask about the skill without giving the answer.
 - `board` (optional): one or two extras pinned beside the clue every few lessons
   for color (`note`, `review`, or `photo`). Only facts the student already knows.
 

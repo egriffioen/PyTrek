@@ -36,4 +36,8 @@ board:
   - kind: note
     text: "Who works at 4 a.m.? Not Gus. I asked."
     from: Ruth
+notebook:
+  - "How do you draw a bar chart and a line chart, and give them a title and axis labels?"
+  - "When would you choose a bar chart, a line chart, a scatter plot, or a histogram?"
+  - "How do you put several lines on one chart, or several charts in one figure?"
 activities: [change-history, who-works-at-4am, label-everything, edits-over-time, which-chart, follow-the-hikers]

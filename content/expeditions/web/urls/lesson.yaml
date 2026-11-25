@@ -31,4 +31,8 @@ clue:
     domain is TrailTalk's, and `ref=scout7` credits SCOUT-7 for every visitor
     it sends. TrailTalk's Hidden Falls guide starts at the service road, which
     is the maintenance yard.
+notebook:
+  - "Write down an example URL and label its scheme, domain, path, and query."
+  - "How do you get those parts of a URL in Python?"
+  - "How do you turn a relative link into a full URL, and how can you tell if it leaves the website?"
 activities: [url-parts, take-apart, referral-tag, read-the-signs, same-site, signposts-lead]

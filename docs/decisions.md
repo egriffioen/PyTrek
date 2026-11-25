@@ -391,3 +391,15 @@ The full story, clue chain, and per-activity beats are in
   "low-traffic" claim with visit counts instead of trusting it.
 - Lesson 6 uses swapped "too easy" TrailTalk photos compared pixel by pixel
   with the rangers' archive.
+
+## 12. Field notebook (11/25/2026)
+
+- Students keep a **field notebook** to build their own cheat sheet. It slides
+  out from the right on the expedition page and during lessons.
+- They add **any number of pages**, each with a title, notes, and a stamp of the
+  expedition, lesson, and Checkpoint/Milestone where it was started.
+- Each lesson ends with an **optional write-up** that has lesson-specific
+  prompts (`notebook:` in lesson.yaml).
+- **Pasting in is allowed; copying out is blocked**, so students type code
+  themselves even when they rely on their notes.
+- Saved in the browser for now, like progress; MongoDB later.

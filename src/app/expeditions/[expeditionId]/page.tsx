@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getExpedition, getExpeditions } from "@/lib/content";
 import { ExpeditionHome } from "@/components/story/expedition-home";
+import { FieldNotebook } from "@/components/notebook/field-notebook";
 import { PageHeaderSkeleton } from "@/components/lesson/page-skeleton";
 
 type Params = PageProps<"/expeditions/[expeditionId]">["params"];
@@ -72,6 +73,7 @@ async function Expedition({ params }: { params: Params }) {
         }}
         lessons={lessons}
       />
+      <FieldNotebook stamp={{ expeditionId: expedition.id, expedition: expedition.title }} />
     </main>
   );
 }

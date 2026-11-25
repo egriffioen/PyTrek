@@ -83,6 +83,8 @@ const Lesson = z.strictObject({
   outro: z.string().optional(),
   // Revealed when the Milestone is passed; must follow from what the code found.
   clue: z.strictObject({ title: z.string(), text: z.string() }).optional(),
+  // Prompts for the optional end-of-lesson page in the student's field notebook.
+  notebook: z.array(z.string()).default([]),
   // Extra things pinned to the case board along with the clue (no new evidence).
   board: z
     .array(

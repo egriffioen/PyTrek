@@ -50,6 +50,8 @@ export type Lesson = {
   outro: string | null;
   /** Revealed when the Milestone is passed (text is HTML). */
   clue: { title: string; text: string } | null;
+  /** Prompts for the optional end-of-lesson page in the field notebook. */
+  notebook: string[];
   /** Extra things pinned to the case board along with the clue. */
   board: BoardExtra[];
   activities: Activity[];

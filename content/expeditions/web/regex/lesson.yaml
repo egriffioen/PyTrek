@@ -30,4 +30,8 @@ clue:
     Decoded, that's the contact **growth-team@trailtalk.test** and the agent's
     control page **trailtalk.test/agents/scout-7**. SCOUT-7 is run by
     TrailTalk's growth team, and its control page is the summit.
+notebook:
+  - "List the regex symbols you want to remember, with what each one matches."
+  - "When do you use re.findall, re.search, re.fullmatch, and re.sub?"
+  - "How do you pull out just one part of a match?"
 activities: [trail-names, just-the-times, whole-words, valid-name, bots-sign-visits, phone-home, predictions, redact, decode-signature]

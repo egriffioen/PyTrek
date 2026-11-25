@@ -29,4 +29,8 @@ clue:
     **404 Not Found**: the server is working, but those pages are gone. A
     broken page or a server outage would look different. Someone took these
     pages down on purpose, and the server log names a visitor called SCOUT-7.
+notebook:
+  - "How do you ask for a web page in Python, and how do you check whether it worked?"
+  - "What do status codes in the 200s, 300s, 400s, and 500s each mean?"
+  - "What's the difference between a 404 and no server answering? How does your code handle each one?"
 activities: [client-server, first-request, status-codes, methods, trail-report, nobody-answers, vanished-pages]
