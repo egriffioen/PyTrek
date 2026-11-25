@@ -19,6 +19,9 @@ choices:
     feedback: "That would be 403 Forbidden: the page exists but you may not have it. A 404 says there's nothing there to give."
   - text: "The page crashed while the server was building it."
     feedback: "Problems on the server's side are 500-level codes, like 500 Internal Server Error. The 400s mean the request asked for something the server can't provide."
+remember:
+  title: "Status codes"
+  question: "What do status codes in the 200s, 300s, 400s, and 500s each mean?"
 ---
 
 ## Story

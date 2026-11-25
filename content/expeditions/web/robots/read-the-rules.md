@@ -9,6 +9,9 @@ sources:
   - rq/robots-txt#robots-structure
   - rq/intro-to-www#http-requests
   - lecture/l23
+remember:
+  title: "Reading robots.txt"
+  question: "What do User-agent and Disallow lines each mean?"
 ---
 
 ## Story

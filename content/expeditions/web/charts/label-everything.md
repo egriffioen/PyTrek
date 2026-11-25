@@ -12,6 +12,9 @@ sources:
   - lab/data-visualization#Q8
   - lecture/l22
 uses: [read_history]
+remember:
+  title: "Bar charts and labels"
+  question: "How do you draw a bar chart with a title and axis labels?"
 ---
 
 ## Story

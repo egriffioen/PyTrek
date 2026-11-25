@@ -12,6 +12,9 @@ sources:
   - lab/hyperlinks#Q3
   - lab/hyperlinks#Q4
   - lecture/l23
+remember:
+  title: "Splitting a URL"
+  question: "How do you get the parts of a URL in Python?"
 ---
 
 ## Story

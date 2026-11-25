@@ -20,6 +20,9 @@ choices:
     feedback: "Pages link back to each other (Home links everywhere). Without remembering what it has visited, it would loop forever."
   - text: "It guesses page addresses by trying every possible URL."
     feedback: "That would never finish. Crawlers find pages by following the links on pages they've already visited."
+remember:
+  title: "How a crawler works"
+  question: "What steps does a crawler repeat, and when does it stop?"
 ---
 
 ## Story

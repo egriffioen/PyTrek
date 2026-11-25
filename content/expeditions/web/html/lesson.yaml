@@ -38,8 +38,4 @@ board:
   - kind: note
     text: "Maya's watch is right. I measured Aspen Loop myself."
     from: Ruth
-notebook:
-  - "How do you turn a page's HTML into something BeautifulSoup can search?"
-  - "When do you use find, and when do you use find_all? What does each give back when nothing matches?"
-  - "How do you read a tag's text, and how do you safely read an attribute that might be missing?"
 activities: [trailhead-title, find-or-find-all, trail-card, who-signed, hidden-notes, field-report, audit-cards]

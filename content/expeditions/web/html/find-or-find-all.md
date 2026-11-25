@@ -20,6 +20,9 @@ choices:
     feedback: "It's the other way around: `find_all` searches everywhere and collects every match."
   - text: "They do the same thing; `find_all` is just the newer name."
     feedback: "They return different things: one tag (or `None`) versus a list of tags. Mixing them up is a common source of errors."
+remember:
+  title: "find and find_all"
+  question: "When do you use find, and when do you use find_all? What does each give back when nothing matches?"
 ---
 
 ## Story

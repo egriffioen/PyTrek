@@ -34,8 +34,4 @@ board:
   - kind: photo
     drawing: goats
     caption: "The maintenance yard goats. Unbothered."
-notebook:
-  - "What is robots.txt for, and what can't it do?"
-  - "What do User-agent, Allow, Disallow, and Crawl-delay each mean?"
-  - "How do you decide whether a polite crawler may visit a URL? What if two rules match?"
 activities: [what-robots-for, read-the-rules, ranger-rules, which-rule-wins, slow-down, competitor-rules]

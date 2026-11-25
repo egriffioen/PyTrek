@@ -7,7 +7,6 @@ import {
   deletePage,
   editPage,
   sameSection,
-  saveAnswer,
   sectionOf,
   showNotebook,
   useNotebook,
@@ -16,18 +15,16 @@ import {
   type NoteSection,
   type NoteStamp,
 } from "@/lib/notebook";
-import { Answers, NoCopyOut, Stamp, WRITE } from "./page-parts";
+import { NoCopyOut, Stamp, WRITE } from "./page-parts";
 import { COVER, NotebookMark, PAPER, RULED, SideSpiral, TAB_COLORS } from "./spiral";
 
 /**
  * The slide-out field notebook, drawn as a spiral notebook: tabs along the top
  * for each expedition, and down the side for that expedition's lessons.
  */
-export function FieldNotebook({ stamp, tabs, away = false }: { stamp: NoteStamp; tabs: NotebookTabs; /** Put away, with no button (on the write-up step). */ away?: boolean }) {
+export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: NotebookTabs }) {
   const pages = useNotebook();
-  const view = useNotebookView();
-  const open = view.open && !away;
-  const { pageId } = view;
+  const { open, pageId } = useNotebookView();
   const here: NoteSection = { expeditionId: stamp.expeditionId, lessonId: stamp.lessonId };
   const [tab, setTab] = useState<NoteSection>(here);
   const openButton = useRef<HTMLButtonElement>(null);
@@ -37,9 +34,7 @@ export function FieldNotebook({ stamp, tabs, away = false }: { stamp: NoteStamp;
   const section = page ? sectionOf(page) : tab;
   const expedition = tabs.find((e) => e.id === section.expeditionId) ?? tabs[0];
   const lesson = expedition.lessons.find((l) => l.id === section.lessonId);
-  const sectionPages = pages
-    .filter((p) => sameSection(sectionOf(p), section))
-    .sort((a, b) => Number(a.kind === "note") - Number(b.kind === "note"));
+  const sectionPages = pages.filter((p) => sameSection(sectionOf(p), section));
   const sideTabs = [{ id: undefined, tab: "General", title: `General notes: ${expedition.title}` }, ...expedition.lessons];
 
   function close() {
@@ -63,7 +58,7 @@ export function FieldNotebook({ stamp, tabs, away = false }: { stamp: NoteStamp;
 
   return (
     <>
-      {!open && !away && (
+      {!open && (
         <button
           ref={openButton}
           type="button"
@@ -187,7 +182,7 @@ function Contents({
           <li key={p.id} className="border-b border-[#c9d8e2]">
             <button type="button" onClick={() => goToPage(p.id)} className="block w-full px-1 py-2 text-left hover:bg-amber-100/60">
               <span className="block break-words font-ranger text-lg leading-tight">{p.title.trim() || "Untitled page"}</span>
-              <span className="block text-xs text-stone-600">{p.kind === "writeup" ? "Lesson write-up" : (p.stamp.step ?? "General")}</span>
+              <span className="block text-xs text-stone-600">{p.stamp.step ?? "General"}</span>
             </button>
           </li>
         ))}
@@ -226,9 +221,10 @@ function PageEditor({
       <div className="mt-3">
         <Stamp stamp={page.stamp} createdAt={page.createdAt} />
       </div>
-      {page.kind === "note" ? (
+      {page.question && <p className="mt-3 px-1 font-medium">{page.question}</p>}
         <textarea
-          aria-label="Notes"
+          aria-label={page.question ?? "Notes"}
+          autoFocus={Boolean(page.question && !page.text)}
           value={page.text}
           onChange={(e) => editPage(page.id, { text: e.target.value })}
           placeholder="Your notes"
@@ -236,14 +232,6 @@ function PageEditor({
           className={`${WRITE} mt-3 min-h-[24rem]`}
           style={RULED}
         />
-      ) : (
-        <Answers
-          idPrefix="panel"
-          prompts={page.answers.map((a) => a.prompt)}
-          answers={page.answers.map((a) => a.text)}
-          onChange={(i, text) => saveAnswer(page.stamp, page.answers.map((a) => a.prompt), i, text)}
-        />
-      )}
       <nav aria-label="Notebook pages" className="mt-4 flex items-center justify-between text-sm text-emerald-900">
         <button type="button" disabled={at <= 0} onClick={() => goToPage(pages[at - 1].id)} className="underline disabled:opacity-40">
           Previous

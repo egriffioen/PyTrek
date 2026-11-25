@@ -24,6 +24,9 @@ choices:
     feedback: "A histogram shows how often each value occurs (its spread), but it throws away the dates entirely."
   - text: "A bar chart with one bar for edits and one for check-ins."
     feedback: "Two bars compare totals. To see one thing following another, you need both over time."
+remember:
+  title: "Choosing a chart"
+  question: "When would you choose a bar chart, a line chart, a scatter plot, or a histogram?"
 ---
 
 ## Story

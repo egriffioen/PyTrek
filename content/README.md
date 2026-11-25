@@ -114,6 +114,10 @@ choices:
     feedback: "Nudge toward the right idea"
 ```
 
+An activity header can also have `remember: { title, question }`: an optional
+field-notebook question, offered right after the activity is done. Use it on 2-4
+activities per lesson, and ask about the skill without giving the answer.
+
 ## Lesson story fields (lesson.yaml)
 - `intro`: Markdown note from the senior ranger, shown when the lesson first opens.
 - `outro`: note shown when every activity is done.
@@ -121,8 +125,6 @@ choices:
   the case board. It must follow from what the student's code just found.
 - `tab`: short topic name for the lesson's tab in the field notebook (the
   expedition has one too, in expedition.yaml).
-- `notebook`: 2-3 prompts for the optional field-notebook write-up at the end of
-  the lesson. Ask about the skill without giving the answer.
 - `board` (optional): one or two extras pinned beside the clue every few lessons
   for color (`note`, `review`, or `photo`). Only facts the student already knows.
 

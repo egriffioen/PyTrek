@@ -11,6 +11,9 @@ sources:
   - project/04#part-3-task-3
   - lecture/l24
 provides: [download]
+remember:
+  title: "Downloading an image"
+  question: "How do you download an image, save it, and open it in Python?"
 ---
 
 ## Story

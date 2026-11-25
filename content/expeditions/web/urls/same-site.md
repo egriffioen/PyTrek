@@ -13,6 +13,9 @@ sources:
   - lab/hyperlinks#Q8
   - project/04#part-4-task-1
   - lecture/l23
+remember:
+  title: "Same website or not"
+  question: "How can you tell whether a link leaves the website?"
 ---
 
 ## Story

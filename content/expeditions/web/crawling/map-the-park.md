@@ -17,6 +17,9 @@ sources:
   - lecture/l24
 uses: [get_links, is_allowed]
 provides: [crawl]
+remember:
+  title: "Writing a crawler"
+  question: "What keeps a crawler from looping forever, and what keeps it on one website?"
 ---
 
 ## Story

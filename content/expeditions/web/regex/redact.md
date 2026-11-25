@@ -11,6 +11,9 @@ sources:
   - lab/regex#Q8
   - lab/regex#Q10
   - lecture/l20
+remember:
+  title: "Replacing text"
+  question: "How do you replace every match of a pattern in some text?"
 ---
 
 ## Story

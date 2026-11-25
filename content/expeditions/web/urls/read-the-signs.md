@@ -18,6 +18,9 @@ sources:
   - project/04#part-4-task-1
   - lecture/l23
 provides: [get_links]
+remember:
+  title: "Relative links"
+  question: "How do you turn a relative link into a full URL?"
 ---
 
 ## Story

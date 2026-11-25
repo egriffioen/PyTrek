@@ -400,8 +400,10 @@ The full story, clue chain, and per-activity beats are in
   expedition, lesson, and Checkpoint/Milestone where it was started.
 - It looks like a **spiral notebook**, with tabs for each expedition (by topic,
   e.g. Web Crawling) and for each lesson in it, plus General.
-- Each lesson ends with an **optional write-up as its own step** after the
-  Milestone, with the student's notes beside lesson-specific prompts (`notebook:` in lesson.yaml).
+- **No end-of-lesson write-up** (tried and removed: it felt like extra work).
+  Instead, 3-4 activities per lesson offer an **optional question right after
+  the student finishes them** (`remember:` in the activity header).
+- The questions aren't tied to the exam.
 - **Pasting in is allowed; copying out is blocked**, so students type code
   themselves even when they rely on their notes.
 - Saved in the browser for now, like progress; MongoDB later.

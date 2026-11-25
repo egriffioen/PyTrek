@@ -10,6 +10,9 @@ sources:
   - rq/regex#findall
   - lab/regex#Q5
   - lecture/l20
+remember:
+  title: "Groups"
+  question: "How do you pull out just one part of a match?"
 ---
 
 ## Story

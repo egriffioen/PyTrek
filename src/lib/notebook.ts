@@ -22,10 +22,8 @@ export type NoteStamp = {
 export type NoteSection = { expeditionId: string; lessonId?: string };
 
 type PageBase = { id: string; title: string; stamp: NoteStamp; section?: NoteSection; createdAt: string };
-export type NotePage = PageBase & { kind: "note"; text: string };
-/** The end-of-lesson page. Prompts are saved with it so it can be read anywhere. */
-export type WriteUpPage = PageBase & { kind: "writeup"; answers: { prompt: string; text: string }[] };
-export type NotebookPage = NotePage | WriteUpPage;
+/** `question` is the lesson's suggestion, when the page came from one. */
+export type NotebookPage = PageBase & { text: string; question?: string };
 
 const KEY = "pytrek:notebook:v1";
 const EVENT = "pytrek-notebook";
@@ -33,6 +31,13 @@ const EMPTY: NotebookPage[] = [];
 
 let cachedRaw: string | null | undefined;
 let cachedPages: NotebookPage[] = EMPTY;
+
+/** End-of-lesson write-ups (removed 11/25/2026) become ordinary pages. */
+function fromOld(page: NotebookPage & { answers?: { prompt: string; text: string }[] }): NotebookPage {
+  if (!page.answers) return page;
+  const { answers, ...rest } = page;
+  return { ...rest, text: answers.filter((a) => a.text.trim()).map((a) => `${a.prompt}\n${a.text}`).join("\n\n") };
+}
 
 function read(): NotebookPage[] {
   let raw: string | null = null;
@@ -45,7 +50,7 @@ function read(): NotebookPage[] {
   cachedRaw = raw;
   try {
     const parsed = raw ? JSON.parse(raw) : null;
-    cachedPages = Array.isArray(parsed?.pages) ? parsed.pages : EMPTY;
+    cachedPages = Array.isArray(parsed?.pages) ? parsed.pages.map(fromOld) : EMPTY;
   } catch {
     cachedPages = EMPTY;
   }
@@ -84,9 +89,10 @@ export function useNotebook(): NotebookPage[] {
 export const sectionOf = (page: NotebookPage): NoteSection => page.section ?? { expeditionId: page.stamp.expeditionId, lessonId: page.stamp.lessonId };
 export const sameSection = (a: NoteSection, b: NoteSection) => a.expeditionId === b.expeditionId && a.lessonId === b.lessonId;
 
-export function addPage(stamp: NoteStamp, section: NoteSection): string {
-  const id = `note:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  write((pages) => [...pages, { id, kind: "note", title: "", text: "", stamp, section, createdAt: new Date().toISOString() }]);
+/** Start a page, or a page answering a lesson's question. Returns its id. */
+export function addPage(stamp: NoteStamp, section: NoteSection, suggested?: { id: string; title: string; question: string }): string {
+  const id = suggested?.id ?? `note:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  write((pages) => [...pages, { id, title: suggested?.title ?? "", question: suggested?.question, text: "", stamp, section, createdAt: new Date().toISOString() }]);
   return id;
 }
 
@@ -98,31 +104,10 @@ export function deletePage(id: string) {
   write((pages) => pages.filter((p) => p.id !== id));
 }
 
-/** Throw away a page that was started but left empty. */
+/** Throw away a page that was started but left empty (a question's page has a title from the start). */
 export function dropIfBlank(id: string) {
   const page = read().find((p) => p.id === id);
-  if (page?.kind === "note" && !page.title.trim() && !page.text.trim()) deletePage(id);
-}
-
-export const writeUpId = (stamp: NoteStamp) => `writeup:${stamp.expeditionId}/${stamp.lessonId}`;
-
-/** Save one answer on a lesson's write-up, starting the page if needed. */
-export function saveAnswer(stamp: NoteStamp, prompts: string[], index: number, text: string) {
-  const id = writeUpId(stamp);
-  write((pages) => {
-    const old = pages.find((p) => p.id === id);
-    const saved = old?.kind === "writeup" ? old.answers : [];
-    const answers = prompts.map((prompt, i) => ({ prompt, text: i === index ? text : (saved[i]?.text ?? "") }));
-    const page: WriteUpPage = {
-      id,
-      kind: "writeup",
-      title: `What I learned: ${stamp.lesson}`,
-      stamp,
-      createdAt: old?.createdAt ?? new Date().toISOString(),
-      answers,
-    };
-    return old ? pages.map((p) => (p.id === id ? { ...page, title: old.title } : p)) : [...pages, page];
-  });
+  if (page && !page.text.trim() && (page.question || !page.title.trim())) deletePage(id);
 }
 
 // ---- Whether the notebook is open, and to which page (kept between pages of the site) ----

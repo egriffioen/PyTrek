@@ -18,6 +18,9 @@ choices:
     feedback: "Not always. If the `Disallow` path were the longer match, it would win. Specificity decides, not the word."
   - text: "Not allowed, because `/drafts/` blocks everything inside it, no exceptions."
     feedback: "An `Allow` for a longer path carves out an exception inside a disallowed folder."
+remember:
+  title: "Which rule wins"
+  question: "What does an Allow line do, and how do you decide when two rules match the same URL?"
 ---
 
 ## Story

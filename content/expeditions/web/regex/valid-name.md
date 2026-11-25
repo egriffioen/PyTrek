@@ -11,6 +11,9 @@ sources:
   - rq/regex#helpful-functions
   - lab/regex#Q1
   - lecture/l20
+remember:
+  title: "Search or fullmatch"
+  question: "When do you use re.findall, re.search, and re.fullmatch?"
 ---
 
 ## Story

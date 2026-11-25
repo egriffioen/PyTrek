@@ -12,6 +12,9 @@ sources:
   - rq/html-tags-and-attributes#getting-content
   - lab/html-tags-and-attributes#Q4
   - lecture/l21
+remember:
+  title: "Making soup"
+  question: "How do you turn a page's HTML into something BeautifulSoup can search?"
 ---
 
 ## Story

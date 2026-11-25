@@ -13,6 +13,9 @@ sources:
   - project/04#part-3-task-4
   - lecture/l24
 uses: [download]
+remember:
+  title: "Filters"
+  question: "How do you visit every pixel in an image, and how does a grayscale filter change each one?"
 ---
 
 ## Story

@@ -11,6 +11,9 @@ sources:
   - project/04#part-4-task-2
   - lecture/l24
 provides: [notebook]
+remember:
+  title: "Text to numbers"
+  question: "How do you turn the text 1,204 on a page into a number you can compare?"
 ---
 
 ## Story

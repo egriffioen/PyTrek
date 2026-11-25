@@ -19,6 +19,9 @@ choices:
     feedback: "That's the **query**: extra information passed along to the page. It comes after `?`."
   - text: "The domain is `https`, the first part of the address."
     feedback: "That's the **scheme**: how to connect (`https` means a secure web connection), not which website."
+remember:
+  title: "Parts of a URL"
+  question: "Write down an example URL and label its scheme, domain, path, and query."
 ---
 
 ## Story

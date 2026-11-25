@@ -17,6 +17,9 @@ sources:
   - pc/4#data-comparison
   - lecture/l22
 uses: [read_history]
+remember:
+  title: "More than one line or chart"
+  question: "How do you put several lines on one chart, or several charts in one figure?"
 ---
 
 ## Story

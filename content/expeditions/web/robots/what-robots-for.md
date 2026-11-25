@@ -18,6 +18,9 @@ choices:
     feedback: "Any crawler can (and should) read it, including the ones you write. It's just a text file at `/robots.txt`."
   - text: "It hides pages so they never show up in a browser."
     feedback: "Browsers ignore `robots.txt` completely. It's written for automated crawlers."
+remember:
+  title: "What robots.txt does"
+  question: "What is robots.txt for, and what can't it do?"
 ---
 
 ## Story

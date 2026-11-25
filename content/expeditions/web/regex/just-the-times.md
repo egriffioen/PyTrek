@@ -12,6 +12,9 @@ sources:
   - rq/regex#findall
   - lab/regex#Q3
   - lecture/l20
+remember:
+  title: "Regex symbols"
+  question: "Which regex symbols do you want to remember, and what does each one match?"
 ---
 
 ## Story

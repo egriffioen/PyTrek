@@ -15,6 +15,9 @@ sources:
   - hw/05#part-2-task-3
   - lab/html-tags-and-attributes#Q6
   - lecture/l21
+remember:
+  title: "When no server answers"
+  question: "What's the difference between a 404 and no server answering? How does your code handle each one?"
 ---
 
 ## Story

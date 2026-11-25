@@ -11,6 +11,9 @@ sources:
   - rq/html-tags-and-attributes#using-requests
   - project/04#part-2-task-1
   - lecture/l21
+remember:
+  title: "Asking for a page"
+  question: "How do you ask for a web page in Python, and how do you check whether it worked?"
 ---
 
 ## Story

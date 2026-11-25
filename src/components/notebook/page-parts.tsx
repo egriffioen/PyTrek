@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NoteStamp } from "@/lib/notebook";
-import { RULED } from "./spiral";
 
 /** Writing straight onto the ruled paper. */
 export const WRITE =
@@ -45,38 +44,5 @@ export function Stamp({ stamp, createdAt }: { stamp: NoteStamp; createdAt: strin
       {stamp.step && <p>{stamp.step}</p>}
       <p>{new Date(createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
     </div>
-  );
-}
-
-/** The write-up's prompts, each with ruled lines to answer on. */
-export function Answers({
-  idPrefix,
-  prompts,
-  answers,
-  onChange,
-}: {
-  idPrefix: string;
-  prompts: string[];
-  answers: string[];
-  onChange: (index: number, text: string) => void;
-}) {
-  return (
-    <ol className="mt-4 space-y-4">
-      {prompts.map((prompt, i) => (
-        <li key={i}>
-          <label htmlFor={`${idPrefix}-answer-${i}`} className="block font-medium text-stone-900">
-            {prompt}
-          </label>
-          <textarea
-            id={`${idPrefix}-answer-${i}`}
-            value={answers[i] ?? ""}
-            onChange={(e) => onChange(i, e.target.value)}
-            spellCheck={false}
-            className={`${WRITE} mt-1 min-h-28`}
-            style={RULED}
-          />
-        </li>
-      ))}
-    </ol>
   );
 }

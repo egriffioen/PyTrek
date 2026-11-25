@@ -20,6 +20,9 @@ choices:
     feedback: "Python only sees numbers. Deciding \"meadow or rock\" means writing code that looks at those numbers."
   - text: "One number per pixel: how bright it is."
     feedback: "That's a grayscale picture. Color pixels need three numbers: red, green, and blue."
+remember:
+  title: "Pixels"
+  question: "What is a pixel made of, and how do you read one?"
 ---
 
 ## Story

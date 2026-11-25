@@ -14,6 +14,9 @@ sources:
   - lab/html-tags-and-attributes#Q9
   - lecture/l21
 provides: [edited_by]
+remember:
+  title: "Text and attributes"
+  question: "How do you read a tag's text, and how do you safely read an attribute that might be missing?"
 ---
 
 ## Story
