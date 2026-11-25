@@ -20,7 +20,7 @@ export function RememberNote({
     showNotebook({ open: true, pageId: id });
   }
   return (
-    <aside aria-label="Optional notebook question" className="mt-6 max-w-md rotate-[-0.4deg] bg-[#f9d8c4] px-4 pb-3 pt-4 text-stone-900 shadow-[2px_4px_6px_rgba(40,20,5,0.4)]">
+    <aside aria-label="Optional notebook question" className="mx-auto mt-6 max-w-md rotate-[-0.4deg] bg-[#fdf3b4] px-4 pb-3 pt-4 text-stone-900 shadow-[2px_4px_6px_rgba(40,20,5,0.4)]">
       <p className="font-ranger text-lg leading-tight text-emerald-900">You&apos;ll want to remember this</p>
       <p className="mt-1 leading-relaxed">{remember.question}</p>
       <div className="mt-2 flex items-end justify-between gap-3">
