@@ -303,7 +303,7 @@ export function LessonPlayer({
           </>
         )}
       </div>
-      {hydrated && !(writing && !introOpen) && <FieldNotebook key={lesson.id} stamp={stamp} tabs={notebookTabs} />}
+      {hydrated && <FieldNotebook key={lesson.id} stamp={stamp} tabs={notebookTabs} away={writing && !introOpen} />}
     </main>
   );
 }

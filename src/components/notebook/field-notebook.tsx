@@ -23,12 +23,15 @@ import { COVER, NotebookMark, PAPER, RULED, SideSpiral, TAB_COLORS } from "./spi
  * The slide-out field notebook, drawn as a spiral notebook: tabs along the top
  * for each expedition, and down the side for that expedition's lessons.
  */
-export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: NotebookTabs }) {
+export function FieldNotebook({ stamp, tabs, away = false }: { stamp: NoteStamp; tabs: NotebookTabs; /** Put away, with no button (on the write-up step). */ away?: boolean }) {
   const pages = useNotebook();
-  const { open, pageId } = useNotebookView();
+  const view = useNotebookView();
+  const open = view.open && !away;
+  const { pageId } = view;
   const here: NoteSection = { expeditionId: stamp.expeditionId, lessonId: stamp.lessonId };
   const [tab, setTab] = useState<NoteSection>(here);
   const openButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   const page = pages.find((p) => p.id === pageId) ?? null;
   const section = page ? sectionOf(page) : tab;
@@ -53,28 +56,41 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
     showNotebook({ pageId: id });
   }
 
-  if (!open)
-    return (
-      <button
-        ref={openButton}
-        type="button"
-        aria-label="Open your field notebook"
-        title="Field notebook"
-        onClick={() => showNotebook({ open: true })}
-        className="fixed bottom-5 right-5 z-40 rounded-full border-2 border-amber-950/30 bg-[#8a5a2b] p-3 text-white shadow-lg hover:bg-[#74491f] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
-      >
-        <NotebookMark />
-      </button>
-    );
+  function openUp() {
+    showNotebook({ open: true });
+    setTimeout(() => closeButton.current?.focus({ preventScroll: true }), 0);
+  }
 
   return (
     <>
-      {/* On wide screens the page moves over, so nothing is covered. */}
-      <style>{`@media (min-width: 64rem) { body { padding-right: 29rem } }`}</style>
+      {!open && !away && (
+        <button
+          ref={openButton}
+          type="button"
+          aria-label="Open your field notebook"
+          title="Field notebook"
+          onClick={openUp}
+          className="fixed bottom-5 right-5 z-40 rounded-full border-2 border-amber-950/30 bg-[#8a5a2b] p-3 text-white shadow-lg hover:bg-[#74491f] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
+        >
+          <NotebookMark />
+        </button>
+      )}
+      {/* On wide screens the page moves over, so nothing is covered. Same timing
+          as the notebook's slide, so no gap shows between them. */}
+      <style>{`
+        @media (min-width: 64rem) {
+          body { padding-right: ${open ? "29rem" : "0"}; }
+          @media (prefers-reduced-motion: no-preference) { body { transition: padding-right 300ms cubic-bezier(0, 0, 0.2, 1); } }
+        }`}</style>
+      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 w-full overflow-hidden sm:w-[29rem]">
+      {/* Always here, so it can slide away as well as in. */}
       <aside
         aria-label="Field notebook"
+        inert={!open}
         onKeyDown={(e) => e.key === "Escape" && close()}
-        className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col py-3 pl-2 pr-0 text-stone-900 sm:w-[29rem] animate-slide-from-right motion-reduce:animate-none ${COVER}`}
+        className={`pointer-events-auto flex h-full w-full flex-col py-3 pl-2 pr-0 text-stone-900 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          open ? "translate-x-0" : "translate-x-full"
+        } ${COVER}`}
       >
         <div className="flex items-end justify-between gap-2 pl-9 pr-12">
           <div className="flex min-w-0 items-end gap-1 overflow-x-auto" role="group" aria-label="Expeditions">
@@ -92,7 +108,7 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
               </button>
             ))}
           </div>
-          <button type="button" autoFocus onClick={close} className="mb-1 rounded px-2 py-1 text-sm font-medium text-white underline hover:bg-white/15">
+          <button ref={closeButton} type="button" onClick={close} className="mb-1 rounded px-2 py-1 text-sm font-medium text-white underline hover:bg-white/15">
             Close
           </button>
         </div>
@@ -144,6 +160,7 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
           </div>
         </div>
       </aside>
+      </div>
     </>
   );
 }

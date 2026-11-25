@@ -25,16 +25,6 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
-@theme {
-  /* The field notebook opening. */
-  --animate-slide-from-right: slide-from-right 0.25s ease-out;
-  @keyframes slide-from-right {
-    from {
-      transform: translateX(100%);
-    }
-  }
-}
-
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
