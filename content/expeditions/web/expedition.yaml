@@ -1,4 +1,6 @@
 id: web
+# The field notebook's tab for this expedition.
+tab: "Web Crawling"
 title: "The Case of the Missing Trail Markers"
 summary: >-
   CS 111's web unit: HTTP, HTML and BeautifulSoup, URLs, robots.txt, crawling,

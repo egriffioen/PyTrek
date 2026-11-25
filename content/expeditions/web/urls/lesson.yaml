@@ -1,6 +1,7 @@
 id: urls
 title: "Following the Signposts"
 topic: urls
+tab: "URLs"
 summary: Take URLs apart with urlparse, turn relative links into full ones with urljoin, and see where links really go.
 intro: |
   Those hidden notes kept predicting one thing: more clicks on "Directions." So

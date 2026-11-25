@@ -29,6 +29,7 @@ const SourceCatalog = z.strictObject({
 const Expedition = z.strictObject({
   id: slug,
   title: z.string(),
+  tab: z.string().max(20), // short label for the field notebook's tab
   summary: z.string(),
   story: z.string().optional(),
   // Folder of simulated websites, one subfolder per host (e.g. sites/pythoniatrails.test/).
@@ -77,6 +78,7 @@ const Lesson = z.strictObject({
   id: slug,
   title: z.string(),
   topic: slug,
+  tab: z.string().max(12), // short label for the field notebook's tab
   summary: z.string(),
   // Ranger notes (Markdown): shown when the lesson first opens / when it's complete.
   intro: z.string().optional(),

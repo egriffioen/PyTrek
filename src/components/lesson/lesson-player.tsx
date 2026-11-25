@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Activity, Lesson } from "@/lib/content";
+import type { Activity, Lesson, NotebookTabs } from "@/lib/content";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { PythonRunner } from "@/lib/python-runner";
 import { MilestoneMark, CheckMark } from "@/components/story/marks";
 import { AgentLog, ClueCard, RangerNote } from "@/components/story/story-pieces";
-import { FieldNotebook, LessonWriteUp } from "@/components/notebook/field-notebook";
+import { FieldNotebook } from "@/components/notebook/field-notebook";
+import { LessonWriteUp } from "@/components/notebook/lesson-write-up";
 import type { NoteStamp } from "@/lib/notebook";
 import { ProgressBar } from "./progress-bar";
 import { CodingActivity } from "./coding-activity";
@@ -43,6 +44,7 @@ export function LessonPlayer({
   lessonCount,
   prerequisites,
   nextLesson,
+  notebookTabs,
 }: {
   expedition: ExpeditionInfo;
   lesson: Lesson;
@@ -50,11 +52,22 @@ export function LessonPlayer({
   lessonCount: number;
   prerequisites: Prerequisite[];
   nextLesson: { id: string; title: string } | null;
+  notebookTabs: NotebookTabs;
 }) {
   const progress = useLocalProgress();
   // Progress lives in the browser, so wait until we're in the browser to show activities.
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelectedActivity] = useState<number | null>(null);
+  // The notebook write-up: the lesson's optional last step.
+  const [writing, setWriting] = useState(false);
+  const setSelected = (index: number | null) => {
+    setWriting(false);
+    setSelectedActivity(index);
+  };
+  const openWriteUp = () => {
+    setWriting(true);
+    window.scrollTo({ top: 0 });
+  };
   const [showIntro, setShowIntro] = useState<boolean | null>(null);
 
   const runnerRef = useRef<PythonRunner | null>(null);
@@ -139,9 +152,24 @@ export function LessonPlayer({
               )}
             </div>
             <div className="pt-2">
-              <ProgressBar steps={steps} current={current} onSelect={setSelected} />
+              <ProgressBar steps={steps} current={current} onSelect={setSelected} writeUp={lesson.notebook.length ? { current: writing, onSelect: openWriteUp } : undefined} />
             </div>
 
+            {writing ? (
+              <>
+                <LessonWriteUp
+                  stamp={lessonStamp}
+                  prompts={lesson.notebook}
+                  mentor={signoff ?? "A good ranger"}
+                  expeditionTab={notebookTabs.find((e) => e.id === expedition.id)?.tab ?? expedition.title}
+                  lessonTab={lesson.tab}
+                />
+                <div className="mt-6">
+                  <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
+                </div>
+              </>
+            ) : (
+            <>
             <article key={activity.id} className="mt-6 rounded-xl border border-stone-300 bg-paper p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide">
                 <span
@@ -234,13 +262,13 @@ export function LessonPlayer({
                 {lesson.outro ? (
                   <RangerNote from={noteFrom} heading="Back at the ranger station" html={lesson.outro} signoff={signoff} />
                 ) : null}
-                {lesson.notebook.length > 0 && (
-                  <div className="pt-4">
-                    <LessonWriteUp stamp={lessonStamp} prompts={lesson.notebook} mentor={signoff ?? "A good ranger"} />
-                  </div>
-                )}
                 <div className="mx-auto max-w-2xl">
-                  <LessonEndLinks expeditionId={expedition.id} nextLesson={nextLesson} lessonHref={lessonHref} />
+                  <LessonEndLinks
+                    expeditionId={expedition.id}
+                    nextLesson={nextLesson}
+                    lessonHref={lessonHref}
+                    onWriteUp={lesson.notebook.length ? openWriteUp : undefined}
+                  />
                 </div>
                 {clueFound && (
                   <p className="text-center text-sm">
@@ -251,10 +279,12 @@ export function LessonPlayer({
                 )}
               </section>
             )}
+            </>
+            )}
           </>
         )}
       </div>
-      {hydrated && <FieldNotebook stamp={stamp} />}
+      {hydrated && !(writing && !introOpen) && <FieldNotebook key={lesson.id} stamp={stamp} tabs={notebookTabs} />}
     </main>
   );
 }
@@ -269,10 +299,12 @@ function LessonEndLinks({
   expeditionId,
   nextLesson,
   lessonHref,
+  onWriteUp,
 }: {
   expeditionId: string;
   nextLesson: { id: string; title: string } | null;
   lessonHref: (id: string) => string;
+  onWriteUp?: () => void;
 }) {
   return (
     <div className="flex flex-wrap justify-end gap-3">
@@ -282,6 +314,11 @@ function LessonEndLinks({
       >
         Back to the map
       </Link>
+      {onWriteUp && (
+        <button type="button" onClick={onWriteUp} className="rounded-lg bg-[#8a5a2b] px-5 py-2 font-medium text-white hover:bg-[#74491f]">
+          Write up your notebook
+        </button>
+      )}
       {nextLesson && (
         <Link href={lessonHref(nextLesson.id)} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
           Next lesson: {nextLesson.title}

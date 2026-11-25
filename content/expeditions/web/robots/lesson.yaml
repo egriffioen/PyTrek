@@ -1,6 +1,7 @@
 id: robots
 title: "The Ranger Rules"
 topic: robots-txt
+tab: "robots.txt"
 summary: Read robots.txt, decide which pages a polite crawler may visit, and see whose rules SCOUT-7 follows.
 intro: |
   Here's something I'm not proud of. Our pages get edited in a staff area of

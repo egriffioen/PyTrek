@@ -44,6 +44,8 @@ export type Lesson = {
   id: string;
   title: string;
   topic: string;
+  /** Short label for the field notebook's tab. */
+  tab: string;
   summary: string;
   /** HTML ranger notes: when the lesson first opens / when it's complete. */
   intro: string | null;
@@ -85,6 +87,8 @@ export type Reviews = { site: string; tagline: string; reviews: Review[] };
 export type Expedition = {
   id: string;
   title: string;
+  /** Short label for the field notebook's tab. */
+  tab: string;
   summary: string;
   story: string | null;
   characters: Characters | null;
@@ -109,6 +113,18 @@ export function getExpeditions(): Expedition[] {
 
 export function getExpedition(id: string): Expedition | undefined {
   return expeditions.find((e) => e.id === id);
+}
+
+/** The field notebook's tabs: every expedition and its lessons. */
+export type NotebookTabs = { id: string; title: string; tab: string; lessons: { id: string; title: string; tab: string }[] }[];
+
+export function getNotebookTabs(): NotebookTabs {
+  return expeditions.map((e) => ({
+    id: e.id,
+    title: e.title,
+    tab: e.tab,
+    lessons: e.lessons.map((l) => ({ id: l.id, title: l.title, tab: l.tab })),
+  }));
 }
 
 export function getLesson(expeditionId: string, lessonId: string): Lesson | undefined {

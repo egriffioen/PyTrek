@@ -1,6 +1,7 @@
 id: images
 title: "Developing the Photos"
 topic: images
+tab: "Images"
 summary: Find images on a page, download them, work with their pixels, and apply filters with byuimage.
 intro: |
   A hiker emailed me last night: "The Cedar Ridge photo on your website showed

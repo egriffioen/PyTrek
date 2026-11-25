@@ -1,6 +1,7 @@
 id: regex
 title: "Decoding the Signature"
 topic: regex
+tab: "Regex"
 summary: Search text by pattern with regular expressions, and capture exactly the pieces you need.
 intro: |
   There's one hole left in the case. TrailTalk's `robots.txt` calls SCOUT-7

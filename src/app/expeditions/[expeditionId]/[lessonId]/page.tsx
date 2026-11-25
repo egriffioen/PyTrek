@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getActivities, getExpedition, getExpeditions } from "@/lib/content";
+import { getActivities, getExpedition, getExpeditions, getNotebookTabs } from "@/lib/content";
 import { LessonPlayer } from "@/components/lesson/lesson-player";
 import { PageHeaderSkeleton } from "@/components/lesson/page-skeleton";
 
@@ -61,6 +61,7 @@ async function Lesson({ params }: { params: Params }) {
       lessonNumber={index + 1}
       lessonCount={expedition.lessons.length}
       prerequisites={prerequisites}
+      notebookTabs={getNotebookTabs()}
       nextLesson={next ? { id: next.id, title: next.title } : null}
     />
   );

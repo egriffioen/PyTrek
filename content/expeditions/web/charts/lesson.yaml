@@ -1,6 +1,7 @@
 id: charts
 title: "Plotting the Edit Log"
 topic: charts
+tab: "Charts"
 summary: Turn scraped tables into bar charts and line charts with matplotlib, and compare data over time.
 intro: |
   The park board meets this week, and they're the ones who can make TrailTalk

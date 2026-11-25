@@ -1,21 +1,25 @@
 "use client";
 
+import { NotebookMark } from "@/components/notebook/spiral";
 import { MilestoneMark } from "@/components/story/marks";
 
 export type ProgressStep = { id: string; title: string; milestone: boolean; done: boolean };
 
 /**
  * The lesson's trail: one segment per activity (Checkpoints, then the
- * Milestone logo at the end). Click a segment to jump to that activity.
+ * Milestone logo at the end). Click a segment to jump to that activity. The
+ * notebook after the Milestone opens the optional write-up.
  */
 export function ProgressBar({
   steps,
   current,
   onSelect,
+  writeUp,
 }: {
   steps: ProgressStep[];
   current: number;
   onSelect: (index: number) => void;
+  writeUp?: { current: boolean; onSelect: () => void };
 }) {
   const doneCount = steps.filter((s) => s.done).length;
   return (
@@ -31,7 +35,7 @@ export function ProgressBar({
       <div className="mt-2 flex items-center gap-2">
       <ol className="flex flex-1 items-center gap-1.5">
         {steps.map((step, i) => {
-          const isCurrent = i === current;
+          const isCurrent = i === current && !writeUp?.current;
           const color = step.done
             ? "bg-emerald-600 border-emerald-600"
             : "bg-stone-200 border-stone-300 dark:bg-neutral-800 dark:border-neutral-700";
@@ -56,6 +60,20 @@ export function ProgressBar({
         <span aria-hidden className="flex-none text-amber-800 dark:text-amber-300">
           <MilestoneMark className="h-9 w-9" />
         </span>
+      )}
+      {writeUp && (
+        <button
+          type="button"
+          onClick={writeUp.onSelect}
+          aria-current={writeUp.current ? "step" : undefined}
+          aria-label="Write up your notebook"
+          title="Write up your notebook"
+          className={`flex-none rounded-lg border-2 border-[#8a5a2b] p-1.5 ${
+            writeUp.current ? "bg-[#8a5a2b] text-white" : "bg-paper text-[#74491f] hover:bg-amber-100"
+          }`}
+        >
+          <NotebookMark />
+        </button>
       )}
       </div>
     </nav>

@@ -1,6 +1,7 @@
 id: html
 title: "Inspecting the Evidence"
 topic: html
+tab: "HTML"
 summary: Read a page's HTML and pull out text, tables, and attributes with BeautifulSoup.
 intro: |
   You proved that pages were removed. Now I'm worried about the ones that are

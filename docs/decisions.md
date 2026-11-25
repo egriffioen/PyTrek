@@ -398,8 +398,10 @@ The full story, clue chain, and per-activity beats are in
   out from the right on the expedition page and during lessons.
 - They add **any number of pages**, each with a title, notes, and a stamp of the
   expedition, lesson, and Checkpoint/Milestone where it was started.
-- Each lesson ends with an **optional write-up** that has lesson-specific
-  prompts (`notebook:` in lesson.yaml).
+- It looks like a **spiral notebook**, with tabs for each expedition (by topic,
+  e.g. Web Crawling) and for each lesson in it, plus General.
+- Each lesson ends with an **optional write-up as its own step** after the
+  Milestone, with the student's notes beside lesson-specific prompts (`notebook:` in lesson.yaml).
 - **Pasting in is allowed; copying out is blocked**, so students type code
   themselves even when they rely on their notes.
 - Saved in the browser for now, like progress; MongoDB later.

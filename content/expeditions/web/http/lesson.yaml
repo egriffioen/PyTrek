@@ -1,6 +1,7 @@
 id: http
 title: "Why the Pages Went Missing"
 topic: http
+tab: "HTTP"
 summary: How browsers and programs ask servers for pages, and what status codes like 404 mean.
 intro: |
   Start with the complaint I hear most: missing pages. The Hendersons clicked

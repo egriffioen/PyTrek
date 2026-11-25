@@ -1,6 +1,7 @@
 id: crawling
 title: "Mapping the Park"
 topic: crawling
+tab: "Crawling"
 summary: Visit every public page by following links, without repeats or forbidden pages, and keep notes as you go.
 intro: |
   SCOUT-7's log called the pages it deleted "low-traffic," as if that explained

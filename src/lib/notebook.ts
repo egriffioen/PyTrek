@@ -18,7 +18,10 @@ export type NoteStamp = {
   step?: string;
 };
 
-type PageBase = { id: string; title: string; stamp: NoteStamp; createdAt: string };
+/** The tab a page is filed under; no lessonId means the expedition's General tab. */
+export type NoteSection = { expeditionId: string; lessonId?: string };
+
+type PageBase = { id: string; title: string; stamp: NoteStamp; section?: NoteSection; createdAt: string };
 export type NotePage = PageBase & { kind: "note"; text: string };
 /** The end-of-lesson page. Prompts are saved with it so it can be read anywhere. */
 export type WriteUpPage = PageBase & { kind: "writeup"; answers: { prompt: string; text: string }[] };
@@ -78,9 +81,12 @@ export function useNotebook(): NotebookPage[] {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
 
-export function addPage(stamp: NoteStamp): string {
+export const sectionOf = (page: NotebookPage): NoteSection => page.section ?? { expeditionId: page.stamp.expeditionId, lessonId: page.stamp.lessonId };
+export const sameSection = (a: NoteSection, b: NoteSection) => a.expeditionId === b.expeditionId && a.lessonId === b.lessonId;
+
+export function addPage(stamp: NoteStamp, section: NoteSection): string {
   const id = `note:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  write((pages) => [...pages, { id, kind: "note", title: "", text: "", stamp, createdAt: new Date().toISOString() }]);
+  write((pages) => [...pages, { id, kind: "note", title: "", text: "", stamp, section, createdAt: new Date().toISOString() }]);
   return id;
 }
 

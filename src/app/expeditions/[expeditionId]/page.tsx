@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getExpedition, getExpeditions } from "@/lib/content";
+import { getExpedition, getExpeditions, getNotebookTabs } from "@/lib/content";
 import { ExpeditionHome } from "@/components/story/expedition-home";
 import { FieldNotebook } from "@/components/notebook/field-notebook";
 import { PageHeaderSkeleton } from "@/components/lesson/page-skeleton";
@@ -73,7 +73,7 @@ async function Expedition({ params }: { params: Params }) {
         }}
         lessons={lessons}
       />
-      <FieldNotebook stamp={{ expeditionId: expedition.id, expedition: expedition.title }} />
+      <FieldNotebook stamp={{ expeditionId: expedition.id, expedition: expedition.title }} tabs={getNotebookTabs()} />
     </main>
   );
 }
