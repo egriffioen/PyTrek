@@ -7,7 +7,7 @@ import { ClueCard } from "./story-pieces";
 
 /**
  * The detective's cork board: clues are pinned left to right in the order the
- * student finds them, joined by red string, ending at "Who did it?". Some clues
+ * student finds them, joined by red string, ending at the case's main question. Some clues
  * bring extras (Ruth's sticky notes, photos, review clippings) that are taped up
  * beside them, off the string. Click a clue to read all of it. Positions are percentages of the board, so the
  * cards and the string (an SVG stretched over the board) always line up.
@@ -147,13 +147,11 @@ function Strings({ paths, className }: { paths: string[]; className: string }) {
 export function CaseBoard({
   clues,
   total,
-  culprit,
   deduction,
 }: {
   /** Clues found so far, in the order they were found. */
   clues: BoardClue[];
   total: number;
-  culprit: string;
   /** HTML shown when the case is solved. */
   deduction: string | null;
 }) {
@@ -251,14 +249,14 @@ export function CaseBoard({
                   className="block w-full rotate-[0.8deg] border-4 border-double border-red-800 bg-[#fffdf6] px-4 pb-4 pt-5 text-center shadow-[2px_5px_8px_rgba(40,20,5,0.45)] transition-transform hover:scale-[1.03] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-emerald-900"
                 >
                   <span className="block text-xs font-bold uppercase tracking-[0.2em] text-red-800">Case solved</span>
-                  <span className="mt-1 block font-ranger text-2xl leading-tight text-stone-900">Who is behind {culprit}</span>
+                  <span className="mt-1 block font-ranger text-2xl leading-tight text-stone-900">What happened to our website</span>
                   <span className="mt-2 block text-sm text-stone-700 underline">Read the full story</span>
                 </button>
                 <Pin />
               </>
             ) : (
               <div className="rotate-[-0.8deg] bg-[#efe6cf] px-4 pb-4 pt-5 text-center shadow-[2px_5px_8px_rgba(40,20,5,0.35)]">
-                <p className="font-ranger text-2xl leading-tight text-stone-800">Who is behind {culprit}?</p>
+                <p className="font-ranger text-2xl leading-tight text-stone-800">What&apos;s happening to our website?</p>
                 <Pin />
               </div>
             )}

@@ -111,6 +111,7 @@ export function ExpeditionHome({
   // In the order the student found them.
   const foundAt = (l: LessonSummary) => (l.milestoneId ? (progress.done[l.milestoneId]?.at ?? "") : "");
   const found = clues.filter((l) => foundAt(l)).sort((a, b) => foundAt(a).localeCompare(foundAt(b)));
+  // The agent isn't named until the first clue, so the map doesn't name it before then.
   const agentName = expedition.characters?.agent.name ?? "the culprit";
 
   return (
@@ -122,12 +123,11 @@ export function ExpeditionHome({
           </button>
         </p>
       )}
-      <TrailMap stops={stops} summitLabel={`Confront ${agentName} (coming soon)`} />
+      <TrailMap stops={stops} summitLabel={found.length ? `Confront ${agentName} (coming soon)` : "Coming soon"} />
 
       <CaseBoard
         clues={found.map((l) => ({ id: l.id, lessonTitle: l.title, title: l.clue!.title, html: l.clue!.text, extras: l.board }))}
         total={clues.length}
-        culprit={agentName}
         deduction={expedition.deduction}
       />
     </div>
