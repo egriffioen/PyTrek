@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * The ranger's sketch map of one expedition, read left to right: the ranger
@@ -84,7 +84,26 @@ const TREES = [
   [352, 504], [470, 506], [664, 490], [688, 508], [850, 480], [878, 500], [1012, 470], [1040, 490], [1082, 440], [1118, 466],
 ];
 
-export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel: string }) {
+function SummitLink({ href, label, children }: { href: string | null; label: string; children: ReactNode }) {
+  const router = useRouter();
+  if (!href) return <g>{children}</g>;
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      className="cursor-pointer focus-visible:outline-3 focus-visible:outline-amber-600 [&:hover_text]:underline"
+      onClick={(e) => {
+        e.preventDefault();
+        router.push(href);
+      }}
+    >
+      <rect x={SUMMIT.x - 190} y={SUMMIT.y - 66} width={230} height={56} fill="transparent" />
+      {children}
+    </a>
+  );
+}
+
+export function TrailMap({ stops, summitLabel, summitHref }: { stops: MapStop[]; summitLabel: string; /** null = coming soon */ summitHref: string | null }) {
   const router = useRouter();
   const frameRef = useRef<HTMLDivElement>(null);
   const nextIndex = stops.findIndex((s) => s.state === "next");
@@ -148,6 +167,7 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
         </text>
 
         {/* Summit */}
+        <SummitLink href={summitHref} label={`Summit: ${summitLabel}`}>
         <g filter="url(#pencil)" stroke="#7a3410" strokeLinecap="round" strokeLinejoin="round">
           <path d={`M ${SUMMIT.x} ${SUMMIT.y - 18} v -36`} strokeWidth={2} fill="none" />
           <path d={`M ${SUMMIT.x} ${SUMMIT.y - 54} l 26 8 l -26 9 Z`} strokeWidth={1.5} fill="#c2410c" fillOpacity={0.75} />
@@ -158,6 +178,7 @@ export function TrailMap({ stops, summitLabel }: { stops: MapStop[]; summitLabel
         <text x={SUMMIT.x - 24} y={SUMMIT.y - 24} textAnchor="end" className="font-ranger" fontSize="15" fill="#6b5b45">
           {summitLabel}
         </text>
+        </SummitLink>
 
         {stops.map((stop, i) => {
           const p = points[i];

@@ -1,0 +1,534 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CodeEditor } from "@/components/lesson/code-editor";
+import { ClueCard, RangerNote } from "@/components/story/story-pieces";
+import type { Difficulty } from "@/lib/content";
+import type { PublicBoss, PublicQuestion } from "@/lib/boss";
+import { saveBossWin, useBossBest } from "@/lib/boss-best";
+import { useLocalProgress } from "@/lib/local-progress";
+import { PythonRunner } from "@/lib/python-runner";
+
+/**
+ * The boss fight: SCOUT-7's terminal. Each turn the student picks a difficulty
+ * and answers a timed question; right answers take SCOUT-7's systems offline,
+ * wrong ones (or running out of time) cost health.
+ */
+
+const YOUR_HEALTH = 5;
+const SYSTEM_HEALTH = 3;
+
+const LEVELS: { id: Difficulty; name: string; damage: number; seconds: number; what: string; style: string }[] = [
+  { id: "easy", name: "Easy", damage: 1, seconds: 40, what: "A quick idea", style: "border-lime-400 text-lime-300 hover:bg-lime-400/15" },
+  { id: "medium", name: "Medium", damage: 2, seconds: 60, what: "Read some code", style: "border-amber-300 text-amber-200 hover:bg-amber-300/15" },
+  { id: "hard", name: "Hard", damage: 3, seconds: 150, what: "Write some code", style: "border-rose-400 text-rose-300 hover:bg-rose-400/15" },
+];
+const levelOf = (id: Difficulty) => LEVELS.find((l) => l.id === id)!;
+
+type Phase = "intro" | "choose" | "loading" | "question" | "result" | "won" | "lost";
+type Result = { right: boolean; timedOut: boolean; damage: number; shutDown: boolean };
+
+const noSubscribe = () => () => {};
+
+/** Turns the question's test lines into the check the Python runner expects. */
+function checkFor(tests: string[]) {
+  return `def check(ns, out):
+    for t in ${JSON.stringify(tests)}:
+        try:
+            ok = eval(t, ns)
+        except Exception as e:
+            return False, f"This should be true, but it raised {type(e).__name__}: {t}"
+        if not ok:
+            return False, f"This should be true, but it isn't yet: {t}"
+    return True, "ok"
+`;
+}
+
+export function BossFight({
+  boss,
+  expedition,
+  clueMilestones,
+}: {
+  boss: PublicBoss;
+  expedition: { id: string; title: string; harness: string; sites: Record<string, Record<string, string>>; workspace: Record<string, string>; mentorName: string; agentName: string };
+  /** Milestones that each reveal a clue, to warn students who come early. */
+  clueMilestones: string[];
+}) {
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const progress = useLocalProgress();
+  const best = useBossBest(expedition.id);
+
+  const [phase, setPhase] = useState<Phase>("intro");
+  const [systems, setSystems] = useState<number[]>(() => boss.systems.map(() => SYSTEM_HEALTH));
+  const [target, setTarget] = useState(0);
+  const [you, setYou] = useState(YOUR_HEALTH);
+  const [asked, setAsked] = useState<Record<string, number>>({});
+  const [score, setScore] = useState({ right: 0, total: 0 });
+  const [level, setLevel] = useState<Difficulty>("easy");
+  const [question, setQuestion] = useState<PublicQuestion | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const runnerRef = useRef<PythonRunner | null>(null);
+  const getRunner = useCallback(() => (runnerRef.current ??= new PythonRunner()), []);
+  useEffect(() => () => runnerRef.current?.stop(), []);
+
+  const system = boss.systems[target];
+  const found = clueMilestones.filter((id) => progress.done[id]).length;
+  const early = found < clueMilestones.length;
+
+  function start() {
+    setSystems(boss.systems.map(() => SYSTEM_HEALTH));
+    setTarget(0);
+    setYou(YOUR_HEALTH);
+    setAsked({});
+    setScore({ right: 0, total: 0 });
+    setResult(null);
+    setProblem(null);
+    setPhase("choose");
+    getRunner()
+      .warmUp()
+      .catch(() => {});
+  }
+
+  async function pick(id: Difficulty) {
+    if (phase !== "choose") return;
+    // The least-asked question; random among ties, so restarts differ.
+    const pool = system[id];
+    const fewest = Math.min(...pool.map((q) => asked[q.id] ?? 0));
+    const choices = pool.filter((q) => (asked[q.id] ?? 0) === fewest);
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    setProblem(null);
+    setLevel(id);
+    setQuestion(next);
+    if (id === "hard") {
+      // Don't start the clock until Python is ready.
+      setPhase("loading");
+      try {
+        await getRunner().warmUp();
+      } catch {
+        setProblem("Python couldn't load. Check your connection, or pick another level.");
+        setPhase("choose");
+        return;
+      }
+    }
+    setAsked((a) => ({ ...a, [next.id]: (a[next.id] ?? 0) + 1 }));
+    setPhase("question");
+  }
+
+  function answer(right: boolean, timedOut = false) {
+    const damage = right ? Math.min(levelOf(level).damage, systems[target]) : 0;
+    const after = systems.map((h, i) => (i === target ? h - damage : h));
+    const health = right ? you : you - 1;
+    const tally = { right: score.right + (right ? 1 : 0), total: score.total + 1 };
+    setSystems(after);
+    setYou(health);
+    setScore(tally);
+    setResult({ right, timedOut, damage, shutDown: right && after[target] === 0 });
+    if (after.every((h) => h === 0)) {
+      saveBossWin(expedition.id, Math.round((100 * tally.right) / tally.total));
+      setPhase("won");
+    } else setPhase(health === 0 ? "lost" : "result");
+  }
+
+  function keepGoing() {
+    if (systems[target] === 0) setTarget(systems.findIndex((h) => h > 0));
+    setResult(null);
+    setPhase("choose");
+  }
+
+  const says =
+    phase === "won"
+      ? boss.defeat
+      : phase === "lost"
+        ? boss.victory
+        : result
+          ? result.shutDown
+            ? system.offline
+            : result.right
+              ? boss.hurt
+              : result.timedOut
+                ? boss.timeout
+                : boss.wrong
+          : system.taunt;
+
+  if (!hydrated) return <main className="flex-1 bg-neutral-950" aria-busy="true" />;
+
+  return (
+    <main className="flex flex-1 flex-col bg-neutral-950 font-agent text-lime-300">
+      <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
+        <nav className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <Link href={`/expeditions/${expedition.id}`} className="underline hover:text-lime-100">
+            Back to the map
+          </Link>
+          {/* The address gives away who runs it. */}
+          {!(phase === "intro" && early) && <span className="text-neutral-400">{boss.address}</span>}
+        </nav>
+
+        {phase === "intro" ? (
+          <Intro boss={boss} early={early} found={found} total={clueMilestones.length} mentor={expedition.mentorName} best={best} onStart={start} />
+        ) : (
+          <>
+            <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
+              <h1 className="text-xl font-bold text-lime-200">{expedition.agentName} control</h1>
+              <Health label="Your health" now={you} max={YOUR_HEALTH} />
+            </div>
+
+            {/* While answering, only the system under attack shows, so the question fits on screen. */}
+            <ul className="mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2" aria-label="Systems">
+              {boss.systems.map((s, i) => {
+                const h = systems[i];
+                if ((phase === "question" || phase === "loading") && i !== target) return null;
+                const isTarget = i === target && phase !== "won";
+                return (
+                  <li key={s.lesson}>
+                    <button
+                      type="button"
+                      disabled={phase !== "choose" || h === 0}
+                      aria-pressed={isTarget}
+                      onClick={() => setTarget(i)}
+                      className={`flex w-full items-center gap-3 rounded border px-2 py-1.5 text-left ${
+                        isTarget ? "border-lime-300 bg-lime-300/10" : "border-transparent enabled:hover:border-lime-300/50"
+                      }`}
+                    >
+                      <Blocks now={h} max={SYSTEM_HEALTH} />
+                      <span className={h ? "" : "text-neutral-400 line-through"}>{s.name.toLowerCase()}</span>
+                      <span className="ml-auto text-xs text-neutral-400">{h === 0 ? "offline" : h === SYSTEM_HEALTH ? "online" : "damaged"}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <p role="status" className={`mt-5 border-y border-lime-300/25 py-3 ${result && !result.right ? "text-rose-300" : ""}`}>
+              {expedition.agentName}&gt; {says}
+            </p>
+
+            <div className="mt-5">
+              {phase === "choose" && <Choose system={system.name} problem={problem} onPick={pick} />}
+              {phase === "loading" && <p>Starting Python. The clock hasn&apos;t started yet.</p>}
+              {phase === "question" && question && (
+                <Question
+                  key={`${question.id}-${score.total}`}
+                  question={question}
+                  level={level}
+                  expedition={expedition}
+                  getRunner={getRunner}
+                  onAnswer={answer}
+                />
+              )}
+              {phase === "result" && result && (
+                <div>
+                  <p className={`font-sans text-xl font-bold ${result.right ? "text-lime-200" : "text-rose-300"}`}>
+                    {result.right
+                      ? `Right. ${result.damage} damage to the ${system.name.toLowerCase()}${result.shutDown ? ": it's offline" : ""}.`
+                      : `${result.timedOut ? "Out of time" : "Not that one"}. You lose 1 health.`}
+                  </p>
+                  <Go onClick={keepGoing}>Keep going</Go>
+                </div>
+              )}
+              {phase === "lost" && (
+                <div>
+                  <p className="font-sans text-xl font-bold text-rose-300">You&apos;re locked out.</p>
+                  <p className="mt-1 font-sans text-neutral-200">
+                    You took {systems.filter((h) => h === 0).length} of {systems.length} systems offline. You can try again as many times as you like.
+                  </p>
+                  <Go onClick={start}>Try again</Go>
+                </div>
+              )}
+              {phase === "won" && (
+                <div className="font-sans">
+                  <p className="text-2xl font-bold text-lime-200">{expedition.agentName} is shut down.</p>
+                  <p className="mt-1 text-neutral-200">
+                    You answered {score.right} of {score.total} correctly: {Math.round((100 * score.right) / score.total)}%. Your best win so far:{" "}
+                    {Math.max(best ?? 0, Math.round((100 * score.right) / score.total))}%.
+                  </p>
+                  <div className="mt-8 text-stone-900">
+                    <RangerNote from={`A note from ${expedition.mentorName}`} heading={boss.closing.title} html={boss.closing.html} signoff={expedition.mentorName.split(" ")[0]}>
+                      <div className="flex flex-wrap justify-end gap-3">
+                        <button type="button" onClick={start} className="rounded-lg border-2 border-emerald-700 px-5 py-2 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-200 dark:hover:bg-emerald-950">
+                          Fight again
+                        </button>
+                        <Link href={`/expeditions/${expedition.id}`} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
+                          Back to the map
+                        </Link>
+                      </div>
+                    </RangerNote>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Intro({
+  boss,
+  early,
+  found,
+  total,
+  mentor,
+  best,
+  onStart,
+}: {
+  boss: PublicBoss;
+  early: boolean;
+  found: number;
+  total: number;
+  mentor: string;
+  best: number | null;
+  onStart: () => void;
+}) {
+  return (
+    <div className="mt-8 font-sans text-neutral-200">
+      <h1 className="font-agent text-3xl font-bold text-lime-200">The summit</h1>
+      {early && (
+        <div className="mt-5 max-w-2xl">
+          <ClueCard
+            label={`A word from ${mentor}`}
+            title="You haven't found all the clues"
+            html={`<p>You've found ${found} of ${total}. The fight asks about every lesson, and it will give away how the case ends. You can go in anyway, or come back when you've finished.</p>`}
+          />
+        </div>
+      )}
+      <p className="mt-5 max-w-2xl leading-relaxed">
+        {early ? "Eight systems keep the culprit running." : boss.opening} Take all {boss.systems.length} offline to shut it down.
+      </p>
+      <ul className="mt-4 max-w-2xl list-disc space-y-1.5 pl-5 leading-relaxed">
+        <li>Each system has {SYSTEM_HEALTH} health. You have {YOUR_HEALTH}.</li>
+        <li>
+          Every turn, choose a level: {LEVELS.map((l) => `${l.name.toLowerCase()} does ${l.damage} damage`).join(", ")}.
+        </li>
+        <li>A wrong answer, or running out of time, costs you 1 health.</li>
+        <li>Close your notebook first. You can try as many times as you like.</li>
+      </ul>
+      {best !== null && <p className="mt-4">Your best win so far: {best}%.</p>}
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        <Go onClick={onStart}>{early ? "Go in anyway" : "Start the fight"}</Go>
+      </div>
+    </div>
+  );
+}
+
+function Choose({ system, problem, onPick }: { system: string; problem: string | null; onPick: (id: Difficulty) => void }) {
+  // Keys 1, 2, and 3 work too.
+  const latest = useRef(onPick);
+  useEffect(() => {
+    latest.current = onPick;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const level = LEVELS[Number(e.key) - 1];
+      if (level) latest.current(level.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <div>
+      <h2 className="font-sans text-lg font-bold text-neutral-100">Choose how hard to hit the {system.toLowerCase()}</h2>
+      {problem && <p role="alert" className="mt-2 font-sans text-rose-300">{problem}</p>}
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {LEVELS.map((l, i) => (
+          <button
+            key={l.id}
+            type="button"
+            onClick={() => onPick(l.id)}
+            className={`rounded-lg border-2 p-4 text-left font-sans focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white ${l.style}`}
+          >
+            <span className="flex items-center justify-between">
+              <span className="text-2xl font-bold">{l.name}</span>
+              <kbd className="rounded border border-current px-1.5 text-xs">{i + 1}</kbd>
+            </span>
+            <span className="mt-1 block text-lg font-semibold">{l.damage} damage</span>
+            <span className="mt-1 block text-sm text-neutral-300">
+              {l.what}, {l.seconds} seconds
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 font-sans text-sm text-neutral-400">You can also click a different system above to go after it instead.</p>
+    </div>
+  );
+}
+
+function Question({
+  question,
+  level,
+  expedition,
+  getRunner,
+  onAnswer,
+}: {
+  question: PublicQuestion;
+  level: Difficulty;
+  expedition: { id: string; harness: string; sites: Record<string, Record<string, string>>; workspace: Record<string, string> };
+  getRunner: () => PythonRunner;
+  onAnswer: (right: boolean, timedOut?: boolean) => void;
+}) {
+  const total = levelOf(level).seconds;
+  const [left, setLeft] = useState(total);
+  const [code, setCode] = useState(question.code ?? "");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const finished = useRef(false);
+  const busyRef = useRef(false);
+  const expired = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  function finish(right: boolean, timedOut = false) {
+    if (finished.current) return;
+    finished.current = true;
+    onAnswer(right, timedOut);
+  }
+  const finishRef = useRef(finish);
+  useEffect(() => {
+    finishRef.current = finish;
+  });
+
+  useEffect(() => {
+    heading.current?.focus();
+    const end = Date.now() + total * 1000;
+    const timer = setInterval(() => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      setLeft(s);
+      if (s > 0) return;
+      expired.current = true;
+      // An answer sent before time ran out still counts.
+      if (!busyRef.current) finishRef.current(false, true);
+    }, 250);
+    return () => clearInterval(timer);
+  }, [total]);
+
+  function working(on: boolean) {
+    busyRef.current = on;
+    setBusy(on);
+  }
+
+  async function choose(choice: string) {
+    if (busyRef.current) return;
+    working(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/boss/${expedition.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: question.id, choice }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const { correct } = (await res.json()) as { correct: boolean };
+      finish(correct);
+    } catch {
+      setNote("Couldn't check that answer. Check your connection and click it again.");
+      working(false);
+      if (expired.current) finish(false, true);
+    }
+  }
+
+  async function run() {
+    if (busyRef.current || !question.tests) return;
+    working(true);
+    setNote(null);
+    const outcome = await getRunner().run({
+      code,
+      check: checkFor(question.tests),
+      harness: expedition.harness,
+      sites: expedition.sites,
+      workspace: expedition.workspace,
+      preload: [],
+    });
+    working(false);
+    if (outcome.kind === "done" && outcome.result.passed) return finish(true);
+    if (expired.current) return finish(false, true);
+    if (outcome.kind === "load-error") setNote("Python couldn't load. Check your connection and try again.");
+    else if (outcome.kind === "timeout") setNote(`Stopped after ${outcome.seconds} seconds. Is there a loop that never ends?`);
+    else setNote(outcome.result.error?.trim().split("\n").at(-1) ?? outcome.result.message ?? "Not yet.");
+  }
+
+  const low = left <= 10;
+  return (
+    <div>
+      <div className="flex items-center justify-between text-sm">
+        <span>{levelOf(level).name.toLowerCase()}</span>
+        <span role="timer" className={low ? "font-bold text-rose-300" : ""}>
+          {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+        </span>
+      </div>
+      <div className="mt-1 h-2 rounded bg-neutral-800" aria-hidden>
+        <div className={`h-full rounded ${low ? "bg-rose-400" : "bg-lime-400"}`} style={{ width: `${(100 * left) / total}%` }} />
+      </div>
+      <h2 ref={heading} tabIndex={-1} className="mt-4 font-sans text-lg font-semibold text-neutral-100 focus:outline-none">
+        {question.ask}
+      </h2>
+
+      {question.choices ? (
+        <>
+          {question.code && <pre className="mt-3 overflow-x-auto rounded-lg bg-neutral-900 p-4 font-mono text-sm leading-relaxed text-neutral-100">{question.code}</pre>}
+          <div className="mt-4 grid gap-2.5">
+            {question.choices.map((c) => (
+              <button
+                key={c}
+                type="button"
+                disabled={busy}
+                onClick={() => void choose(c)}
+                className={`whitespace-pre-wrap rounded-lg border-2 border-neutral-600 px-4 py-3 text-left text-neutral-100 hover:border-lime-300 hover:bg-lime-300/10 disabled:opacity-60 ${question.prints ? "font-mono text-sm" : "font-sans"}`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="mt-3 font-sans">
+          <div className="text-neutral-900"><CodeEditor value={code} onChange={setCode} onRun={() => void run()} fileName="shutdown.py" /></div>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <button type="button" onClick={() => void run()} disabled={busy} className="rounded-lg bg-lime-400 px-5 py-2.5 font-semibold text-neutral-950 hover:bg-lime-300 disabled:opacity-60">
+              {busy ? "Running…" : "Run it"}
+            </button>
+            <span className="text-sm text-neutral-300">Run it as often as you like until time is up.</span>
+          </div>
+        </div>
+      )}
+      {note && (
+        <p role="alert" className="mt-3 break-words font-sans text-amber-200">
+          {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Blocks({ now, max }: { now: number; max: number }) {
+  return (
+    <span className="flex flex-none gap-1" role="img" aria-label={`${now} of ${max} health`}>
+      {Array.from({ length: max }, (_, i) => (
+        <span key={i} className={`h-3.5 w-2.5 border ${i < now ? "border-lime-300 bg-lime-300" : "border-neutral-600"}`} />
+      ))}
+    </span>
+  );
+}
+
+function Health({ label, now, max }: { label: string; now: number; max: number }) {
+  return (
+    <span className="flex items-center gap-2 text-sm">
+      {label} <Blocks now={now} max={max} />
+    </span>
+  );
+}
+
+function Go({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      autoFocus
+      onClick={onClick}
+      className="mt-4 rounded-lg bg-lime-400 px-6 py-2.5 font-sans font-semibold text-neutral-950 hover:bg-lime-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+    >
+      {children}
+    </button>
+  );
+}

@@ -84,7 +84,32 @@ export type Review = {
 };
 export type Reviews = { site: string; tagline: string; reviews: Review[] };
 
+export type BossQuestion = {
+  id: string;
+  ask: string;
+  code?: string;
+  /** The right choice is exactly what the code prints. */
+  prints: boolean;
+  /** Multiple choice; the first is right (shuffled before students see it). */
+  choices?: string[];
+  /** Typed code: Python expressions that must be true after it runs. */
+  tests?: string[];
+  solution?: string;
+};
+export type BossContent = {
+  address: string;
+  opening: string;
+  hurt: string;
+  wrong: string;
+  timeout: string;
+  victory: string;
+  defeat: string;
+  closing: { title: string; html: string };
+  systems: ({ lesson: string; name: string; taunt: string; offline: string } & Record<Difficulty, BossQuestion[]>)[];
+};
+
 export type Expedition = {
+  boss: BossContent | null;
   id: string;
   title: string;
   /** Short label for the field notebook's tab. */

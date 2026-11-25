@@ -70,6 +70,7 @@ async function Expedition({ params }: { params: Params }) {
           briefing: expedition.briefing,
           reviews: expedition.reviews,
           deduction: expedition.deduction,
+          hasBoss: expedition.boss !== null,
         }}
         lessons={lessons}
       />

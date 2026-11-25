@@ -36,6 +36,7 @@ export function ExpeditionHome({
     briefing: Briefing | null;
     reviews: Reviews | null;
     deduction: string | null;
+    hasBoss: boolean;
   };
   lessons: LessonSummary[];
 }) {
@@ -123,7 +124,11 @@ export function ExpeditionHome({
           </button>
         </p>
       )}
-      <TrailMap stops={stops} summitLabel={found.length ? `Confront ${agentName} (coming soon)` : "Coming soon"} />
+      <TrailMap
+        stops={stops}
+        summitLabel={[found.length ? `Confront ${agentName}` : "The last stop", expedition.hasBoss ? "" : "(coming soon)"].join(" ").trim()}
+        summitHref={expedition.hasBoss ? `/expeditions/${expedition.id}/summit` : null}
+      />
 
       <CaseBoard
         clues={found.map((l) => ({ id: l.id, lessonTitle: l.title, title: l.clue!.title, html: l.clue!.text, extras: l.board }))}

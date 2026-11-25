@@ -407,3 +407,16 @@ The full story, clue chain, and per-activity beats are in
 - **Pasting in is allowed; copying out is blocked**, so students type code
   themselves even when they rely on their notes.
 - Saved in the browser for now, like progress; MongoDB later.
+
+## 13. Boss fight (11/25/2026)
+
+- **Look:** SCOUT-7's terminal, at `/expeditions/web/summit` (the map's summit).
+- **Eight systems**, one per lesson, 3 health each; the student has 5. Each turn
+  they choose easy (1 damage, 40 s), medium (2, 60 s), or hard (3, 150 s), and
+  may switch systems. A wrong answer or running out of time costs 1 health.
+- **48 new questions** (2 per level per lesson) in `boss.yaml`: concepts, reading
+  code, and typed code that real Python checks (unlimited runs until time is up).
+- Multiple choice is graded on the server (`/api/boss/<expedition>`), so answers
+  aren't sent to the browser. Typed code is checked in the browser.
+- Coming early is allowed, with a warning that it gives away the ending.
+- Best winning percent is kept in the browser until runs are saved to MongoDB.

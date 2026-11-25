@@ -100,6 +100,39 @@ const Lesson = z.strictObject({
   activities: z.array(slug).default([]),
 });
 
+const bossChoice = z.strictObject({
+  id: slug,
+  ask: z.string(),
+  code: z.string().optional(),
+  // The right choice is exactly what the code prints.
+  prints: z.boolean().default(false),
+  choices: z.array(z.string()).length(4).refine((c) => new Set(c).size === c.length, "choices must all be different"), // first is right
+});
+const bossCode = z.strictObject({ id: slug, ask: z.string(), code: z.string(), solution: z.string(), tests: z.array(z.string()).min(1) });
+const Boss = z.strictObject({
+  address: z.string(),
+  opening: z.string(),
+  hurt: z.string(),
+  wrong: z.string(),
+  timeout: z.string(),
+  victory: z.string(),
+  defeat: z.string(),
+  closing: z.strictObject({ title: z.string(), text: z.string() }),
+  systems: z
+    .array(
+      z.strictObject({
+        lesson: slug,
+        name: z.string(),
+        taunt: z.string(),
+        offline: z.string(),
+        easy: z.array(bossChoice).min(1),
+        medium: z.array(bossChoice).min(1),
+        hard: z.array(bossCode).min(1),
+      }),
+    )
+    .min(1),
+});
+
 const ActivityHeader = z.strictObject({
   id: slug,
   version: z.int().min(1),
@@ -394,8 +427,22 @@ export function loadContent(contentDir) {
         if (r) reviews = { ...r, reviews: r.reviews.map((x) => ({ ...x, text: inline(x.text), reply: x.reply ? { from: x.reply.from, text: inline(x.reply.text) } : null })) };
       }
     }
+    // The boss fight is optional: without a boss.yaml, the summit is "coming soon".
+    let boss = null;
+    const bossFile = join(dir, "boss.yaml");
+    if (existsSync(bossFile)) {
+      const b = readYaml(bossFile, Boss, errors);
+      if (b) {
+        const ids = b.systems.flatMap((s) => [...s.easy, ...s.medium, ...s.hard].map((q) => q.id));
+        for (const id of ids.filter((id, i) => ids.indexOf(id) !== i)) errors.push(`${bossFile}: id "${id}" is used twice`);
+        for (const s of b.systems) if (!exp.lessons.includes(s.lesson)) errors.push(`${bossFile}: no lesson "${s.lesson}"`);
+        boss = { ...b, closing: { title: b.closing.title, html: block(b.closing.text) } };
+        for (const s of b.systems) for (const q of s.hard) q.prints = false;
+      }
+    } else warnings.push(`${dir}: no boss.yaml, so the summit is "coming soon"`);
     expeditions.push({
       ...exp,
+      boss,
       story: exp.story ?? null,
       characters: exp.characters ?? null,
       deduction: block(exp.deduction),
