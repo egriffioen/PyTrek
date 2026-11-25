@@ -75,7 +75,9 @@ export function BossFight({
   const [systems, setSystems] = useState<number[]>(() => boss.systems.map(() => SYSTEM_HEALTH));
   const [target, setTarget] = useState(0);
   const [you, setYou] = useState(YOUR_HEALTH);
-  const [asked, setAsked] = useState<Record<string, number>>({});
+  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
+  /** A system with too few questions left to take it offline. */
+  const [stuck, setStuck] = useState<string | null>(null);
   const [score, setScore] = useState({ right: 0, total: 0 });
   const [level, setLevel] = useState<Difficulty>("easy");
   const [question, setQuestion] = useState<PublicQuestion | null>(null);
@@ -94,7 +96,8 @@ export function BossFight({
     setSystems(boss.systems.map(() => SYSTEM_HEALTH));
     setTarget(0);
     setYou(YOUR_HEALTH);
-    setAsked({});
+    setAsked(new Set());
+    setStuck(null);
     setScore({ right: 0, total: 0 });
     setResult(null);
     setProblem(null);
@@ -104,13 +107,14 @@ export function BossFight({
       .catch(() => {});
   }
 
+  const unasked = (systemIndex: number, id: Difficulty) => boss.systems[systemIndex][id].filter((q) => !asked.has(q.id));
+
   async function pick(id: Difficulty) {
     if (phase !== "choose") return;
-    // The least-asked question; random among ties, so restarts differ.
-    const pool = system[id];
-    const fewest = Math.min(...pool.map((q) => asked[q.id] ?? 0));
-    const choices = pool.filter((q) => (asked[q.id] ?? 0) === fewest);
-    const next = choices[Math.floor(Math.random() * choices.length)];
+    // Each question is asked once per fight, in a random order so restarts differ.
+    const pool = unasked(target, id);
+    if (pool.length === 0) return;
+    const next = pool[Math.floor(Math.random() * pool.length)];
     setProblem(null);
     setLevel(id);
     setQuestion(next);
@@ -125,7 +129,7 @@ export function BossFight({
         return;
       }
     }
-    setAsked((a) => ({ ...a, [next.id]: (a[next.id] ?? 0) + 1 }));
+    setAsked((a) => new Set(a).add(next.id));
     setPhase("question");
   }
 
@@ -141,7 +145,12 @@ export function BossFight({
     if (after.every((h) => h === 0)) {
       saveBossWin(expedition.id, Math.round((100 * tally.right) / tally.total));
       setPhase("won");
-    } else setPhase(health === 0 ? "lost" : "result");
+      return;
+    }
+    // If a system can't be finished with the questions left, the fight can't be won.
+    const unwinnable = after.findIndex((h, i) => h > LEVELS.reduce((sum, l) => sum + l.damage * unasked(i, l.id).length, 0));
+    if (health > 0 && unwinnable >= 0) setStuck(boss.systems[unwinnable].name.toLowerCase());
+    setPhase(health === 0 || unwinnable >= 0 ? "lost" : "result");
   }
 
   function keepGoing() {
@@ -218,7 +227,7 @@ export function BossFight({
             </p>
 
             <div className="mt-5">
-              {phase === "choose" && <Choose system={system.name} problem={problem} onPick={pick} />}
+              {phase === "choose" && <Choose system={system.name} problem={problem} left={{ easy: unasked(target, "easy").length, medium: unasked(target, "medium").length, hard: unasked(target, "hard").length }} onPick={pick} />}
               {phase === "loading" && <p>Starting Python. The clock hasn&apos;t started yet.</p>}
               {phase === "question" && question && (
                 <Question
@@ -243,6 +252,7 @@ export function BossFight({
               {phase === "lost" && (
                 <div>
                   <p className="font-sans text-xl font-bold text-rose-300">You&apos;re locked out.</p>
+                  {stuck && <p className="mt-1 font-sans text-neutral-200">There aren&apos;t enough questions left to take the {stuck} offline.</p>}
                   <p className="mt-1 font-sans text-neutral-200">
                     You took {systems.filter((h) => h === 0).length} of {systems.length} systems offline. You can try again as many times as you like.
                   </p>
@@ -316,6 +326,7 @@ function Intro({
           Every turn, choose a level: {LEVELS.map((l) => `${l.name.toLowerCase()} does ${l.damage} damage`).join(", ")}.
         </li>
         <li>A wrong answer, or running out of time, costs you 1 health.</li>
+        <li>Each question is asked only once per fight, so you can&apos;t stay on easy the whole way.</li>
         <li>Close your notebook first. You can try as many times as you like.</li>
       </ul>
       {best !== null && <p className="mt-4">Your best win so far: {best}%.</p>}
@@ -326,7 +337,7 @@ function Intro({
   );
 }
 
-function Choose({ system, problem, onPick }: { system: string; problem: string | null; onPick: (id: Difficulty) => void }) {
+function Choose({ system, problem, left, onPick }: { system: string; problem: string | null; /** Questions not asked yet. */ left: Record<Difficulty, number>; onPick: (id: Difficulty) => void }) {
   // Keys 1, 2, and 3 work too.
   const latest = useRef(onPick);
   useEffect(() => {
@@ -351,7 +362,8 @@ function Choose({ system, problem, onPick }: { system: string; problem: string |
             key={l.id}
             type="button"
             onClick={() => onPick(l.id)}
-            className={`rounded-lg border-2 p-4 text-left font-sans focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white ${l.style}`}
+            disabled={left[l.id] === 0}
+            className={`disabled:border-neutral-700 disabled:bg-transparent disabled:text-neutral-400 rounded-lg border-2 p-4 text-left font-sans focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white ${l.style}`}
           >
             <span className="flex items-center justify-between">
               <span className="text-2xl font-bold">{l.name}</span>
@@ -359,7 +371,7 @@ function Choose({ system, problem, onPick }: { system: string; problem: string |
             </span>
             <span className="mt-1 block text-lg font-semibold">{l.damage} damage</span>
             <span className="mt-1 block text-sm text-neutral-300">
-              {l.what}, {l.seconds} seconds
+              {left[l.id] === 0 ? "No questions left" : `${l.what}, ${l.seconds} seconds`}
             </span>
           </button>
         ))}

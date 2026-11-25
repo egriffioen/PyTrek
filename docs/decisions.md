@@ -414,6 +414,8 @@ The full story, clue chain, and per-activity beats are in
 - **Eight systems**, one per lesson, 3 health each; the student has 5. Each turn
   they choose easy (1 damage, 40 s), medium (2, 60 s), or hard (3, 150 s), and
   may switch systems. A wrong answer or running out of time costs 1 health.
+- **Each question is asked once per fight** (restarting resets them). If a system
+  can't be finished with the questions left, the fight is lost.
 - **48 new questions** (2 per level per lesson) in `boss.yaml`: concepts, reading
   code, and typed code that real Python checks (unlimited runs until time is up).
 - Multiple choice is graded on the server (`/api/boss/<expedition>`), so answers
