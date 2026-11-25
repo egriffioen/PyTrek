@@ -1,5 +1,13 @@
 /** The field notebook's drawn parts: pencil, spiral binding, cover, and paper. */
 
+export function NotebookMark({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M7 3.500h11.500v17H7Z M4.500 7H9 M4.500 12H9 M4.500 17H9 M12 8h3.500 M12 11.500h3.500" />
+    </svg>
+  );
+}
+
 /** The write-up step. */
 export function PencilMark({ className = "h-6 w-6" }: { className?: string }) {
   return (
