@@ -26,6 +26,9 @@ async function AccountDetails() {
           </div>
         ))}
       </dl>
+      <Link href="/expeditions/web" className="mt-6 block rounded-xl bg-emerald-700 px-5 py-4 text-center text-lg font-semibold text-white hover:bg-emerald-800">
+        Start The Case of the Missing Trail Markers
+      </Link>
       <div className="mt-6">
         <SignOutButton />
       </div>

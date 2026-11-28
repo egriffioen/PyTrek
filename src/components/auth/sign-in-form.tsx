@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Field, Notice, SubmitButton } from "./form-ui";
 
 export function SignInForm() {
   const router = useRouter();
+  // Only our own pages: "/x" but not "//other.site".
+  const asked = useSearchParams().get("next");
+  const next = asked && /^\/(?!\/)/.test(asked) ? asked : "/account";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<React.ReactNode>(null);
 
@@ -19,12 +22,12 @@ export function SignInForm() {
     const { error } = await authClient.signIn.email({
       email: String(form.get("email") || "").trim(),
       password: String(form.get("password") || ""),
-      callbackURL: "/account",
+      callbackURL: next,
     });
     setBusy(false);
 
     if (!error) {
-      router.push("/account");
+      router.push(next);
       router.refresh();
       return;
     }

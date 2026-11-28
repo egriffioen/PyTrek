@@ -1,10 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { save } from "./save-queue";
 
 /**
- * The student's field notebook. TEMPORARY, like local-progress.ts: kept in this
- * browser's localStorage until progress is saved to MongoDB.
+ * The student's field notebook: the browser's copy, saved to their account
+ * page by page (and loaded from it by account-sync.ts).
  */
 
 /** Where the student was working when they started a page. */
@@ -57,8 +58,24 @@ function read(): NotebookPage[] {
   return cachedPages;
 }
 
-function write(update: (pages: NotebookPage[]) => NotebookPage[]) {
-  const pages = update(read());
+/** Save to the account: changed pages after a pause in typing, deleted pages right away. */
+function sendChanges(before: NotebookPage[], after: NotebookPage[]) {
+  const now = new Map(after.map((p) => [p.id, p]));
+  for (const p of after)
+    if (before.find((b) => b.id === p.id) !== p)
+      save(`note:${p.id}`, "PUT", `/api/me/notes/${encodeURIComponent(p.id)}`, () => now.get(p.id), 800);
+  for (const p of before) if (!now.has(p.id)) save(`note:${p.id}`, "DELETE", `/api/me/notes/${encodeURIComponent(p.id)}`, () => undefined);
+}
+
+/** Replace the browser's copy with the account's. */
+export function replacePages(pages: NotebookPage[]) {
+  write(() => pages, false);
+}
+
+function write(update: (pages: NotebookPage[]) => NotebookPage[], send = true) {
+  const before = read();
+  const pages = update(before);
+  if (send) sendChanges(before, pages);
   try {
     window.localStorage.setItem(KEY, JSON.stringify({ pages }));
   } catch {

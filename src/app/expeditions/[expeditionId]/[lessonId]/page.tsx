@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getActivities, getExpedition, getExpeditions, getNotebookTabs } from "@/lib/content";
 import { LessonPlayer } from "@/components/lesson/lesson-player";
+import { requireSession } from "@/lib/session";
 import { PageHeaderSkeleton } from "@/components/lesson/page-skeleton";
 
 type Params = PageProps<"/expeditions/[expeditionId]/[lessonId]">["params"];
@@ -38,6 +39,7 @@ async function Lesson({ params }: { params: Params }) {
   const index = expedition?.lessons.findIndex((l) => l.id === lessonId) ?? -1;
   if (!expedition || index === -1 || !expedition.lessons[index].activities.length) notFound();
   const lesson = expedition.lessons[index];
+  const { user } = await requireSession(`/expeditions/${expeditionId}/${lessonId}`);
 
   // Earlier activities whose code this lesson preloads (they may be in other lessons).
   const neededIds = new Set(lesson.activities.flatMap((a) => a.preload));
@@ -62,6 +64,7 @@ async function Lesson({ params }: { params: Params }) {
       lessonCount={expedition.lessons.length}
       prerequisites={prerequisites}
       notebookTabs={getNotebookTabs()}
+      userId={user.id}
       nextLesson={next ? { id: next.id, title: next.title } : null}
     />
   );

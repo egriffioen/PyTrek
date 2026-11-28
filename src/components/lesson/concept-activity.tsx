@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import type { Activity } from "@/lib/content";
+import { sendAttempt } from "@/lib/account-sync";
 import { markDone } from "@/lib/local-progress";
 
 /** Multiple-choice concept check: pick an answer, see feedback, try again if needed. */
-export function ConceptActivity({ activity, onPassed }: { activity: Activity; onPassed: () => void }) {
+export function ConceptActivity({ activity, expeditionId, onPassed }: { activity: Activity; expeditionId: string; onPassed: () => void }) {
   const choices = activity.choices ?? [];
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
@@ -17,6 +18,7 @@ export function ConceptActivity({ activity, onPassed }: { activity: Activity; on
     if (picked === null) return;
     setChecked(picked);
     setTries((t) => t + 1);
+    sendAttempt(expeditionId, activity.id, choices[picked].correct);
     if (choices[picked].correct) {
       onPassed();
       markDone(activity.id, activity.version);

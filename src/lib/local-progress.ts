@@ -1,12 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { save } from "./save-queue";
 
 /**
- * TEMPORARY: lesson progress kept in this browser's localStorage until the
- * attempts/progress API saves it to MongoDB (docs/status.md, step 2). Keeps
- * which activities are done, each one's passing code (later activities
- * preload it), and unsent drafts.
+ * The browser's copy of a student's lesson progress: which activities are
+ * done, each one's passing code (later activities preload it), story notes
+ * read, and unsent drafts. Loaded from and saved to their account by
+ * account-sync.ts (drafts stay in the browser).
  */
 
 export type LocalProgress = {
@@ -80,6 +81,14 @@ export function markDone(id: string, version: number, passingCode?: string) {
 /** Remember that a story note was read (so it isn't forced on the next visit). */
 export function markSeen(key: string) {
   write((p) => ({ ...p, seen: { ...p.seen, [key]: new Date().toISOString() } }));
+  // Keys look like "briefing:web" or "intro:web/http"; the expedition comes first.
+  const expeditionId = key.split(":")[1]?.split("/")[0];
+  if (expeditionId) save(`seen:${key}`, "POST", `/api/me/${expeditionId}`, () => ({ kind: "seen", key }));
+}
+
+/** Replace the browser's copy with the account's (keeps drafts). */
+export function replaceProgress(p: Pick<LocalProgress, "done" | "passingCode" | "seen">) {
+  write((old) => ({ ...old, ...p }));
 }
 
 export function saveDraft(id: string, code: string) {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Activity } from "@/lib/content";
+import { sendAttempt } from "@/lib/account-sync";
 import { clearDraft, markDone, saveDraft } from "@/lib/local-progress";
 import type { PythonRunner, RunImage, RunOutcome } from "@/lib/python-runner";
 import { CodeEditor } from "./code-editor";
@@ -107,6 +108,7 @@ export function CodingActivity({
       return;
     }
     setOutput({ text: result.output || "(Your code ran, but didn't print anything.)", isError: false });
+    sendAttempt(expedition.id, activity.id, Boolean(result.passed), code, hintsShown);
     if (result.passed) {
       onPassed();
       markDone(activity.id, activity.version, code);

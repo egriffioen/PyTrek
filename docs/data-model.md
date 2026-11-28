@@ -26,6 +26,7 @@ erDiagram
     user ||--o{ attempts : "makes"
     sections ||--o{ attempts : "made in (sectionId)"
     user ||--o{ bossRuns : "fights"
+    user ||--o{ notes : "writes"
     user ||--o{ warmups : "completes"
 
     user {
@@ -70,7 +71,7 @@ erDiagram
     progress {
         ObjectId _id
         ObjectId userId "unique, one per student"
-        object expeditions "{ expeditionId: { lessonsOpened, activities, boss } }"
+        object expeditions "{ expeditionId: { activities, seen, boss } }"
         date updatedAt
     }
     attempts {
@@ -91,9 +92,17 @@ erDiagram
         string code "only if the activity opts in"
         date createdAt "server time"
     }
+    notes {
+        ObjectId _id
+        ObjectId userId
+        string pageId "unique per user"
+        object page "{ id, title, text, question, stamp, section, createdAt }"
+        date updatedAt
+    }
     bossRuns {
         ObjectId _id
         ObjectId userId
+        string runId "unique per user; set by the browser"
         ObjectId sectionId
         string expeditionId
         array questions "[{ questionId, version, difficulty, correct, timeMs, timedOut }]"
@@ -149,16 +158,19 @@ later if it grows too large:
   "userId": "…",
   "expeditions": {
     "web": {
-      "lessonsOpened": ["web-01", "web-02"],
       "activities": {
-        "html-04": { "version": 2, "completed": true, "completedAt": "…" }
+        "html-04": { "version": 2, "completed": true, "completedAt": "…", "code": "def trail_facts(url): …" }
       },
-      "boss": { "bestPercent": 90, "bestRunId": "…", "completedAt": "…" }
+      "seen": { "briefing:web": "…", "intro:web/http": "…" },
+      "boss": { "bestPercent": 90, "bestRunId": "…", "completedAt": "…", "run": { "…": "the fight in progress" } }
     }
   },
   "updatedAt": "…"
 }
 ```
+`completedAt` is the first pass (server time); `code` is the latest passing
+code, which later activities reuse. `seen` records story notes already read.
+`boss.run` is the fight in progress, so leaving the page doesn't reset it.
 `boss.completedAt` is a **server timestamp**; the completion page shows it with
 the display username, expedition, and best percent for the Canvas screenshot.
 
@@ -167,6 +179,11 @@ Every try at an activity (unlimited). Expedition, lesson, topic, stage, and diff
 **copied** from the content file when the attempt is saved, so stats can be
 grouped without a content catalog. `sectionId` is the section the student was
 in at that moment. `code` is saved only when an activity opts in.
+
+### `notes` (added 11/25/2026)
+One document per field-notebook page (`pageId` unique per student). The page
+is embedded as the browser keeps it, including its stamp (where it was
+written) and section (which tab it's filed under).
 
 ### `bossRuns`
 One document per boss fight. The fight's questions are embedded (a fight is

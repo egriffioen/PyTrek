@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getExpedition, getExpeditions } from "@/lib/content";
 import { publicBoss } from "@/lib/boss";
+import { requireSession } from "@/lib/session";
 import { BossFight } from "@/components/boss/boss-fight";
 
 type Params = PageProps<"/expeditions/[expeditionId]/summit">["params"];
@@ -27,6 +28,7 @@ async function Summit({ params }: { params: Params }) {
   const expedition = getExpedition(expeditionId);
   const boss = expedition && publicBoss(expedition);
   if (!expedition || !boss) notFound();
+  const { user } = await requireSession(`/expeditions/${expeditionId}/summit`);
   return (
     <BossFight
       boss={boss}
@@ -39,6 +41,7 @@ async function Summit({ params }: { params: Params }) {
         mentorName: expedition.characters?.mentor.name ?? "The ranger station",
         agentName: expedition.characters?.agent.name ?? "The culprit",
       }}
+      userId={user.id}
       clueMilestones={expedition.lessons.filter((l) => l.clue).flatMap((l) => l.activities.filter((a) => a.stage === "milestone").map((a) => a.id))}
     />
   );

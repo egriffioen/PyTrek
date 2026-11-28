@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getExpedition, getExpeditions, getNotebookTabs } from "@/lib/content";
 import { ExpeditionHome } from "@/components/story/expedition-home";
 import { FieldNotebook } from "@/components/notebook/field-notebook";
+import { requireSession } from "@/lib/session";
 import { PageHeaderSkeleton } from "@/components/lesson/page-skeleton";
 
 type Params = PageProps<"/expeditions/[expeditionId]">["params"];
@@ -35,6 +36,7 @@ async function Expedition({ params }: { params: Params }) {
   const { expeditionId } = await params;
   const expedition = getExpedition(expeditionId);
   if (!expedition) notFound();
+  const { user } = await requireSession(`/expeditions/${expeditionId}`);
 
   const lessons = expedition.lessons.map((l) => ({
     id: l.id,
@@ -73,6 +75,7 @@ async function Expedition({ params }: { params: Params }) {
           hasBoss: expedition.boss !== null,
         }}
         lessons={lessons}
+        userId={user.id}
       />
       <FieldNotebook stamp={{ expeditionId: expedition.id, expedition: expedition.title }} tabs={getNotebookTabs()} />
     </main>

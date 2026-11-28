@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/** TEMPORARY, like local-progress.ts: the best boss win, kept in this browser until it's saved to MongoDB. */
+/** The best boss win: the browser's copy of what the account has (the server records wins itself). */
 const KEY = "pytrek:boss:v1";
 const EVENT = "pytrek-boss";
 
@@ -28,6 +28,16 @@ export function useBossBest(expeditionId: string): number | null {
     () => read()[expeditionId] ?? null,
     () => null,
   );
+}
+
+export function setBossBest(expeditionId: string, percent: number | null) {
+  const all = read();
+  if (percent === null) delete all[expeditionId];
+  else all[expeditionId] = percent;
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(all));
+  } catch {}
+  window.dispatchEvent(new Event(EVENT));
 }
 
 export function saveBossWin(expeditionId: string, percent: number) {

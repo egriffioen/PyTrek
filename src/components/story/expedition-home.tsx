@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import type { BoardExtra, Briefing, Characters, Reviews } from "@/lib/content";
+import { useAccountSync } from "@/lib/account-sync";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { CaseBoard } from "./case-board";
 import { StarMark } from "./marks";
@@ -28,6 +29,7 @@ const noSubscribe = () => () => {};
 export function ExpeditionHome({
   expedition,
   lessons,
+  userId,
 }: {
   expedition: {
     id: string;
@@ -39,9 +41,11 @@ export function ExpeditionHome({
     hasBoss: boolean;
   };
   lessons: LessonSummary[];
+  userId: string;
 }) {
   const progress = useLocalProgress();
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const sync = useAccountSync(userId, expedition.id);
   const [chosen, setChosen] = useState<Screen | null>(null);
   const seenKey = `briefing:${expedition.id}`;
   const screen: Screen = chosen ?? (expedition.briefing && !progress.seen[seenKey] ? "note" : "map");
@@ -56,7 +60,8 @@ export function ExpeditionHome({
     window.scrollTo({ top: 0 });
   };
 
-  if (!hydrated) return <p className="mx-auto w-full max-w-5xl px-4 py-10 text-sm text-neutral-500">Unfolding the map…</p>;
+  if (sync.failed) return <SyncFailed />;
+  if (!hydrated || !sync.ready) return <p className="mx-auto w-full max-w-5xl px-4 py-10 text-sm text-neutral-500">Unfolding the map…</p>;
 
   if (screen === "note" && expedition.briefing) {
     const mentor = expedition.characters?.mentor;
@@ -135,6 +140,15 @@ export function ExpeditionHome({
         total={clues.length}
         deduction={expedition.deduction}
       />
+    </div>
+  );
+}
+
+export function SyncFailed() {
+  return (
+    <div className="mx-auto w-full max-w-xl px-4 py-10">
+      <p className="font-semibold">Couldn&apos;t load your saved work.</p>
+      <p className="mt-1 text-neutral-600 dark:text-neutral-400">Check your connection, then reload the page.</p>
     </div>
   );
 }

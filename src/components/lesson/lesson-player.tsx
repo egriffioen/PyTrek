@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Activity, Lesson, NotebookTabs } from "@/lib/content";
+import { useAccountSync } from "@/lib/account-sync";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
+import { SyncFailed } from "@/components/story/expedition-home";
 import { PythonRunner } from "@/lib/python-runner";
 import { MilestoneMark, CheckMark } from "@/components/story/marks";
 import { AgentLog, ClueCard, RangerNote } from "@/components/story/story-pieces";
@@ -45,6 +47,7 @@ export function LessonPlayer({
   prerequisites,
   nextLesson,
   notebookTabs,
+  userId,
 }: {
   expedition: ExpeditionInfo;
   lesson: Lesson;
@@ -53,10 +56,12 @@ export function LessonPlayer({
   prerequisites: Prerequisite[];
   nextLesson: { id: string; title: string } | null;
   notebookTabs: NotebookTabs;
+  userId: string;
 }) {
   const progress = useLocalProgress();
   // Progress lives in the browser, so wait until we're in the browser to show activities.
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const sync = useAccountSync(userId, expedition.id);
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false) && sync.ready;
   const [selected, setSelected] = useState<number | null>(null);
   const [showIntro, setShowIntro] = useState<boolean | null>(null);
 
@@ -119,7 +124,9 @@ export function LessonPlayer({
       </header>
 
       <div className="mx-auto w-full max-w-4xl px-4 py-6">
-        {!hydrated ? (
+        {sync.failed ? (
+          <SyncFailed />
+        ) : !hydrated ? (
           <p className="mt-8 text-sm text-neutral-500">Loading the trail…</p>
         ) : introOpen ? (
           <div className="py-4">
@@ -195,7 +202,7 @@ export function LessonPlayer({
 
               <div className="mt-5">
                 {activity.type === "concept" ? (
-                  <ConceptActivity activity={activity} onPassed={stayHere} />
+                  <ConceptActivity activity={activity} expeditionId={expedition.id} onPassed={stayHere} />
                 ) : (
                   <CodingActivity
                     activity={activity}

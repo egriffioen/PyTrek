@@ -2,15 +2,19 @@
 
 import { useSyncExternalStore } from "react";
 import type { Difficulty } from "./content";
+import { save } from "./save-queue";
 
 /**
  * The fight in progress. Every turn is saved, including when the current
  * question's time runs out, so leaving the page, reloading, or opening another
  * tab picks up the same fight with the clock still running.
- * TEMPORARY, like local-progress.ts: kept in this browser until runs are saved
- * to MongoDB.
+ * The browser's copy; every change is also saved to the student's account,
+ * which records each finished fight (src/lib/user-data.ts).
  */
 export type BossRun = {
+  /** Identifies this fight; restarting starts a new one. */
+  id?: string;
+  startedAt?: string;
   phase: "choose" | "question" | "result" | "won" | "lost";
   systems: number[];
   target: number;
@@ -51,7 +55,11 @@ export function readRun(expeditionId: string): BossRun | null {
   return run;
 }
 
-export function writeRun(expeditionId: string, run: BossRun) {
+export function writeRun(expeditionId: string, run: BossRun, send = true) {
+  if (send) {
+    const ended = run.phase === "won" || run.phase === "lost";
+    save(`boss:${expeditionId}`, "POST", `/api/me/${expeditionId}`, () => ({ kind: "boss", run }), ended ? 0 : 400);
+  }
   let raw: string | null = JSON.stringify(run);
   try {
     window.localStorage.setItem(keyFor(expeditionId), raw);
@@ -60,6 +68,16 @@ export function writeRun(expeditionId: string, run: BossRun) {
     raw = cache.get(expeditionId)?.raw ?? null;
   }
   cache.set(expeditionId, { raw, run });
+  window.dispatchEvent(new Event(EVENT));
+}
+
+/** Replace the browser's copy with the account's. */
+export function setRunFromServer(expeditionId: string, run: BossRun | null) {
+  if (run) return writeRun(expeditionId, run, false);
+  try {
+    window.localStorage.removeItem(keyFor(expeditionId));
+  } catch {}
+  cache.set(expeditionId, { raw: null, run: null });
   window.dispatchEvent(new Event(EVENT));
 }
 

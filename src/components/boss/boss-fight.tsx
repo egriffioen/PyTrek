@@ -8,7 +8,9 @@ import type { Difficulty } from "@/lib/content";
 import type { PublicBoss, PublicQuestion } from "@/lib/boss";
 import { saveBossWin, useBossBest } from "@/lib/boss-best";
 import { readRun, useBossRun, writeRun, type BossRun } from "@/lib/boss-run";
+import { useAccountSync } from "@/lib/account-sync";
 import { useLocalProgress } from "@/lib/local-progress";
+import { SyncFailed } from "@/components/story/expedition-home";
 import { PythonRunner, type RunImage } from "@/lib/python-runner";
 
 /**
@@ -58,6 +60,8 @@ function checkFor(tests: string[]) {
 const secondsLeft = (deadline: number) => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 
 const fresh = (boss: PublicBoss): BossRun => ({
+  id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
+  startedAt: new Date().toISOString(),
   phase: "choose",
   systems: boss.systems.map(() => SYSTEM_HEALTH),
   target: 0,
@@ -83,14 +87,17 @@ const fits = (run: BossRun, boss: PublicBoss) =>
 export function BossFight({
   boss,
   expedition,
+  userId,
   clueMilestones,
 }: {
   boss: PublicBoss;
   expedition: { id: string; title: string; harness: string; sites: Record<string, Record<string, string>>; workspace: Record<string, string>; mentorName: string; agentName: string };
+  userId: string;
   /** Milestones that each reveal a clue, to warn students who come early. */
   clueMilestones: string[];
 }) {
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const sync = useAccountSync(userId, expedition.id);
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false) && sync.ready;
   const progress = useLocalProgress();
   const best = useBossBest(expedition.id);
 
@@ -204,6 +211,7 @@ export function BossFight({
                 : boss.wrong
           : system.taunt;
 
+  if (sync.failed) return <main className="flex-1 bg-sand"><SyncFailed /></main>;
   if (!hydrated) return <main className="flex-1 bg-neutral-950" aria-busy="true" />;
 
   return (
