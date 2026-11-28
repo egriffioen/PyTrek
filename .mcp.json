@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pytrek-mongodb-readonly": {
+      "command": "node",
+      "args": ["--env-file=.env.local", "scripts/dev/mongo-readonly.mjs", "mcp"]
+    }
+  }
+}

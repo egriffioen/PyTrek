@@ -71,3 +71,6 @@ deploy/cloudrun-env.yaml
 
 # Built from content/ by scripts/content/build-content.mjs
 /src/generated/
+
+# Personal Claude Code settings (not shared)
+.claude/settings.local.json
