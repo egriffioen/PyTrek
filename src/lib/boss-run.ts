@@ -32,6 +32,8 @@ export type BossRun = {
   result: { right: boolean; timedOut: boolean; damage: number; shutDown: boolean; /** Their choice, if multiple choice. */ chosen?: string } | null;
   /** A system with too few questions left to take it offline. */
   stuck: string | null;
+  /** Every answer so far, saved with the fight (bossRuns.questions). */
+  answers?: { questionId: string; level: Difficulty; right: boolean; timedOut: boolean; ms: number }[];
 };
 
 const EVENT = "pytrek-boss-run";

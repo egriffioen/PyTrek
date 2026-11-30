@@ -105,8 +105,9 @@ erDiagram
         string runId "unique per user; set by the browser"
         ObjectId sectionId
         string expeditionId
-        array questions "[{ questionId, version, difficulty, correct, timeMs, timedOut }]"
-        string outcome "won | lost | abandoned"
+        array questions "[{ questionId, level, right, timedOut, ms }]"
+        string outcome "in-progress | won | lost | abandoned"
+        object state "the fight as the page keeps it"
         float percentCorrect
         date startedAt
         date endedAt "server time"
@@ -162,7 +163,7 @@ later if it grows too large:
         "html-04": { "version": 2, "completed": true, "completedAt": "…", "code": "def trail_facts(url): …" }
       },
       "seen": { "briefing:web": "…", "intro:web/http": "…" },
-      "boss": { "bestPercent": 90, "bestRunId": "…", "completedAt": "…", "run": { "…": "the fight in progress" } }
+      "boss": { "bestPercent": 90, "bestRunId": "…", "completedAt": "…" }
     }
   },
   "updatedAt": "…"
@@ -170,7 +171,6 @@ later if it grows too large:
 ```
 `completedAt` is the first pass (server time); `code` is the latest passing
 code, which later activities reuse. `seen` records story notes already read.
-`boss.run` is the fight in progress, so leaving the page doesn't reset it.
 `boss.completedAt` is a **server timestamp**; the completion page shows it with
 the display username, expedition, and best percent for the Canvas screenshot.
 
@@ -178,7 +178,7 @@ the display username, expedition, and best percent for the Canvas screenshot.
 Every try at an activity (unlimited). Expedition, lesson, topic, stage, and difficulty are
 **copied** from the content file when the attempt is saved, so stats can be
 grouped without a content catalog. `sectionId` is the section the student was
-in at that moment. `code` is saved only when an activity opts in.
+in at that moment. `code` is saved only on passing attempts (11/29/2026).
 
 ### `notes` (added 11/25/2026)
 One document per field-notebook page (`pageId` unique per student). The page
@@ -186,8 +186,12 @@ is embedded as the browser keeps it, including its stamp (where it was
 written) and section (which tab it's filed under).
 
 ### `bossRuns`
-One document per boss fight. The fight's questions are embedded (a fight is
-short, so the list stays small). The best `percentCorrect` is the score shown
+One document per boss fight, created at its first save and updated after
+every answer until it ends (`in-progress` → `won` or `lost`; an unfinished
+fight becomes `abandoned` when a new one starts). Each answer is embedded in
+`questions` (a fight is short, so the list stays small), and `state` holds the
+fight as the page keeps it, so leaving the page doesn't reset it. A finished
+fight is never changed again. The best `percentCorrect` is the score shown
 on the completion page.
 
 ### `warmups`

@@ -23,11 +23,23 @@ const Body = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("boss"),
     run: z.looseObject({
-      id: z.string().max(60).optional(),
+      id: z.string().min(1).max(60),
       phase: z.enum(["choose", "question", "result", "won", "lost"]),
       right: z.int().min(0).max(100),
       total: z.int().min(0).max(100),
       asked: z.array(z.string().max(60)).max(100),
+      answers: z
+        .array(
+          z.strictObject({
+            questionId: z.string().max(60),
+            level: z.enum(["easy", "medium", "hard"]),
+            right: z.boolean(),
+            timedOut: z.boolean(),
+            ms: z.int().min(0).max(3_600_000),
+          }),
+        )
+        .max(100)
+        .default([]),
       startedAt: z.string().max(40).optional(),
     }),
   }),

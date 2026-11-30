@@ -75,6 +75,7 @@ const fresh = (boss: PublicBoss): BossRun => ({
   code: null,
   result: null,
   stuck: null,
+  answers: [],
 });
 
 const findQuestion = (boss: PublicBoss, id: string | null): PublicQuestion | null =>
@@ -173,6 +174,17 @@ export function BossFight({
         right: r.right + (right ? 1 : 0),
         total: r.total + 1,
         result: { right, timedOut, damage, shutDown: right && after[r.target] === 0, chosen },
+        answers: [
+          ...(r.answers ?? []),
+          {
+            questionId,
+            level: r.level,
+            right,
+            timedOut,
+            // How long they took (the clock started when the question appeared).
+            ms: Math.max(0, Math.min(levelOf(r.level).seconds * 1000, Date.now() - (r.deadline - levelOf(r.level).seconds * 1000))),
+          },
+        ],
       };
       if (after.every((h) => h === 0)) {
         saveBossWin(expedition.id, Math.round((100 * next.right) / next.total));

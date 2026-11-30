@@ -8,7 +8,7 @@ import { getDb } from "./mongodb";
  *             activities reuse), story notes read, and the boss fight
  *   attempts  every run of an activity
  *   notes     field-notebook pages
- *   bossRuns  every finished boss fight
+ *   bossRuns  every boss fight, from its first question, with each answer
  * Lesson content stays in content/; documents refer to it by id.
  */
 
@@ -16,7 +16,7 @@ type ActivityDone = { version: number; completed: true; completedAt: Date; code?
 type ExpeditionProgress = {
   activities?: Record<string, ActivityDone>;
   seen?: Record<string, Date>;
-  boss?: { bestPercent?: number; bestRunId?: string; completedAt?: Date; run?: Record<string, unknown> };
+  boss?: { bestPercent?: number; bestRunId?: string; completedAt?: Date };
 };
 type ProgressDoc = { userId: ObjectId; expeditions?: Record<string, ExpeditionProgress>; createdAt: Date; updatedAt: Date };
 
@@ -43,7 +43,7 @@ function ensureIndexes() {
     progress().createIndex({ userId: 1 }, { unique: true }),
     notes().createIndex({ userId: 1, pageId: 1 }, { unique: true }),
     attempts().createIndex({ userId: 1, activityId: 1 }),
-    bossRuns().createIndex({ userId: 1, expeditionId: 1 }),
+    bossRuns().createIndex({ userId: 1, expeditionId: 1, startedAt: -1 }),
     bossRuns().createIndex({ userId: 1, runId: 1 }, { unique: true }),
   ]).catch((err) => {
     indexes = null;
@@ -57,9 +57,11 @@ const oid = (userId: string) => new ObjectId(userId);
 /** Everything the lesson pages need for one expedition, in the shape the browser keeps it. */
 export async function loadState(userId: string, expeditionId: string) {
   await ensureIndexes();
-  const [doc, pages] = await Promise.all([
+  const [doc, pages, lastRun] = await Promise.all([
     progress().findOne({ userId: oid(userId) }),
     notes().find({ userId: oid(userId) }).sort({ "page.createdAt": 1 }).toArray(),
+    // The newest fight, so leaving the page mid-fight picks it back up.
+    bossRuns().findOne({ userId: oid(userId), expeditionId }, { sort: { startedAt: -1 }, projection: { state: 1 } }),
   ]);
   const exp = doc?.expeditions?.[expeditionId] ?? {};
   const done: Record<string, { version: number; at: string }> = {};
@@ -74,7 +76,7 @@ export async function loadState(userId: string, expeditionId: string) {
     passingCode,
     seen,
     notes: pages.map((n) => n.page),
-    boss: { best: exp.boss?.bestPercent ?? null, run: exp.boss?.run ?? null },
+    boss: { best: exp.boss?.bestPercent ?? null, run: lastRun?.state ?? null },
   };
 }
 
@@ -107,7 +109,8 @@ export async function recordAttempt(
     activityType: a.activityType,
     correct,
     hintsUsed,
-    ...(code !== undefined ? { code } : {}),
+    // Code is kept only when it passed (progress keeps the latest passing code too).
+    ...(correct && code !== undefined ? { code } : {}),
     createdAt: now,
   });
   if (!correct) return;
@@ -135,44 +138,70 @@ export async function deleteNote(userId: string, pageId: string) {
   await notes().deleteOne({ userId: oid(userId), pageId });
 }
 
+export type BossAnswer = { questionId: string; level: string; right: boolean; timedOut: boolean; ms: number };
+
 /**
- * Save the fight in progress. When it ends, record it once in bossRuns, and
- * keep the best winning percent (with the server's time) on progress.
+ * Save a boss fight as it goes: one bossRuns document per fight, from its
+ * first question to its end, holding every answer and the fight's state (so
+ * leaving the page doesn't reset it). Starting a new fight marks an unfinished
+ * older one abandoned. A win also keeps the best percent on progress, with the
+ * server's time.
  */
 export async function saveBossRun(
   userId: string,
   expeditionId: string,
-  run: { id?: string; phase: string; right: number; total: number; asked: string[]; startedAt?: string } & Record<string, unknown>,
+  run: { id: string; phase: string; right: number; total: number; answers: BossAnswer[]; startedAt?: string } & Record<string, unknown>,
 ) {
   await ensureProgress(userId);
   const now = new Date();
-  const boss = `expeditions.${expeditionId}.boss`;
-  await progress().updateOne({ userId: oid(userId) }, { $set: { [`${boss}.run`]: run, updatedAt: now } });
-  if ((run.phase !== "won" && run.phase !== "lost") || !run.id) return;
+  const ended = run.phase === "won" || run.phase === "lost";
   const percent = run.total ? Math.round((100 * run.right) / run.total) : 0;
-  const inserted = await bossRuns()
-    .updateOne(
-      { userId: oid(userId), runId: run.id },
-      {
-        $setOnInsert: {
-          userId: oid(userId),
-          runId: run.id,
-          sectionId: null,
-          expeditionId,
-          questions: run.asked,
-          outcome: run.phase,
-          right: run.right,
-          total: run.total,
-          percentCorrect: percent,
-          startedAt: run.startedAt ? new Date(run.startedAt) : null,
-          endedAt: now,
-        },
+  const startedAt = run.startedAt ? new Date(run.startedAt) : now;
+  // A finished fight is never changed again.
+  const result = await bossRuns().updateOne(
+    { userId: oid(userId), runId: run.id, outcome: "in-progress" },
+    {
+      $set: {
+        questions: run.answers,
+        right: run.right,
+        total: run.total,
+        percentCorrect: percent,
+        outcome: ended ? run.phase : "in-progress",
+        state: run,
+        updatedAt: now,
+        ...(ended ? { endedAt: now } : {}),
       },
-      { upsert: true },
-    )
-    .then((r) => r.upsertedCount === 1);
-  if (!inserted || run.phase !== "won") return;
-  // A new best (or a first win) records which run and when.
+    },
+  );
+  if (result.matchedCount === 0) {
+    const exists = await bossRuns().countDocuments({ userId: oid(userId), runId: run.id });
+    if (exists) return; // already finished
+    await bossRuns().updateMany(
+      { userId: oid(userId), expeditionId, outcome: "in-progress" },
+      { $set: { outcome: "abandoned", endedAt: now, "state.phase": "lost" } },
+    );
+    await bossRuns()
+      .insertOne({
+        userId: oid(userId),
+        runId: run.id,
+        sectionId: null,
+        expeditionId,
+        questions: run.answers,
+        right: run.right,
+        total: run.total,
+        percentCorrect: percent,
+        outcome: ended ? run.phase : "in-progress",
+        state: run,
+        startedAt,
+        updatedAt: now,
+        ...(ended ? { endedAt: now } : {}),
+      })
+      .catch((err) => {
+        if (err?.code !== 11000) throw err; // a duplicate means another tab saved it first
+      });
+  }
+  if (run.phase !== "won") return;
+  const boss = `expeditions.${expeditionId}.boss`;
   await progress().updateOne(
     { userId: oid(userId), $or: [{ [`${boss}.bestPercent`]: { $exists: false } }, { [`${boss}.bestPercent`]: { $lt: percent } }] },
     { $set: { [`${boss}.bestPercent`]: percent, [`${boss}.bestRunId`]: run.id, [`${boss}.completedAt`]: now } },
