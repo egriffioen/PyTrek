@@ -80,6 +80,14 @@ export async function loadState(userId: string, expeditionId: string) {
   };
 }
 
+/** A student's best boss win for an expedition, with the server's time, or null. */
+export async function bossCompletion(userId: string, expeditionId: string) {
+  const doc = await progress().findOne({ userId: oid(userId) }, { projection: { [`expeditions.${expeditionId}.boss`]: 1 } });
+  const boss = doc?.expeditions?.[expeditionId]?.boss;
+  if (!boss?.completedAt || boss.bestPercent === undefined) return null;
+  return { percent: boss.bestPercent, completedAt: boss.completedAt };
+}
+
 async function ensureProgress(userId: string) {
   await ensureIndexes();
   const now = new Date();

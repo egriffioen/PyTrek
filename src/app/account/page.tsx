@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PytrekLogo } from "@/components/story/marks";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -40,8 +39,7 @@ async function AccountDetails() {
 export default function AccountPage() {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-12">
-      <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-        <PytrekLogo className="h-7 w-7" />
+      <Link href="/" className="text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
         PyTrek
       </Link>
       <div className="mt-6">

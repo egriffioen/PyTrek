@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { PytrekLogo } from "@/components/story/marks";
 import type { ReactNode } from "react";
+import { PytrekLogo } from "@/components/story/marks";
 
 /** Shared layout pieces for the sign-in / sign-up / reset pages. */
 
@@ -12,9 +12,9 @@ export function AuthCard({ title, subtitle, children, footer }: {
 }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
-      <Link href="/" className="mb-6 inline-flex items-center gap-2 self-start text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-        <PytrekLogo className="h-7 w-7" />
-        PyTrek
+      <Link href="/" className="mb-6 flex flex-col items-center gap-2 self-center text-emerald-700 dark:text-emerald-400">
+        <PytrekLogo className="h-16 w-16" />
+        <span className="text-sm font-semibold uppercase tracking-widest">PyTrek</span>
       </Link>
       <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>

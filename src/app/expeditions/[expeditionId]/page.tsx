@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PytrekLogo } from "@/components/story/marks";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -57,8 +56,7 @@ async function Expedition({ params }: { params: Params }) {
     <main className="flex flex-1 flex-col bg-sand dark:bg-stone-950">
       <section className="bg-emerald-900 px-4 py-8 text-paper dark:bg-emerald-950">
         <div className="mx-auto max-w-6xl">
-          <Link href="/expeditions" className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-emerald-300">
-            <PytrekLogo className="h-6 w-6" />
+          <Link href="/expeditions" className="text-sm font-semibold uppercase tracking-widest text-emerald-300">
             PyTrek
           </Link>
           <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-emerald-200">Expedition</p>

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { PytrekLogo } from "@/components/story/marks";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Activity, Lesson, NotebookTabs } from "@/lib/content";
 import { useAccountSync } from "@/lib/account-sync";
@@ -108,8 +107,7 @@ export function LessonPlayer({
       <header className="bg-emerald-900 px-4 pb-6 pt-5 text-paper dark:bg-emerald-950">
         <div className="mx-auto max-w-4xl">
           <nav className="text-sm text-emerald-200">
-            <Link href="/expeditions" className="inline-flex items-center gap-2 font-semibold uppercase tracking-widest text-emerald-300">
-              <PytrekLogo className="h-6 w-6" />
+            <Link href="/expeditions" className="font-semibold uppercase tracking-widest text-emerald-300">
               PyTrek
             </Link>
             <span className="mx-2">/</span>

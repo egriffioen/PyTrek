@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ParkRegion } from "@/lib/park";
+import { PYTREK_LOGO_PATHS } from "@/components/story/pytrek-logo-paths";
 
 /**
  * Pythonia National Park, drawn like the ranger's sketch maps: each expedition
@@ -118,9 +119,29 @@ export function ParkMap({ stops }: { stops: ParkStop[] }) {
                 <path key={i} d={`M ${x} ${y} l -9 18 h 18 Z M ${x} ${y + 8} l -11 18 h 22 Z M ${x} ${y + 26} v 7`} strokeWidth={1.2} stroke="#5f7a52" fill="#cfdcc2" fillOpacity={0.7} />
               ))}
             </g>
-            <text x="1180" y="670" textAnchor="end" className="font-ranger" fontSize="18" fill="#6b5b45">
-              Pythonia National Park
-            </text>
+            {/* The park emblem, like the seal on a real park map */}
+            <g transform="translate(1110 600)" aria-hidden>
+              <defs>
+                <path id="emblem-top" d="M -54 0 A 54 54 0 0 1 54 0" />
+                <path id="emblem-bottom" d="M -58 0 A 58 58 0 0 0 58 0" />
+              </defs>
+              <circle r="74" fill="#fbf5e6" stroke="#6b5b45" strokeWidth={2} />
+              <circle r="68" fill="none" stroke="#6b5b45" strokeWidth={0.8} />
+              <circle r="40" fill="#e8dcc0" stroke="#6b5b45" strokeWidth={1.2} />
+              <text className="font-ranger" fontSize="14" fill="#3f3a2e" letterSpacing="3">
+                <textPath href="#emblem-top" startOffset="50%" textAnchor="middle">PYTHONIA</textPath>
+              </text>
+              <text className="font-ranger" fontSize="13" fill="#3f3a2e" letterSpacing="2" dy="11">
+                <textPath href="#emblem-bottom" startOffset="50%" textAnchor="middle">NATIONAL PARK</textPath>
+              </text>
+              <g transform="translate(-26 -26) scale(0.1625)" fill="#064e3b">
+                <g transform="translate(0,318) scale(0.1,-0.1)">
+                  {PYTREK_LOGO_PATHS.map((d, i) => (
+                    <path key={i} d={d} />
+                  ))}
+                </g>
+              </g>
+            </g>
 
             <path d={trail} fill="none" stroke="#a0522d" strokeWidth={3} strokeDasharray="2 11" strokeLinecap="round" opacity={0.6} filter="url(#park-pencil)" />
 

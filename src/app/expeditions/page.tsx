@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { PytrekLogo } from "@/components/story/marks";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getExpedition } from "@/lib/content";
@@ -19,8 +18,7 @@ export default function ExpeditionsPage() {
     <main className="flex flex-1 flex-col bg-sand">
       <header className="bg-emerald-900 px-4 py-3 text-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 text-sm">
-          <Link href="/" className="flex items-center gap-2 font-semibold uppercase tracking-widest text-emerald-300">
-            <PytrekLogo className="h-6 w-6" />
+          <Link href="/" className="font-semibold uppercase tracking-widest text-emerald-300">
             PyTrek
           </Link>
           <Suspense fallback={<span />}>
