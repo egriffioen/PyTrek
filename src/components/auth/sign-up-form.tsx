@@ -27,7 +27,7 @@ export function SignUpForm() {
       email,
       password,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      callbackURL: "/account", // where the verification link lands
+      callbackURL: "/expeditions", // where the verification link lands
     });
     setBusy(false);
 

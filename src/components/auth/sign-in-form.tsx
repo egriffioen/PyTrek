@@ -10,7 +10,7 @@ export function SignInForm() {
   const router = useRouter();
   // Only our own pages: "/x" but not "//other.site".
   const asked = useSearchParams().get("next");
-  const next = asked && /^\/(?!\/)/.test(asked) ? asked : "/account";
+  const next = asked && /^\/(?!\/)/.test(asked) ? asked : "/expeditions";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<React.ReactNode>(null);
 
@@ -41,7 +41,7 @@ export function SignInForm() {
             type="button"
             className="font-medium underline"
             onClick={async () => {
-              const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/account" });
+              const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/expeditions" });
               setError(error?.status === 429
                 ? "Too many requests. Wait a minute and try again."
                 : "If that account needs confirming, we sent a new link. Check your inbox.");

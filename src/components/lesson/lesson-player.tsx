@@ -107,7 +107,7 @@ export function LessonPlayer({
       <header className="bg-emerald-900 px-4 pb-6 pt-5 text-paper dark:bg-emerald-950">
         <div className="mx-auto max-w-4xl">
           <nav className="text-sm text-emerald-200">
-            <Link href="/" className="font-semibold uppercase tracking-widest text-emerald-300">
+            <Link href="/expeditions" className="font-semibold uppercase tracking-widest text-emerald-300">
               PyTrek
             </Link>
             <span className="mx-2">/</span>
