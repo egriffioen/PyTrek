@@ -7,7 +7,8 @@ import type { ParkRegion } from "@/lib/park";
 
 /**
  * Pythonia National Park, drawn like the ranger's sketch maps: each expedition
- * is a region (meadow, forest, lake, canyon, mountain) joined by one trail.
+ * is a region (meadow, forest, cliffs, tide pools, arches, mesa, river, caves,
+ * mountain) joined by one trail (docs/expedition-plan.md).
  * Open expeditions link to their own map; the others say "coming soon". On
  * narrow screens the map scrolls sideways, and the list below it has the same
  * links.
@@ -15,20 +16,25 @@ import type { ParkRegion } from "@/lib/park";
 
 export type ParkStop = ParkRegion & { title: string | null; href: string | null };
 
-const W = 1160;
-const H = 600;
+const W = 1200;
+const H = 690;
+type Side = "above" | "below" | "left" | "right";
 // Where each region's stop sits, and which side its label goes on.
-const SPOTS: Record<ParkRegion["place"], { x: number; y: number; label: "above" | "below" }> = {
-  meadow: { x: 150, y: 430, label: "below" },
-  forest: { x: 330, y: 230, label: "below" },
-  lake: { x: 560, y: 340, label: "below" },
-  canyon: { x: 760, y: 470, label: "below" },
-  mountain: { x: 960, y: 190, label: "below" },
+const SPOTS: Record<ParkRegion["place"], { x: number; y: number; label: Side }> = {
+  meadow: { x: 190, y: 580, label: "left" },
+  forest: { x: 390, y: 455, label: "below" },
+  cliffs: { x: 210, y: 330, label: "below" },
+  tidepools: { x: 120, y: 160, label: "above" },
+  arches: { x: 370, y: 170, label: "above" },
+  mesa: { x: 620, y: 250, label: "below" },
+  river: { x: 660, y: 520, label: "left" },
+  caves: { x: 870, y: 480, label: "below" },
+  mountain: { x: 1030, y: 240, label: "below" },
 };
 
 const TREES = [
-  [220, 120], [250, 140], [280, 112], [310, 140], [340, 116], [370, 138], [400, 118], [236, 176], [268, 200], [392, 182], [420, 160], [440, 200],
-  [60, 300], [84, 320], [520, 520], [548, 540], [880, 540], [1090, 470], [1110, 500],
+  [300, 360], [330, 340], [360, 362], [392, 338], [424, 360], [456, 340], [486, 364], [316, 400], [470, 400],
+  [520, 470], [548, 492], [60, 470], [84, 492], [1120, 560], [1146, 584], [960, 600], [760, 640],
 ];
 
 function wrap(text: string, max = 16) {
@@ -61,7 +67,7 @@ export function ParkMap({ stops }: { stops: ParkStop[] }) {
     <div>
       <figure className="overflow-hidden rounded-md border border-stone-300 bg-[#fbf5e6] shadow-md">
         <div ref={frameRef} className="overflow-x-auto">
-          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[52rem]" role="group" aria-label="Map of Pythonia National Park">
+          <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full min-w-[56rem]" role="group" aria-label="Map of Pythonia National Park">
             <defs>
               <filter id="park-pencil" x="-5%" y="-5%" width="110%" height="110%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" />
@@ -73,24 +79,46 @@ export function ParkMap({ stops }: { stops: ParkStop[] }) {
             </defs>
             <rect width={W} height={H} fill="url(#park-paper)" />
 
-            {/* Pencil sketch: meadow, forest, lake, river canyon, mountain */}
+            {/* Pencil sketch of the park */}
             <g filter="url(#park-pencil)" fill="none" stroke="#8b7a5c" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M 40 470 Q 150 400 270 470 T 380 520" strokeWidth={1} opacity={0.5} />
-              {[[100, 470], [130, 486], [190, 476], [220, 494]].map(([x, y], i) => (
+              {/* Ocean and lighthouse (top left) */}
+              <path d="M 0 0 H 250 C 230 60 170 90 190 150 C 210 220 120 260 70 300 C 40 320 20 330 0 330 Z" stroke="#5d7f8c" strokeWidth={1.4} fill="#d6e6ee" fillOpacity={0.8} />
+              <path d="M 40 60 q 10 -6 20 0 t 20 0 M 120 50 q 10 -6 20 0 t 20 0 M 50 240 q 10 -6 20 0 t 20 0" stroke="#5d7f8c" strokeWidth={1} />
+              <path d="M 196 92 l 6 -46 h 12 l 6 46 Z M 200 46 l 8 -10 l 8 10 M 196 92 h 24" stroke="#6b5b45" strokeWidth={1.2} fill="#fffdf8" />
+              <path d="M 200 64 h 16" stroke="#b91c1c" strokeWidth={3} />
+              {/* Tide pools */}
+              {[[150, 205, 16], [178, 232, 11], [118, 230, 12]].map(([x, y, r], i) => (
+                <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.6} stroke="#5d7f8c" strokeWidth={1} fill="#dbe9ea" />
+              ))}
+              {/* Arches */}
+              <path d="M 410 210 V 170 C 410 120 490 120 490 170 V 210 M 426 210 V 172 C 426 140 474 140 474 172 V 210" stroke="#9a5b3c" strokeWidth={1.6} fill="#f0c9a8" fillOpacity={0.5} />
+              <path d="M 500 210 V 186 C 500 160 540 160 540 186 V 210 M 510 210 V 188 C 510 172 530 172 530 188 V 210" stroke="#9a5b3c" strokeWidth={1.4} fill="#f0c9a8" fillOpacity={0.5} />
+              {/* The cliffs */}
+              <path d="M 230 300 L 250 250 L 270 262 L 290 215 L 310 230 L 330 196 L 352 300" stroke="#6b5b45" strokeWidth={1.6} fill="#e3d6bd" fillOpacity={0.7} />
+              <path d="M 262 270 v 24 M 300 238 v 50 M 330 214 v 70" stroke="#6b5b45" strokeWidth={0.8} opacity={0.6} />
+              {/* Mesa and dunes */}
+              <path d="M 560 220 L 590 150 H 720 L 752 220 Z" stroke="#9a5b3c" strokeWidth={1.6} fill="#ecc89e" fillOpacity={0.6} />
+              <path d="M 690 300 q 30 -26 60 0 t 60 0 M 720 330 q 30 -22 60 0" stroke="#b08a4a" strokeWidth={1.2} />
+              {/* The river and rapids */}
+              <path d="M 740 196 C 720 290 690 360 700 440 S 640 600 620 690" stroke="#cfe0e6" strokeWidth={14} />
+              <path d="M 740 196 C 720 290 690 360 700 440 S 640 600 620 690" stroke="#5d7f8c" strokeWidth={1.2} />
+              <path d="M 690 470 l 8 -5 l 8 5 M 676 560 l 8 -5 l 8 5" stroke="#5d7f8c" strokeWidth={1} />
+              {/* Echo Caverns */}
+              <path d="M 800 450 C 810 390 930 380 950 450 Z" stroke="#6b5b45" strokeWidth={1.6} fill="#d8cdb8" fillOpacity={0.8} />
+              <path d="M 840 450 C 840 420 868 420 868 450 Z M 892 450 C 892 430 912 430 912 450 Z" stroke="#3f3a2e" strokeWidth={1} fill="#57534e" fillOpacity={0.7} />
+              {/* The mountain */}
+              <path d="M 880 380 L 1030 80 L 1190 380 Z" strokeWidth={2} stroke="#6b5b45" fill="#e8dcc0" fillOpacity={0.8} />
+              <path d="M 1000 140 L 1030 80 L 1060 140 L 1044 134 L 1032 150 L 1020 134 Z" strokeWidth={1.2} stroke="#6b5b45" fill="#fffdf8" />
+              {/* Trailhead meadow */}
+              <path d="M 40 640 Q 170 560 320 640" strokeWidth={1} opacity={0.5} />
+              {[[100, 620], [140, 600], [250, 612], [280, 630]].map(([x, y], i) => (
                 <path key={i} d={`M ${x} ${y} q 3 -8 6 0 m -3 0 v -10`} strokeWidth={1} stroke="#7a8f5a" />
               ))}
-              <path d="M 470 330 C 470 280 640 280 650 330 C 660 390 480 400 470 330 Z" strokeWidth={1.4} stroke="#5d7f8c" fill="#dbe9ea" fillOpacity={0.7} />
-              <path d="M 520 320 q 8 -5 16 0 t 16 0 M 560 346 q 8 -5 16 0 t 16 0" strokeWidth={1} stroke="#5d7f8c" />
-              <path d="M 650 336 C 700 380 690 440 740 470 S 820 540 860 600" strokeWidth={10} stroke="#cfe0e6" />
-              <path d="M 650 336 C 700 380 690 440 740 470 S 820 540 860 600" strokeWidth={1.2} stroke="#5d7f8c" />
-              <path d="M 690 420 l 30 -60 l 26 20 M 800 470 l 40 -50 l 30 30" strokeWidth={1.4} stroke="#8b6b4a" />
-              <path d="M 820 330 L 960 70 L 1110 330 Z" strokeWidth={2} stroke="#6b5b45" fill="#e8dcc0" fillOpacity={0.8} />
-              <path d="M 930 126 L 960 70 L 990 126 L 974 120 L 962 136 L 950 120 Z" strokeWidth={1.2} stroke="#6b5b45" fill="#fffdf8" />
               {TREES.map(([x, y], i) => (
                 <path key={i} d={`M ${x} ${y} l -9 18 h 18 Z M ${x} ${y + 8} l -11 18 h 22 Z M ${x} ${y + 26} v 7`} strokeWidth={1.2} stroke="#5f7a52" fill="#cfdcc2" fillOpacity={0.7} />
               ))}
             </g>
-            <text x="64" y="560" className="font-ranger" fontSize="18" fill="#6b5b45">
+            <text x="1180" y="670" textAnchor="end" className="font-ranger" fontSize="18" fill="#6b5b45">
               Pythonia National Park
             </text>
 
@@ -99,9 +127,12 @@ export function ParkMap({ stops }: { stops: ParkStop[] }) {
             {stops.map((stop, i) => {
               const p = points[i];
               const open = Boolean(stop.href);
-              const lines = wrap(stop.topic);
-              const below = p.label === "below";
-              const y0 = below ? p.y + 52 : p.y - 46 - lines.length * 20;
+              const lines = [...wrap(stop.topic), stop.placeName];
+              const side = p.label;
+              const tx = side === "left" ? p.x - 36 : side === "right" ? p.x + 36 : p.x;
+              const anchor = side === "left" ? "end" : side === "right" ? "start" : "middle";
+              const tall = (lines.length - 1) * 21 + 19;
+              const y0 = side === "below" ? p.y + 50 : side === "above" ? p.y - 40 - tall : p.y + 6 - tall / 2;
               const marker = (
                 <g>
                   {open && <circle cx={p.x} cy={p.y} r={32} fill="none" stroke="#d97706" strokeWidth={2.5} strokeDasharray="5 5" />}
@@ -117,13 +148,13 @@ export function ParkMap({ stops }: { stops: ParkStop[] }) {
                   <text x={p.x} y={p.y + 8} textAnchor="middle" className="font-ranger" fontSize="22" fill={open ? "#3f3a2e" : "#a8a29e"}>
                     {i + 1}
                   </text>
-                  <text x={p.x} y={y0} textAnchor="middle" className="font-ranger" fontSize="19" stroke="#f6edd8" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" fill={open ? "#2f2a20" : "#8a8580"}>
+                  <text x={tx} y={y0} textAnchor={anchor} className="font-ranger" fontSize="19" stroke="#f6edd8" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" fill={open ? "#2f2a20" : "#8a8580"}>
                     {lines.map((line, j) => (
-                      <tspan key={j} x={p.x} dy={j === 0 ? 0 : 21}>
+                      <tspan key={j} x={tx} dy={j === 0 ? 0 : 21} fontSize={j === lines.length - 1 ? 15 : undefined} fill={j === lines.length - 1 ? "#6b5b45" : undefined}>
                         {line}
                       </tspan>
                     ))}
-                    <tspan x={p.x} dy={19} fontSize="14" fill={open ? "#b45309" : "#a8a29e"}>
+                    <tspan x={tx} dy={19} fontSize="14" fill={open ? "#b45309" : "#a8a29e"}>
                       {open ? "open" : "coming soon"}
                     </tspan>
                   </text>
@@ -156,14 +187,14 @@ export function ParkMap({ stops }: { stops: ParkStop[] }) {
             {stop.href ? (
               <Link href={stop.href} className="block rounded-lg border-2 border-emerald-700 bg-paper px-4 py-3 hover:bg-emerald-50">
                 <span className="text-sm text-stone-600">
-                  {i + 1}. {stop.topic}
+                  {i + 1}. {stop.placeName} · {stop.topic}
                 </span>
                 <span className="block font-semibold text-emerald-900">{stop.title}</span>
               </Link>
             ) : (
               <div className="rounded-lg border border-dashed border-stone-400 px-4 py-3 text-stone-600">
                 <span className="text-sm">
-                  {i + 1}. {stop.topic}
+                  {i + 1}. {stop.placeName} · {stop.topic}
                 </span>
                 <span className="block">Coming soon</span>
               </div>
