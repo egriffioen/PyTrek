@@ -1,4 +1,5 @@
 import { HelloPython } from "@/components/home/hello-python";
+import { PytrekLogo } from "@/components/story/marks";
 import { AuthButtons, INTRO_TEXT } from "@/components/home/home-content";
 
 /**
@@ -13,9 +14,12 @@ export default function Home() {
         <div className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-[3fr_2fr]">
           <div>
             {/* No `uppercase` class here, so "PyTrek" keeps its capitalization. */}
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-              Welcome to <span className="text-emerald-300">PyTrek</span>!
-            </h1>
+            <div className="flex items-center gap-4">
+              <PytrekLogo className="h-16 w-16 flex-none text-emerald-300 sm:h-20 sm:w-20" />
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+                Welcome to <span className="text-emerald-300">PyTrek</span>!
+              </h1>
+            </div>
             <p className="mt-4 text-lg leading-relaxed text-emerald-50">{INTRO_TEXT}</p>
           </div>
           <div className="w-full">

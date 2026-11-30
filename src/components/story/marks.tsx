@@ -4,6 +4,7 @@
  */
 
 import { MILESTONE_PATHS } from "./milestone-paths";
+import { PYTREK_LOGO_PATHS } from "./pytrek-logo-paths";
 
 type MarkProps = { className?: string; title?: string };
 
@@ -18,6 +19,19 @@ export function MilestoneMark({ className = "h-5 w-5", title }: MarkProps) {
       {MILESTONE_PATHS.map((d, i) => (
         <path key={i} d={d} />
       ))}
+    </svg>
+  );
+}
+
+/** The PyTrek logo (the user's design, src/app/Ella_pytrek_logo.svg), in the current text color. */
+export function PytrekLogo({ className = "h-6 w-6", title }: MarkProps) {
+  return (
+    <svg viewBox="0 0 320 318" className={className} fill="currentColor" {...svgProps(title)}>
+      <g transform="translate(0,318) scale(0.1,-0.1)">
+        {PYTREK_LOGO_PATHS.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+      </g>
     </svg>
   );
 }
