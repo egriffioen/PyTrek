@@ -1,6 +1,6 @@
 # PyTrek: project status and next steps
 
-*Last updated: Friday 11/27/2026 · Hours logged: **24.75** (target 30–40)*
+*Last updated: Monday 11/30/2026 · Hours logged: **26** (target 30–40)*
 
 ## Questions waiting for you (from 11/19)
 1. ~~Character names~~ Kept (11/24): Ruth Calloway, SCOUT-7, TrailTalk, PythoniaTrails.
