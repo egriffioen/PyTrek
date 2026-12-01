@@ -11,7 +11,7 @@ sources:
   - rq/web-scraping#crawling-multiple-pages
   - lecture/l24
 choices:
-  - text: "It keeps a list of pages **to visit** and a set of pages **already visited**: take a page off the list, skip it if it's been seen, fetch it, and add its links to the list."
+  - text: "It keeps a list of pages to visit and a set of pages already visited: take a page off the list, skip it if it's been seen, fetch it, and add its links to the list."
     correct: true
     feedback: "Right. The visited set is what keeps it from going around in circles forever."
   - text: "It downloads the whole website in one request, then searches through it."

@@ -11,7 +11,7 @@ sources:
   - lab/html-tags-and-attributes#Q1
   - lecture/l21
 choices:
-  - text: "`soup.find(\"td\")` gives the **first** `<td>` tag (or `None` if there isn't one); `soup.find_all(\"td\")` gives a **list** of every `<td>` tag."
+  - text: "`soup.find(\"td\")` gives the first `<td>` tag (or `None` if there isn't one); `soup.find_all(\"td\")` gives a list of every `<td>` tag."
     correct: true
     feedback: "Right. `find` stops at the first match; `find_all` collects them all in a list (an empty list if there are none)."
   - text: "`soup.find(\"td\")` gives the text inside the first `<td>`, like `\"2.1 mi\"`; `find_all` gives the tags."
@@ -27,13 +27,23 @@ remember:
 
 ## Story
 
-Ruth reads over your shoulder. "Can it get me *the* distance, or *every*
-number on the page? I need to know which I'm looking at."
+Ruth reads over your shoulder. "Can it get me just the distance, or every
+number on the page? I need to know which one I'm looking at."
 
 ## Learn
 
 BeautifulSoup searches a page by tag name. Trail pages keep their facts in a
 `<table>`, where each `<tr>` is a row and each `<td>` is a cell.
+
+BeautifulSoup has two ways to search:
+
+- `soup.find("td")` stops at the first `<td>` on the page and gives you that
+  one tag. If the page has no `<td>`, it gives you `None`.
+- `soup.find_all("td")` keeps going to the end of the page and gives you a
+  list of every `<td>` tag, in page order. If there are none, the list is empty.
+
+Either way you get tags, not words. Call `.get_text()` on a tag to read the
+text inside it.
 
 ## Task
 

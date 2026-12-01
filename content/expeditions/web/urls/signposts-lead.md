@@ -41,9 +41,9 @@ One function you already wrote, to reuse here:
 
 ## Task
 
-Write `offsite_links(url)` that returns a **list of `(domain, query)` tuples**,
-one for each link on the page that leaves `pythoniatrails.test`, in the order
-they appear.
+Write `offsite_links(url)` that returns a **list of tuples**, one for each link on the
+page that leaves `pythoniatrails.test`, in the order they appear. Each tuple
+is `(domain, query)`.
 
 ```python starter
 from urllib.parse import urlparse

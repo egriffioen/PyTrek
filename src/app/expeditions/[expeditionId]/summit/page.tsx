@@ -17,7 +17,7 @@ export function generateStaticParams() {
 /** The boss fight at the end of an expedition. */
 export default function SummitPage({ params }: PageProps<"/expeditions/[expeditionId]/summit">) {
   return (
-    <Suspense fallback={<main className="flex-1 bg-neutral-950" aria-busy="true" />}>
+    <Suspense fallback={<main className="flex-1 bg-sand dark:bg-stone-950" aria-busy="true" />}>
       <Summit params={params} />
     </Suspense>
   );
@@ -42,6 +42,7 @@ async function Summit({ params }: { params: Params }) {
         agentName: expedition.characters?.agent.name ?? "The culprit",
       }}
       userId={user.id}
+      userName={user.name}
       clueMilestones={expedition.lessons.filter((l) => l.clue).flatMap((l) => l.activities.filter((a) => a.stage === "milestone").map((a) => a.id))}
     />
   );

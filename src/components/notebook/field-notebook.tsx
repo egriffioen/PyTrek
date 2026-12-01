@@ -76,8 +76,12 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
         @media (min-width: 64rem) {
           body { padding-right: ${open ? "29rem" : "0"}; }
           @media (prefers-reduced-motion: no-preference) { body { transition: padding-right 300ms cubic-bezier(0, 0, 0.2, 1); } }
+        }
+        @media (min-width: 80rem) {
+          body { padding-right: ${open ? "36rem" : "0"}; }
         }`}</style>
-      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 w-full overflow-hidden sm:w-[29rem]">
+      {/* Wider on big screens, so a line of code fits on one line more often. */}
+      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 w-full overflow-hidden sm:w-[29rem] xl:w-[36rem]">
       {/* Always here, so it can slide away as well as in. */}
       <aside
         aria-label="Field notebook"

@@ -34,7 +34,7 @@ const STOP_POINTS: { x: number; y: number; label: "above" | "below" | "left" }[]
   { x: 838, y: 296, label: "left" },
   { x: 970, y: 220, label: "below" },
 ];
-const SUMMIT = { x: 905, y: 100 };
+const SUMMIT = { x: 905, y: 86 };
 const RIDGE =
   "M 408 522 L 470 470 L 520 455 L 590 372 L 628 360 L 700 262 L 738 248 L 800 172 L 828 166 L 905 84 L 950 150 L 972 142 L 1030 232 L 1056 236 L 1110 330 L 1152 392";
 
@@ -97,7 +97,7 @@ function SummitLink({ href, label, children }: { href: string | null; label: str
         router.push(href);
       }}
     >
-      <rect x={SUMMIT.x - 190} y={SUMMIT.y - 66} width={230} height={56} fill="transparent" />
+      <rect x={SUMMIT.x - 200} y={SUMMIT.y - 30} width={230} height={60} fill="transparent" />
       {children}
     </a>
   );
@@ -167,15 +167,28 @@ export function TrailMap({ stops, summitLabel, summitHref }: { stops: MapStop[];
         </text>
 
         {/* Summit */}
+        {/* A stop like the lessons' (so the trail reads as one route), with a flag instead of a number. */}
         <SummitLink href={summitHref} label={`Summit: ${summitLabel}`}>
-        <g filter="url(#pencil)" stroke="#7a3410" strokeLinecap="round" strokeLinejoin="round">
-          <path d={`M ${SUMMIT.x} ${SUMMIT.y - 18} v -36`} strokeWidth={2} fill="none" />
-          <path d={`M ${SUMMIT.x} ${SUMMIT.y - 54} l 26 8 l -26 9 Z`} strokeWidth={1.5} fill="#c2410c" fillOpacity={0.75} />
+        {summitHref && nextIndex < 0 && doneCount === stops.length && (
+          <circle cx={SUMMIT.x} cy={SUMMIT.y} r={29} fill="none" stroke="#d97706" strokeWidth={2.5} strokeDasharray="5 5" />
+        )}
+        <circle
+          cx={SUMMIT.x}
+          cy={SUMMIT.y}
+          r={21}
+          fill={summitHref ? "#fffdf8" : "#fbf5e6"}
+          stroke={summitHref ? "#3f3a2e" : "#a8a29e"}
+          strokeWidth={2.2}
+          strokeDasharray={summitHref ? undefined : "4 4"}
+        />
+        <g stroke="#7a3410" strokeLinecap="round" strokeLinejoin="round">
+          <path d={`M ${SUMMIT.x - 6} ${SUMMIT.y + 12} v -25`} strokeWidth={2} fill="none" />
+          <path d={`M ${SUMMIT.x - 6} ${SUMMIT.y - 13} l 15 5 l -15 6 Z`} strokeWidth={1.3} fill="#c2410c" fillOpacity={0.85} />
         </g>
-        <text x={SUMMIT.x - 24} y={SUMMIT.y - 46} textAnchor="end" className="font-ranger" fontSize="20" fill="#3f3a2e">
+        <text x={SUMMIT.x - 34} y={SUMMIT.y - 4} textAnchor="end" className="font-ranger" fontSize="20" stroke="#f6edd8" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" fill="#3f3a2e">
           Summit
         </text>
-        <text x={SUMMIT.x - 24} y={SUMMIT.y - 24} textAnchor="end" className="font-ranger" fontSize="15" fill="#6b5b45">
+        <text x={SUMMIT.x - 34} y={SUMMIT.y + 18} textAnchor="end" className="font-ranger" fontSize="15" stroke="#f6edd8" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" fill="#6b5b45">
           {summitLabel}
         </text>
         </SummitLink>

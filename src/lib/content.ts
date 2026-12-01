@@ -99,6 +99,10 @@ export type BossQuestion = {
 export type BossContent = {
   address: string;
   opening: string;
+  /** First-visit taunt; `clues` lines are skipped for students who haven't found every clue. */
+  greeting: { line: string; clues: boolean }[];
+  /** What it says on later visits. */
+  again: string;
   hurt: string;
   wrong: string;
   timeout: string;

@@ -46,7 +46,7 @@ async function Certificate({ params }: { params: Params }) {
         <p className="text-lg font-semibold">No certificate yet</p>
         <p className="mt-1 text-stone-700">Win the boss fight at the summit to earn it.</p>
         <Link href={`/expeditions/${expeditionId}`} className="mt-4 inline-block rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
-          Back to the map
+          Back to the trail map
         </Link>
       </div>
     );
@@ -81,7 +81,7 @@ async function Certificate({ params }: { params: Params }) {
       </article>
       <p className="mt-6 text-center">
         <Link href="/expeditions" className="text-emerald-800 underline hover:text-emerald-950">
-          Back to your expeditions
+          Back to the Pythonia Map
         </Link>
       </p>
     </div>

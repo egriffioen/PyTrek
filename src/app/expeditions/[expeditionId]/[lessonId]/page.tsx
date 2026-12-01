@@ -65,6 +65,7 @@ async function Lesson({ params }: { params: Params }) {
       prerequisites={prerequisites}
       notebookTabs={getNotebookTabs()}
       userId={user.id}
+      userName={user.name}
       nextLesson={next ? { id: next.id, title: next.title } : null}
     />
   );

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { getExpedition } from "@/lib/content";
 import { PARK } from "@/lib/park";
 import { requireSession } from "@/lib/session";
 import { ParkMap } from "@/components/park/park-map";
+import { AccountLink } from "@/components/auth/account-link";
 
 export const metadata: Metadata = { title: "Your expeditions · PyTrek" };
 
@@ -16,13 +16,12 @@ export default function ExpeditionsPage() {
   });
   return (
     <main className="flex flex-1 flex-col bg-sand">
-      <header className="bg-emerald-900 px-4 py-3 text-paper">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 text-sm">
-          <Link href="/" className="font-semibold uppercase tracking-widest text-emerald-300">
-            PyTrek
-          </Link>
+      <header className="bg-emerald-900 px-4 py-3 text-paper sm:px-8 lg:px-12">
+        <div className="flex items-center justify-between gap-4 text-sm">
+          {/* Signed-in students' home, so the name isn't a link. */}
+          <span className="font-semibold uppercase tracking-widest text-emerald-300">PyTrek</span>
           <Suspense fallback={<span />}>
-            <AccountLink />
+            <Account />
           </Suspense>
         </div>
       </header>
@@ -37,14 +36,7 @@ export default function ExpeditionsPage() {
   );
 }
 
-async function AccountLink() {
+async function Account() {
   const { user } = await requireSession("/expeditions");
-  return (
-    <span className="flex items-center gap-3">
-      <span className="hidden text-emerald-100 sm:inline">{user.name}</span>
-      <Link href="/account" className="rounded border border-emerald-300/60 px-3 py-1 font-medium hover:bg-emerald-800">
-        Account
-      </Link>
-    </span>
-  );
+  return <AccountLink name={user.name} />;
 }

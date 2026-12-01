@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Activity, Lesson, NotebookTabs } from "@/lib/content";
 import { useAccountSync } from "@/lib/account-sync";
+import { BackLink } from "@/components/story/back-link";
+import { AccountLink } from "@/components/auth/account-link";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { SyncFailed } from "@/components/story/expedition-home";
 import { PythonRunner } from "@/lib/python-runner";
@@ -48,6 +50,7 @@ export function LessonPlayer({
   nextLesson,
   notebookTabs,
   userId,
+  userName,
 }: {
   expedition: ExpeditionInfo;
   lesson: Lesson;
@@ -57,6 +60,7 @@ export function LessonPlayer({
   nextLesson: { id: string; title: string } | null;
   notebookTabs: NotebookTabs;
   userId: string;
+  userName: string;
 }) {
   const progress = useLocalProgress();
   // Progress lives in the browser, so wait until we're in the browser to show activities.
@@ -104,17 +108,12 @@ export function LessonPlayer({
 
   return (
     <main className="flex flex-1 flex-col bg-sand dark:bg-stone-950">
-      <header className="bg-emerald-900 px-4 pb-6 pt-5 text-paper dark:bg-emerald-950">
-        <div className="mx-auto max-w-4xl">
-          <nav className="text-sm text-emerald-200">
-            <Link href="/expeditions" className="font-semibold uppercase tracking-widest text-emerald-300">
-              PyTrek
-            </Link>
-            <span className="mx-2">/</span>
-            <Link href={`/expeditions/${expedition.id}`} className="hover:underline">
-              {expedition.title}
-            </Link>
-          </nav>
+      <header className="bg-emerald-900 px-4 pb-6 pt-5 text-paper sm:px-8 lg:px-12 dark:bg-emerald-950">
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <BackLink href={`/expeditions/${expedition.id}`}>{expedition.title}</BackLink>
+            <AccountLink name={userName} />
+          </div>
           <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-emerald-200">
             Lesson {lessonNumber} of {lessonCount}
           </p>
@@ -289,7 +288,7 @@ function LessonEndLinks({
         href={`/expeditions/${expeditionId}`}
         className="rounded-lg border-2 border-emerald-700 px-5 py-2 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-200 dark:hover:bg-emerald-950"
       >
-        Back to the map
+        Back to the trail map
       </Link>
       {nextLesson && (
         <Link href={lessonHref(nextLesson.id)} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">

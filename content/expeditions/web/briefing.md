@@ -16,7 +16,7 @@ followed the website's directions to Hidden Falls and ended up in our
 maintenance yard. The hiker was very polite about it. The goats were not.
 
 Nobody on staff made those changes. I checked the site's edit history, and
-there's no person's name on them. They were made at odd hours, faster than
+none of the edits have a staff member's name on them. They were made at odd hours, faster than
 anyone could type.
 
 I can read a trail, but I can't write code. You can. I need someone who can

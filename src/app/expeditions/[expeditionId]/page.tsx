@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getExpedition, getExpeditions, getNotebookTabs } from "@/lib/content";
@@ -7,6 +6,8 @@ import { ExpeditionHome } from "@/components/story/expedition-home";
 import { FieldNotebook } from "@/components/notebook/field-notebook";
 import { requireSession } from "@/lib/session";
 import { PageHeaderSkeleton } from "@/components/lesson/page-skeleton";
+import { BackLink } from "@/components/story/back-link";
+import { AccountLink } from "@/components/auth/account-link";
 
 type Params = PageProps<"/expeditions/[expeditionId]">["params"];
 
@@ -54,11 +55,12 @@ async function Expedition({ params }: { params: Params }) {
 
   return (
     <main className="flex flex-1 flex-col bg-sand dark:bg-stone-950">
-      <section className="bg-emerald-900 px-4 py-8 text-paper dark:bg-emerald-950">
-        <div className="mx-auto max-w-6xl">
-          <Link href="/expeditions" className="text-sm font-semibold uppercase tracking-widest text-emerald-300">
-            PyTrek
-          </Link>
+      <section className="bg-emerald-900 px-4 py-8 text-paper sm:px-8 lg:px-12 dark:bg-emerald-950">
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <BackLink href="/expeditions">Pythonia Map</BackLink>
+            <AccountLink name={user.name} />
+          </div>
           <p className="mt-4 text-sm font-semibold uppercase tracking-wide text-emerald-200">Expedition</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{expedition.title}</h1>
           {expedition.story && <p className="mt-3 max-w-3xl text-emerald-50">{expedition.story}</p>}

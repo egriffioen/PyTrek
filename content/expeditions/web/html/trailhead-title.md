@@ -20,7 +20,7 @@ remember:
 ## Story
 
 Start with Aspen Loop, the trail MarathonMaya complained about. Before you can
-compare it with the ranger card, you need to be able to read the page at all.
+compare it with the ranger card, you need to read the page.
 
 ## Learn
 

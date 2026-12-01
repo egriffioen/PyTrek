@@ -9,7 +9,10 @@ import type { PublicBoss, PublicQuestion } from "@/lib/boss";
 import { saveBossWin, useBossBest } from "@/lib/boss-best";
 import { readRun, useBossRun, writeRun, type BossRun } from "@/lib/boss-run";
 import { useAccountSync } from "@/lib/account-sync";
-import { useLocalProgress } from "@/lib/local-progress";
+import { AccountLink } from "@/components/auth/account-link";
+import { markSeen, useLocalProgress } from "@/lib/local-progress";
+import { BackLink } from "@/components/story/back-link";
+import { Crt, Greeting } from "@/components/boss/crt";
 import { SyncFailed } from "@/components/story/expedition-home";
 import { PythonRunner, type RunImage } from "@/lib/python-runner";
 
@@ -23,7 +26,7 @@ const YOUR_HEALTH = 5;
 const SYSTEM_HEALTH = 3;
 
 const LEVELS: { id: Difficulty; name: string; damage: number; seconds: number; what: string; style: string }[] = [
-  { id: "easy", name: "Easy", damage: 1, seconds: 40, what: "A quick idea", style: "border-lime-400 text-lime-300 hover:bg-lime-400/15" },
+  { id: "easy", name: "Easy", damage: 1, seconds: 20, what: "A quick idea", style: "border-lime-400 text-lime-300 hover:bg-lime-400/15" },
   { id: "medium", name: "Medium", damage: 2, seconds: 60, what: "Read some code", style: "border-amber-300 text-amber-200 hover:bg-amber-300/15" },
   { id: "hard", name: "Hard", damage: 3, seconds: 150, what: "Write some code", style: "border-rose-400 text-rose-300 hover:bg-rose-400/15" },
 ];
@@ -89,11 +92,13 @@ export function BossFight({
   boss,
   expedition,
   userId,
+  userName,
   clueMilestones,
 }: {
   boss: PublicBoss;
   expedition: { id: string; title: string; harness: string; sites: Record<string, Record<string, string>>; workspace: Record<string, string>; mentorName: string; agentName: string };
   userId: string;
+  userName: string;
   /** Milestones that each reveal a clue, to warn students who come early. */
   clueMilestones: string[];
 }) {
@@ -106,6 +111,9 @@ export function BossFight({
   const saved = useBossRun(expedition.id);
   const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // Each visit starts at SCOUT-7's monitor; "Shut it down" zooms into the full terminal.
+  const [entered, setEntered] = useState(false);
+  const [zooming, setZooming] = useState(false);
 
   const run = saved && fits(saved, boss) ? saved : null;
   const { systems, target, you, level, result, stuck } = run ?? fresh(boss);
@@ -130,6 +138,19 @@ export function BossFight({
   const system = boss.systems[target];
   const found = clueMilestones.filter((id) => progress.done[id]).length;
   const early = found < clueMilestones.length;
+  // SCOUT-7's taunt, the first time a student ever opens the summit.
+  const greetingKey = `greeting:${expedition.id}`;
+  const greetingLines = boss.greeting.filter((g) => !g.clues || !early).map((g) => g.line);
+  const firstVisit = greetingLines.length > 0 && !progress.seen[greetingKey];
+  // Back in the middle of a question (its clock is running): skip the monitor.
+  const atComputer = !entered && phase !== "question" && phase !== "loading";
+
+  function enter() {
+    if (firstVisit) markSeen(greetingKey);
+    setZooming(true);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => setEntered(true), still ? 0 : 380);
+  }
 
   function start() {
     setProblem(null);
@@ -224,17 +245,40 @@ export function BossFight({
           : system.taunt;
 
   if (sync.failed) return <main className="flex-1 bg-sand"><SyncFailed /></main>;
-  if (!hydrated) return <main className="flex-1 bg-neutral-950" aria-busy="true" />;
+  if (!hydrated) return <main className="flex-1 bg-sand dark:bg-stone-950" aria-busy="true" />;
+
+  // The address gives away who runs it.
+  const address = !(phase === "intro" && early) && <span className="text-neutral-400">{boss.address}</span>;
+
+  if (atComputer)
+    return (
+      <main className="flex flex-1 flex-col overflow-hidden bg-sand dark:bg-stone-950">
+        <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-8">
+          <nav className="mb-6 flex flex-wrap items-center justify-between gap-2">
+            <BackLink href={`/expeditions/${expedition.id}`} tone="light">
+              Back to the trail map
+            </BackLink>
+            <AccountLink name={userName} tone="light" />
+          </nav>
+          <Crt zooming={zooming}>
+            <p className="text-sm">{address}</p>
+            <Greeting agent={expedition.agentName} lines={firstVisit ? greetingLines : [boss.again]} action="Shut it down" onDone={enter} />
+          </Crt>
+        </div>
+      </main>
+    );
 
   return (
-    <main className="flex flex-1 flex-col bg-neutral-950 font-agent text-lime-300">
+    <main className="terminal-enter flex flex-1 flex-col bg-neutral-950 font-agent text-lime-300">
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <nav className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <Link href={`/expeditions/${expedition.id}`} className="underline hover:text-lime-100">
-            Back to the map{phase === "question" ? " (the clock keeps running)" : ""}
+            Back to the trail map{phase === "question" ? " (the clock keeps running)" : ""}
           </Link>
-          {/* The address gives away who runs it. */}
-          {!(phase === "intro" && early) && <span className="text-neutral-400">{boss.address}</span>}
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {address}
+            <AccountLink name={userName} tone="terminal" />
+          </span>
         </nav>
 
         {phase === "intro" ? (
@@ -272,6 +316,12 @@ export function BossFight({
               })}
             </ul>
 
+            {you === 1 && (phase === "choose" || phase === "question" || phase === "loading" || phase === "result") && (
+              <p className="mt-4 rounded border border-rose-400 bg-rose-400/10 px-3 py-2 font-sans text-rose-200">
+                <strong>Warning: 1 health left.</strong> One more wrong answer, or running out of time, and {expedition.agentName} locks you out. The fight then starts over from the beginning.
+              </p>
+            )}
+
             <p role="status" className={`mt-5 border-y border-lime-300/25 py-3 ${result && !result.right ? "text-rose-300" : ""}`}>
               {expedition.agentName}&gt; {says}
             </p>
@@ -300,19 +350,21 @@ export function BossFight({
                       : `${result.timedOut ? "Out of time" : "Not that one"}. You lose 1 health.`}
                   </p>
                   {!result.right && question && <RightAnswer key={question.id} question={question} chosen={result.chosen} expeditionId={expedition.id} />}
-                  <Go onClick={keepGoing}>Keep going</Go>
+                  <Go onClick={keepGoing} focus={!result.timedOut}>Keep going</Go>
                 </div>
               )}
               {phase === "lost" && (
-                <div>
-                  <p className="font-sans text-xl font-bold text-rose-300">You&apos;re locked out.</p>
-                  {stuck && <p className="mt-1 font-sans text-neutral-200">There aren&apos;t enough questions left to take the {stuck} offline.</p>}
-                  <p className="mt-1 font-sans text-neutral-200">
-                    You took {systems.filter((h) => h === 0).length} of {systems.length} systems offline. You can try again as many times as you like.
-                  </p>
+                <Lost
+                  agentName={expedition.agentName}
+                  stuck={stuck}
+                  timedOut={result?.timedOut ?? false}
+                  offline={systems.filter((h) => h === 0).length}
+                  systemCount={systems.length}
+                  score={score}
+                  onRestart={start}
+                >
                   {question && <RightAnswer key={question.id} question={question} chosen={result?.chosen} expeditionId={expedition.id} />}
-                  <Go onClick={start}>Try again</Go>
-                </div>
+                </Lost>
               )}
               {phase === "won" && (
                 <div className="font-sans">
@@ -331,7 +383,7 @@ export function BossFight({
                           Your certificate
                         </Link>
                         <Link href={`/expeditions/${expedition.id}`} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
-                          Back to the map
+                          Back to the trail map
                         </Link>
                       </div>
                     </RangerNote>
@@ -383,7 +435,7 @@ function Intro({
         <li>
           Every turn, choose a level: {LEVELS.map((l) => `${l.name.toLowerCase()} does ${l.damage} damage`).join(", ")}.
         </li>
-        <li>A wrong answer, or running out of time, costs you 1 health.</li>
+        <li>A wrong answer, or running out of time, costs you 1 health. If your health runs out, you&apos;re locked out and the fight starts over.</li>
         <li>Each question is asked only once per fight, so you can&apos;t stay on easy the whole way.</li>
         <li>Close your notebook first. You can try as many times as you like.</li>
       </ul>
@@ -672,11 +724,59 @@ function Health({ label, now, max }: { label: string; now: number; max: number }
   );
 }
 
-function Go({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+/**
+ * The end of a lost fight: why it ended, how far they got, and the last
+ * question. Focus goes to the heading, not the button, so a key pressed while
+ * time ran out (say, typing in the code editor) can't restart the fight.
+ */
+function Lost({
+  agentName,
+  stuck,
+  timedOut,
+  offline,
+  systemCount,
+  score,
+  onRestart,
+  children,
+}: {
+  agentName: string;
+  stuck: string | null;
+  timedOut: boolean;
+  offline: number;
+  systemCount: number;
+  score: { right: number; total: number };
+  onRestart: () => void;
+  children: React.ReactNode;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <div className="font-sans">
+      <h2 ref={heading} tabIndex={-1} className="text-xl font-bold text-rose-300 focus:outline-none">
+        You&apos;re locked out. The fight is over.
+      </h2>
+      <p className="mt-2 text-neutral-200">
+        {stuck
+          ? `There aren't enough questions left to take the ${stuck} offline, so ${agentName} can't be shut down in this fight.`
+          : `You ran out of health: your last answer was ${timedOut ? "out of time" : "wrong"}.`}
+      </p>
+      <p className="mt-1 text-neutral-200">
+        You took {offline} of {systemCount} systems offline and answered {score.right} of {score.total} questions correctly.
+      </p>
+      <p className="mt-1 text-neutral-200">
+        Trying again starts a new fight from the beginning: every system back online, your health back to {YOUR_HEALTH}, and the questions in a new order. You can try as many times as you like.
+      </p>
+      {children}
+      <Go onClick={onRestart} focus={false}>Try again</Go>
+    </div>
+  );
+}
+
+function Go({ onClick, focus = true, children }: { onClick: () => void; /** Take focus when shown. */ focus?: boolean; children: React.ReactNode }) {
   return (
     <button
       type="button"
-      autoFocus
+      autoFocus={focus}
       onClick={onClick}
       className="mt-4 rounded-lg bg-lime-400 px-6 py-2.5 font-sans font-semibold text-neutral-950 hover:bg-lime-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
     >

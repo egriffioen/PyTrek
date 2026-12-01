@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { requireSession } from "@/lib/session";
+import { BackLink } from "@/components/story/back-link";
 
 export const metadata: Metadata = { title: "Your account · PyTrek" };
 
@@ -27,7 +28,7 @@ async function AccountDetails() {
         ))}
       </dl>
       <Link href="/expeditions" className="mt-6 block rounded-xl bg-emerald-700 px-5 py-4 text-center text-lg font-semibold text-white hover:bg-emerald-800">
-        Back to your expeditions
+        Back to the Pythonia Map
       </Link>
       <div className="mt-6">
         <SignOutButton />
@@ -39,9 +40,7 @@ async function AccountDetails() {
 export default function AccountPage() {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-12">
-      <Link href="/" className="text-sm font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
-        PyTrek
-      </Link>
+      <BackLink href="/expeditions" tone="light">Pythonia Map</BackLink>
       <div className="mt-6">
         <Suspense fallback={<p className="text-sm text-neutral-500">Loading your account…</p>}>
           <AccountDetails />

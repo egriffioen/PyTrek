@@ -412,7 +412,7 @@ The full story, clue chain, and per-activity beats are in
 
 - **Look:** SCOUT-7's terminal, at `/expeditions/web/summit` (the map's summit).
 - **Eight systems**, one per lesson, 3 health each; the student has 5. Each turn
-  they choose easy (1 damage, 40 s), medium (2, 60 s), or hard (3, 150 s), and
+  they choose easy (1 damage, 20 s), medium (2, 60 s), or hard (3, 150 s), and
   may switch systems. A wrong answer or running out of time costs 1 health.
 - **Each question is asked once per fight** (restarting resets them). If a system
   can't be finished with the questions left, the fight is lost.

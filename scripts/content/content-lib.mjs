@@ -11,6 +11,21 @@ import { z } from "zod";
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lowercase-words-with-dashes");
 const pyName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/, "must be a Python name");
 
+/**
+ * A steady shuffle for multiple-choice answers: the same order on every build
+ * (so a student who reloads sees the same layout), but unrelated to which is right.
+ * Same hash as src/lib/boss.ts.
+ */
+function steadyShuffle(id, choices) {
+  const hash = (text) => {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    return (h ^ (h >>> 13)) >>> 0;
+  };
+  return [...choices].sort((a, b) => hash(id + a.text) - hash(id + b.text));
+}
+
 // ---- Schemas ----
 const SourceCatalog = z.strictObject({
   course: z.string(),
@@ -112,6 +127,11 @@ const bossCode = z.strictObject({ id: slug, ask: z.string(), code: z.string(), s
 const Boss = z.strictObject({
   address: z.string(),
   opening: z.string(),
+  // Typed out the first time a student opens the summit. `clues: true` lines
+  // give something away, so they're left out for students who come early.
+  greeting: z.array(z.strictObject({ line: z.string(), clues: z.boolean().default(false) })).default([]),
+  // What it says on later visits instead.
+  again: z.string().default("you again."),
   hurt: z.string(),
   wrong: z.string(),
   timeout: z.string(),
@@ -386,7 +406,7 @@ export function loadContent(contentDir) {
           hints: hints.map(block),
           starter: parsed.code.starter ?? null,
           check: parsed.code.check ?? null,
-          choices: a.choices?.map((c) => ({ ...c, text: inline(c.text), feedback: c.feedback ? inline(c.feedback) : undefined })) ?? null,
+          choices: a.choices ? steadyShuffle(a.id, a.choices).map((c) => ({ ...c, text: inline(c.text), feedback: c.feedback ? inline(c.feedback) : undefined })) : null,
         });
       }
 
