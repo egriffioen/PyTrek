@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import type { BoardExtra, Briefing, Characters, Reviews } from "@/lib/content";
 import { useAccountSync } from "@/lib/account-sync";
+import { useBossBest } from "@/lib/boss-best";
 import { markSeen, useLocalProgress } from "@/lib/local-progress";
 import { CaseBoard } from "./case-board";
 import { StarMark } from "./marks";
@@ -44,6 +46,8 @@ export function ExpeditionHome({
   userId: string;
 }) {
   const progress = useLocalProgress();
+  // Once the boss is beaten, the certificate stays one click away.
+  const best = useBossBest(expedition.id);
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const sync = useAccountSync(userId, expedition.id);
   const [chosen, setChosen] = useState<Screen | null>(null);
@@ -128,6 +132,16 @@ export function ExpeditionHome({
             Read the briefing again
           </button>
         </p>
+      )}
+      {best !== null && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-emerald-700/40 bg-paper px-4 py-3 dark:bg-stone-900">
+          <p className="text-stone-800 dark:text-neutral-200">
+            <span className="font-semibold text-emerald-900 dark:text-emerald-200">Case closed.</span> You shut down {agentName}. Your best score: {best}%.
+          </p>
+          <Link href={`/expeditions/${expedition.id}/complete`} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">
+            Your certificate
+          </Link>
+        </div>
       )}
       <TrailMap
         stops={stops}

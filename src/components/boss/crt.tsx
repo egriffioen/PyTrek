@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 /**
  * SCOUT-7's computer, where the summit starts: a chunky beige CRT monitor with
@@ -48,12 +48,38 @@ const LINE_PAUSE = 14;
  * into the fight. Skip shows it all; so does a reduced-motion setting. Screen
  * readers get the whole text at once.
  */
-export function Greeting({ agent, lines, action, onDone }: { agent: string; lines: string[]; /** The button's label. */ action: string; onDone: () => void }) {
+export function Greeting({
+  agent,
+  lines,
+  action,
+  onDone,
+  connection = true,
+  focusAction = true,
+  after,
+  instant = false,
+  autoAdvanceMs,
+}: {
+  agent: string;
+  lines: string[];
+  /** The button's label. */
+  action: string;
+  onDone: () => void;
+  /** Start with the "connection from" log line (on the monitor). */
+  connection?: boolean;
+  /** Give the button focus when it appears. */
+  focusAction?: boolean;
+  /** Shown under the button once the typing is done. */
+  after?: ReactNode;
+  /** Show every line at once, with no typing. */
+  instant?: boolean;
+  /** No button: call onDone this long after the last line is typed. */
+  autoAdvanceMs?: number;
+}) {
   // Where each line starts on the typing clock, and when the last one ends.
   const starts = useMemo(() => lines.map((_, i) => lines.slice(0, i).reduce((sum, l) => sum + l.length + LINE_PAUSE, 0)), [lines]);
   const total = starts.length ? starts[starts.length - 1] + lines[lines.length - 1].length : 0;
   // Only rendered in the browser (after the page loads), so matchMedia is there.
-  const [typed, setTyped] = useState(() => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? total : 0));
+  const [typed, setTyped] = useState(() => (instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? total : 0));
   const [time] = useState(() => new Date().toLocaleTimeString("en-GB", { hour12: false }));
   const finished = typed >= total;
 
@@ -63,15 +89,25 @@ export function Greeting({ agent, lines, action, onDone }: { agent: string; line
     return () => clearInterval(timer);
   }, [finished, total]);
 
+  const doneRef = useRef(onDone);
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
+  useEffect(() => {
+    if (!finished || autoAdvanceMs === undefined) return;
+    const timer = setTimeout(() => doneRef.current(), autoAdvanceMs);
+    return () => clearTimeout(timer);
+  }, [finished, autoAdvanceMs]);
+
   // How much of each line shows so far.
   const shown = lines.map((line, i) => line.slice(0, Math.max(0, typed - starts[i])));
   const current = shown.findIndex((part, i) => part.length < lines[i].length);
 
   return (
-    <div className="mt-3 flex min-h-0 flex-1 flex-col">
+    <div className={`relative mt-3 min-h-0 flex-1 ${connection ? "overflow-hidden" : "pb-8"}`}>
       <p className="sr-only">{lines.map((l) => `${agent}> ${l}`).join(" ")}</p>
-      <div aria-hidden className="min-h-0 flex-1 space-y-1.5 overflow-hidden text-sm leading-relaxed sm:text-base">
-        <p className="text-neutral-500">[{time}] connection from pythoniatrails.test</p>
+      <div aria-hidden className="space-y-1.5 text-sm leading-relaxed sm:text-base">
+        {connection && <p className="text-neutral-500">[{time}] connection from pythoniatrails.test</p>}
         {shown.map((part, i) =>
           part || i === current ? (
             <p key={i}>
@@ -83,22 +119,28 @@ export function Greeting({ agent, lines, action, onDone }: { agent: string; line
           ) : null,
         )}
       </div>
-      <div className="mt-4 flex flex-wrap gap-3 font-sans">
-        {finished ? (
+      {/* Right under the last line, drawn like the terminal's own text. */}
+      {finished ? (
+        autoAdvanceMs !== undefined ? null : (
+        <>
+        <div className="mt-7 flex justify-center">
           <button
             type="button"
-            autoFocus
+            autoFocus={focusAction}
             onClick={onDone}
-            className="rounded-lg bg-lime-400 px-6 py-2.5 font-semibold text-neutral-950 hover:bg-lime-300 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="border-2 border-lime-300 px-6 py-2 text-base font-bold uppercase tracking-[0.2em] text-lime-300 shadow-[0_0_12px_rgba(190,242,100,0.25)] hover:bg-lime-300 hover:text-neutral-950 focus-visible:bg-lime-300 focus-visible:text-neutral-950 focus-visible:outline-none"
           >
-            {action}
+            [ {action} ]
           </button>
-        ) : (
-          <button type="button" onClick={() => setTyped(total)} className="rounded-lg border border-neutral-600 px-4 py-2 text-sm text-neutral-200 hover:border-lime-300">
-            Skip
-          </button>
-        )}
-      </div>
+        </div>
+        {after}
+        </>
+        )
+      ) : (
+        <button type="button" onClick={() => setTyped(total)} className="absolute bottom-0 right-0 text-sm text-neutral-500 hover:text-lime-300 focus-visible:text-lime-300 focus-visible:outline-none">
+          [ skip ]
+        </button>
+      )}
     </div>
   );
 }

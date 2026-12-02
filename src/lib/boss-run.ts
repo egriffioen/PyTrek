@@ -29,9 +29,11 @@ export type BossRun = {
   deadline: number;
   /** What they've typed so far on a code question. */
   code: string | null;
-  result: { right: boolean; timedOut: boolean; damage: number; shutDown: boolean; /** Their choice, if multiple choice. */ chosen?: string } | null;
+  result: { right: boolean; timedOut: boolean; damage: number; shutDown: boolean; /** Their choice, if multiple choice. */ chosen?: string; /** Gave up on a code question. */ gaveUp?: boolean } | null;
   /** A system with too few questions left to take it offline. */
   stuck: string | null;
+  /** The game-over glitch and taunt have played (they play once per loss). */
+  endingShown?: boolean;
   /** Every answer so far, saved with the fight (bossRuns.questions). */
   answers?: { questionId: string; level: Difficulty; right: boolean; timedOut: boolean; ms: number }[];
 };

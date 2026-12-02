@@ -132,6 +132,12 @@ const Boss = z.strictObject({
   greeting: z.array(z.strictObject({ line: z.string(), clues: z.boolean().default(false) })).default([]),
   // What it says on later visits instead.
   again: z.string().default("you again."),
+  // Said when a student gives up on a code question.
+  giveUp: z.string().default("surrender accepted."),
+  // Typed out when the student wins, before the screen powers off.
+  shutdown: z.array(z.string()).min(1).default(["shutdown acknowledged."]),
+  // Typed out after the student loses (health runs out).
+  gameOver: z.array(z.string()).min(1).default(["game over."]),
   hurt: z.string(),
   wrong: z.string(),
   timeout: z.string(),

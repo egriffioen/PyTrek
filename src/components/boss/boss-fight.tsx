@@ -143,7 +143,10 @@ export function BossFight({
   const greetingLines = boss.greeting.filter((g) => !g.clues || !early).map((g) => g.line);
   const firstVisit = greetingLines.length > 0 && !progress.seen[greetingKey];
   // Back in the middle of a question (its clock is running): skip the monitor.
-  const atComputer = !entered && phase !== "question" && phase !== "loading";
+  const atComputer = !entered && phase !== "question" && phase !== "loading" && phase !== "won";
+
+  /** The win or game-over sequence has played; it plays once per fight. */
+  const markEndingShown = () => change((r) => (r.phase === "won" || r.phase === "lost" ? { ...r, endingShown: true } : r));
 
   function enter() {
     if (firstVisit) markSeen(greetingKey);
@@ -182,7 +185,7 @@ export function BossFight({
     change((r) => (r.phase === "choose" && !r.asked.includes(next.id) ? { ...r, phase: "question", level: id, questionId: next.id, asked: [...r.asked, next.id], deadline, code: null } : r));
   }
 
-  function answer(questionId: string, right: boolean, timedOut = false, chosen?: string) {
+  function answer(questionId: string, right: boolean, timedOut = false, chosen?: string, gaveUp = false) {
     change((r) => {
       if (r.phase !== "question" || r.questionId !== questionId) return r; // Already answered (in another tab).
       const damage = right ? Math.min(levelOf(r.level).damage, r.systems[r.target]) : 0;
@@ -194,7 +197,7 @@ export function BossFight({
         you: health,
         right: r.right + (right ? 1 : 0),
         total: r.total + 1,
-        result: { right, timedOut, damage, shutDown: right && after[r.target] === 0, chosen },
+        result: { right, timedOut, damage, shutDown: right && after[r.target] === 0, chosen, gaveUp },
         answers: [
           ...(r.answers ?? []),
           {
@@ -239,9 +242,11 @@ export function BossFight({
             ? system.offline
             : result.right
               ? boss.hurt
-              : result.timedOut
-                ? boss.timeout
-                : boss.wrong
+              : result.gaveUp
+                ? boss.giveUp
+                : result.timedOut
+                  ? boss.timeout
+                  : boss.wrong
           : system.taunt;
 
   if (sync.failed) return <main className="flex-1 bg-sand"><SyncFailed /></main>;
@@ -249,6 +254,20 @@ export function BossFight({
 
   // The address gives away who runs it.
   const address = !(phase === "intro" && early) && <span className="text-neutral-400">{boss.address}</span>;
+
+  if (phase === "won")
+    return (
+      <Won
+        boss={boss}
+        expedition={expedition}
+        userName={userName}
+        score={score}
+        best={best}
+        replay={!run?.endingShown}
+        onShown={markEndingShown}
+        onFightAgain={start}
+      />
+    );
 
   if (atComputer)
     return (
@@ -270,6 +289,8 @@ export function BossFight({
 
   return (
     <main className="terminal-enter flex flex-1 flex-col bg-neutral-950 font-agent text-lime-300">
+      {/* A red glow at the screen's edges when you lose health (once per miss). */}
+      {phase === "result" && result && !result.right && <div key={score.total} aria-hidden className="hit-flash pointer-events-none fixed inset-0 z-40" />}
       <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <nav className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <Link href={`/expeditions/${expedition.id}`} className="underline hover:text-lime-100">
@@ -287,7 +308,11 @@ export function BossFight({
           <>
             <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
               <h1 className="text-xl font-bold text-lime-200">{expedition.agentName} control</h1>
-              <Health label="Your health" now={you} max={YOUR_HEALTH} />
+              <span className="flex items-center gap-4">
+                <Health label="Your health" now={you} max={YOUR_HEALTH} danger={you === 1 && phase !== "lost"} />
+                {/* Not while a question's clock runs, so it can't be used to dodge one. */}
+                {(phase === "choose" || phase === "result") && <RestartFight agent={expedition.agentName} onRestart={start} />}
+              </span>
             </div>
 
             {/* While answering, only the system under attack shows, so the question fits on screen. */}
@@ -295,7 +320,7 @@ export function BossFight({
               {boss.systems.map((s, i) => {
                 const h = systems[i];
                 if ((phase === "question" || phase === "loading") && i !== target) return null;
-                const isTarget = i === target && phase !== "won";
+                const isTarget = i === target;
                 return (
                   <li key={s.lesson}>
                     <button
@@ -322,9 +347,11 @@ export function BossFight({
               </p>
             )}
 
-            <p role="status" className={`mt-5 border-y border-lime-300/25 py-3 ${result && !result.right ? "text-rose-300" : ""}`}>
-              {expedition.agentName}&gt; {says}
-            </p>
+            {phase !== "lost" && (
+              <p role="status" className={`mt-5 border-y border-lime-300/25 py-3 ${result && !result.right ? "text-rose-300" : ""}`}>
+                {expedition.agentName}&gt; {says}
+              </p>
+            )}
 
             <div className="mt-5">
               {phase === "choose" && <Choose system={system.name} problem={problem} left={{ easy: unasked(target, "easy").length, medium: unasked(target, "medium").length, hard: unasked(target, "hard").length }} onPick={pick} />}
@@ -339,7 +366,7 @@ export function BossFight({
                   onCode={(code) => change((r) => (r.questionId === question.id ? { ...r, code } : r))}
                   expedition={expedition}
                   getRunner={getRunner}
-                  onAnswer={(right, timedOut, chosen) => answer(question.id, right, timedOut, chosen)}
+                  onAnswer={(right, timedOut, chosen, gaveUp) => answer(question.id, right, timedOut, chosen, gaveUp)}
                 />
               )}
               {phase === "result" && result && (
@@ -347,7 +374,7 @@ export function BossFight({
                   <p className={`font-sans text-xl font-bold ${result.right ? "text-lime-200" : "text-rose-300"}`}>
                     {result.right
                       ? `Right. ${result.damage} damage to the ${system.name.toLowerCase()}${result.shutDown ? ": it's offline" : ""}.`
-                      : `${result.timedOut ? "Out of time" : "Not that one"}. You lose 1 health.`}
+                      : `${result.gaveUp ? "You gave up" : result.timedOut ? "Out of time" : "Not that one"}. You lose 1 health.`}
                   </p>
                   {!result.right && question && <RightAnswer key={question.id} question={question} chosen={result.chosen} expeditionId={expedition.id} />}
                   <Go onClick={keepGoing} focus={!result.timedOut}>Keep going</Go>
@@ -356,8 +383,12 @@ export function BossFight({
               {phase === "lost" && (
                 <Lost
                   agentName={expedition.agentName}
+                  lines={boss.gameOver}
+                  replay={!run?.endingShown}
+                  onShown={markEndingShown}
                   stuck={stuck}
                   timedOut={result?.timedOut ?? false}
+                  gaveUp={result?.gaveUp ?? false}
                   offline={systems.filter((h) => h === 0).length}
                   systemCount={systems.length}
                   score={score}
@@ -365,30 +396,6 @@ export function BossFight({
                 >
                   {question && <RightAnswer key={question.id} question={question} chosen={result?.chosen} expeditionId={expedition.id} />}
                 </Lost>
-              )}
-              {phase === "won" && (
-                <div className="font-sans">
-                  <p className="text-2xl font-bold text-lime-200">{expedition.agentName} is shut down.</p>
-                  <p className="mt-1 text-neutral-200">
-                    You answered {score.right} of {score.total} correctly: {Math.round((100 * score.right) / score.total)}%. Your best win so far:{" "}
-                    {Math.max(best ?? 0, Math.round((100 * score.right) / score.total))}%.
-                  </p>
-                  <div className="mt-8 text-stone-900">
-                    <RangerNote from={`A note from ${expedition.mentorName}`} heading={boss.closing.title} html={boss.closing.html} signoff={expedition.mentorName.split(" ")[0]}>
-                      <div className="flex flex-wrap justify-end gap-3">
-                        <button type="button" onClick={start} className="rounded-lg border-2 border-emerald-700 px-5 py-2 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-200 dark:hover:bg-emerald-950">
-                          Fight again
-                        </button>
-                        <Link href={`/expeditions/${expedition.id}/complete`} className="rounded-lg border-2 border-emerald-700 px-5 py-2 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-200 dark:hover:bg-emerald-950">
-                          Your certificate
-                        </Link>
-                        <Link href={`/expeditions/${expedition.id}`} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
-                          Back to the trail map
-                        </Link>
-                      </div>
-                    </RangerNote>
-                  </div>
-                </div>
               )}
             </div>
           </>
@@ -509,7 +516,7 @@ function Question({
   onCode: (code: string) => void;
   expedition: { id: string; harness: string; sites: Record<string, Record<string, string>>; workspace: Record<string, string> };
   getRunner: () => PythonRunner;
-  onAnswer: (right: boolean, timedOut?: boolean, chosen?: string) => void;
+  onAnswer: (right: boolean, timedOut?: boolean, chosen?: string, gaveUp?: boolean) => void;
 }) {
   const total = levelOf(level).seconds;
   const [left, setLeft] = useState(() => secondsLeft(deadline));
@@ -522,11 +529,13 @@ function Question({
   const expired = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  function finish(right: boolean, timedOut = false, chosen?: string) {
+  function finish(right: boolean, timedOut = false, chosen?: string, gaveUp = false) {
     if (finished.current) return;
     finished.current = true;
-    onAnswer(right, timedOut, chosen);
+    onAnswer(right, timedOut, chosen, gaveUp);
   }
+  // Giving up asks once first ("You lose 1 health").
+  const [confirmGiveUp, setConfirmGiveUp] = useState(false);
   const finishRef = useRef(finish);
   useEffect(() => {
     finishRef.current = finish;
@@ -640,6 +649,23 @@ function Question({
               {busy ? "Running…" : "Run it"}
             </button>
             <span className="text-sm text-neutral-300">Run it as often as you like until time is up.</span>
+            <span className="ml-auto flex flex-wrap items-center gap-3 text-sm">
+              {confirmGiveUp ? (
+                <>
+                  <span className="text-rose-300">Give up? You lose 1 health.</span>
+                  <button type="button" disabled={busy} onClick={() => finish(false, false, undefined, true)} className="rounded border border-rose-400 px-3 py-1.5 font-medium text-rose-300 hover:bg-rose-400 hover:text-neutral-950 disabled:opacity-60">
+                    Yes, give up
+                  </button>
+                  <button type="button" onClick={() => setConfirmGiveUp(false)} className="rounded border border-neutral-600 px-3 py-1.5 text-neutral-200 hover:border-lime-300">
+                    Keep trying
+                  </button>
+                </>
+              ) : (
+                <button type="button" onClick={() => setConfirmGiveUp(true)} className="rounded border border-neutral-600 px-3 py-1.5 text-neutral-300 hover:border-rose-400 hover:text-rose-300">
+                  Give up
+                </button>
+              )}
+            </span>
           </div>
         </div>
       )}
@@ -706,33 +732,240 @@ function RightAnswer({ question, chosen, expeditionId }: { question: PublicQuest
   );
 }
 
-function Blocks({ now, max }: { now: number; max: number }) {
+function Cursor() {
+  return <span aria-hidden className="ml-0.5 inline-block h-[1.05em] w-[0.55em] translate-y-[0.15em] bg-lime-300 motion-safe:animate-pulse" />;
+}
+
+function Blocks({ now, max, danger = false }: { now: number; max: number; danger?: boolean }) {
+  const full = danger ? "last-health border-rose-400 bg-rose-400" : "border-lime-300 bg-lime-300";
   return (
     <span className="flex flex-none gap-1" role="img" aria-label={`${now} of ${max} health`}>
       {Array.from({ length: max }, (_, i) => (
-        <span key={i} className={`h-3.5 w-2.5 border ${i < now ? "border-lime-300 bg-lime-300" : "border-neutral-600"}`} />
+        <span key={i} className={`h-3.5 w-2.5 border ${i < now ? full : "border-neutral-600"}`} />
       ))}
     </span>
   );
 }
 
-function Health({ label, now, max }: { label: string; now: number; max: number }) {
+/**
+ * "Restart" during a fight, with a confirmation first: health back to full,
+ * every system back online, and this fight ends (saved as abandoned).
+ * Cancel comes first, so it has focus when the dialog opens.
+ */
+function RestartFight({ agent, onRestart }: { agent: string; onRestart: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button type="button" onClick={() => dialog.current?.showModal()} className="text-xs text-neutral-400 hover:text-lime-300 focus-visible:text-lime-300 focus-visible:outline-none">
+        [ restart ]
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="restart-title"
+        className="m-auto w-[min(28rem,calc(100%-2rem))] border-2 border-rose-400 bg-neutral-950 p-6 font-agent text-lime-300 backdrop:bg-black/70"
+      >
+        <h2 id="restart-title" className="text-lg font-bold text-rose-300">
+          Restart the fight?
+        </h2>
+        <p className="mt-3 font-sans text-sm leading-relaxed text-neutral-200">
+          Your health goes back to {YOUR_HEALTH}, and every one of {agent}&apos;s systems comes back online, so the damage you&apos;ve done so far is lost.
+          This fight ends and won&apos;t count as a win. You can&apos;t undo this.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <button type="button" onClick={() => dialog.current?.close()} className="border border-neutral-600 px-4 py-2 text-sm text-neutral-200 hover:border-lime-300 focus-visible:border-lime-300 focus-visible:outline-none">
+            [ cancel ]
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              dialog.current?.close();
+              onRestart();
+            }}
+            className="border-2 border-rose-400 px-4 py-2 text-sm font-bold uppercase tracking-wider text-rose-300 hover:bg-rose-400 hover:text-neutral-950 focus-visible:bg-rose-400 focus-visible:text-neutral-950 focus-visible:outline-none"
+          >
+            [ restart ]
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+function Health({ label, now, max, danger = false }: { label: string; now: number; max: number; /** Last health: the block turns red and pulses. */ danger?: boolean }) {
   return (
     <span className="flex items-center gap-2 text-sm">
-      {label} <Blocks now={now} max={max} />
+      {label} <Blocks now={now} max={max} danger={danger} />
     </span>
   );
 }
 
 /**
- * The end of a lost fight: why it ended, how far they got, and the last
- * question. Focus goes to the heading, not the button, so a key pressed while
- * time ran out (say, typing in the code editor) can't restart the fight.
+ * Winning: a kill log stops each of SCOUT-7's systems in turn ("stopping
+ * page_remover ..... [ OK ]"), SCOUT-7 types its
+ * shutdown lines, "SYSTEM SHUTDOWN COMPLETE" fills the screen, and the screen
+ * powers off like an old CRT (squeezes to a line, then a dot). The student is
+ * back at the ranger station, where a red CASE CLOSED stamp lands on Ruth's
+ * closing note. The sequence plays once per win; later visits (or reduced
+ * motion) go straight to the end, with the stamp already in place.
+ */
+function Won({
+  boss,
+  expedition,
+  userName,
+  score,
+  best,
+  replay,
+  onShown,
+  onFightAgain,
+}: {
+  boss: PublicBoss;
+  expedition: { id: string; mentorName: string; agentName: string };
+  userName: string;
+  score: { right: number; total: number };
+  best: number | null;
+  /** Play the shutdown sequence: only the first time this win is shown. */
+  replay: boolean;
+  /** Called once when it starts playing, so it doesn't play again. */
+  onShown: () => void;
+  onFightAgain: () => void;
+}) {
+  // Decided once, when the screen first appears (saving "shown" changes `replay`).
+  const [animate] = useState(() => replay && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [stage, setStage] = useState<"cascade" | "typing" | "complete" | "off" | "done">(animate ? "cascade" : "done");
+  const shownRef = useRef(onShown);
+  useEffect(() => {
+    if (animate) shownRef.current();
+  }, [animate]);
+
+  // The kill log: one system stops every 320 ms, then SCOUT-7 talks.
+  const systemCount = boss.systems.length;
+  const [dark, setDark] = useState(0);
+  useEffect(() => {
+    if (stage !== "cascade") return;
+    if (dark >= systemCount) {
+      const pause = setTimeout(() => setStage("typing"), 500);
+      return () => clearTimeout(pause);
+    }
+    const next = setTimeout(() => setDark((d) => d + 1), dark === 0 ? 700 : 320);
+    return () => clearTimeout(next);
+  }, [stage, dark, systemCount]);
+  // "SYSTEM SHUTDOWN COMPLETE" holds for a moment before the power-off.
+  useEffect(() => {
+    if (stage !== "complete") return;
+    const hold = setTimeout(() => setStage("off"), 1400);
+    return () => clearTimeout(hold);
+  }, [stage]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (stage === "done") heading.current?.focus();
+  }, [stage]);
+
+  const percent = Math.round((100 * score.right) / score.total);
+
+  if (stage !== "done")
+    return (
+      <main className="flex flex-1 flex-col bg-neutral-950 font-agent text-lime-300">
+        <div
+          className={`mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-6 ${stage === "off" ? "crt-off" : ""}`}
+          onAnimationEnd={(e) => {
+            // Only the power-off itself (not the flickers inside it) ends the sequence.
+            if (e.animationName === "crt-off") setStage("done");
+          }}
+        >
+          {stage === "complete" || stage === "off" ? (
+            <p className="m-auto text-center text-3xl font-bold tracking-[0.25em] text-lime-200 sm:text-5xl">
+              SYSTEM
+              <br />
+              SHUTDOWN
+              <br />
+              COMPLETE
+            </p>
+          ) : (
+            <>
+              <h1 className="text-xl font-bold text-lime-200">{expedition.agentName} control</h1>
+              {/* The kill log, one line per system as it stops. */}
+              <div className="mt-4 overflow-x-auto whitespace-pre text-xs leading-relaxed sm:text-sm" aria-label="Shutting down every system">
+                <p>
+                  $ shutdown --all{dark === 0 && <Cursor />}
+                </p>
+                {boss.systems.slice(0, dark).map((sys, i) => (
+                  <p key={sys.lesson}>
+                    stopping {sys.name.toLowerCase().replaceAll(" ", "_").padEnd(20, ".")} <span className="font-bold">[ OK ]</span>
+                    {i === dark - 1 && dark < systemCount && <Cursor />}
+                  </p>
+                ))}
+                {dark >= systemCount && (
+                  <p className="mt-2 font-bold tracking-wider text-lime-100">
+                    {systemCount} of {systemCount} systems stopped.
+                  </p>
+                )}
+              </div>
+              {stage === "typing" && (
+                <Greeting agent={expedition.agentName} lines={boss.shutdown} action="" onDone={() => setStage("complete")} connection={false} autoAdvanceMs={700} />
+              )}
+            </>
+          )}
+        </div>
+      </main>
+    );
+
+  return (
+    <main className="won-enter flex flex-1 flex-col bg-sand dark:bg-stone-950">
+      <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:px-8">
+        <nav className="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <BackLink href={`/expeditions/${expedition.id}`} tone="light">
+            Back to the trail map
+          </BackLink>
+          <AccountLink name={userName} tone="light" />
+        </nav>
+        <h1 ref={heading} tabIndex={-1} className="font-ranger text-4xl text-emerald-900 focus:outline-none dark:text-emerald-200">
+          {expedition.agentName} is shut down
+        </h1>
+        <p className="mt-2 text-stone-700 dark:text-neutral-300">
+          You answered {score.right} of {score.total} correctly: {percent}%. Your best win so far: {Math.max(best ?? 0, percent)}%.
+        </p>
+        <div className="relative mx-auto mt-8 max-w-2xl text-stone-900">
+          {/* Ruth's stamp on the case file. It lands once (with the win); after that it's just there. */}
+          <div
+            aria-hidden
+            className={`pointer-events-none absolute -top-1 right-4 z-20 rotate-[-12deg] border-4 border-double border-red-700/80 px-3 py-1 font-sans text-lg font-bold tracking-[0.2em] text-red-700/80 sm:right-10 sm:text-2xl ${animate ? "stamp-in" : ""}`}
+          >
+            CASE CLOSED
+          </div>
+          <RangerNote from={`A note from ${expedition.mentorName}`} heading={boss.closing.title} html={boss.closing.html} signoff={expedition.mentorName.split(" ")[0]}>
+            <div className="flex flex-wrap justify-end gap-3">
+              <button type="button" onClick={onFightAgain} className="rounded-lg border-2 border-emerald-700 px-5 py-2 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-200 dark:hover:bg-emerald-950">
+                Fight again
+              </button>
+              <Link href={`/expeditions/${expedition.id}`} className="rounded-lg border-2 border-emerald-700 px-5 py-2 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-200 dark:hover:bg-emerald-950">
+                Back to the trail map
+              </Link>
+              <Link href={`/expeditions/${expedition.id}/complete`} className="rounded-lg bg-emerald-700 px-5 py-2 font-medium text-white hover:bg-emerald-800">
+                Your certificate
+              </Link>
+            </div>
+          </RangerNote>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/**
+ * The end of a lost fight. The screen glitches ("connection terminated"),
+ * then SCOUT-7 types its game-over taunt, then Try again, with why the fight
+ * ended, how far they got, and the last question underneath.
+ * Focus goes to the heading, not the button, so a key pressed while time ran
+ * out (say, typing in the code editor) can't restart the fight.
  */
 function Lost({
   agentName,
+  lines,
+  replay,
+  onShown,
   stuck,
   timedOut,
+  gaveUp,
   offline,
   systemCount,
   score,
@@ -740,34 +973,73 @@ function Lost({
   children,
 }: {
   agentName: string;
+  lines: string[];
+  /** Play the glitch and type the taunt: only the first time this loss is shown. */
+  replay: boolean;
+  /** Called once when they start playing, so they don't play again. */
+  onShown: () => void;
   stuck: string | null;
   timedOut: boolean;
+  gaveUp: boolean;
   offline: number;
   systemCount: number;
   score: { right: number; total: number };
   onRestart: () => void;
   children: React.ReactNode;
 }) {
+  // Decided once, when the screen first appears (saving "shown" below changes `replay`).
+  const [animate] = useState(replay);
+  // Only rendered in the browser, so matchMedia is there. Reduced motion: no glitch.
+  const [glitching, setGlitching] = useState(() => animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  const shownRef = useRef(onShown);
+  useEffect(() => {
+    if (animate) shownRef.current();
+  }, [animate]);
+  useEffect(() => {
+    if (!glitching) {
+      heading.current?.focus();
+      return;
+    }
+    const timer = setTimeout(() => setGlitching(false), 1800);
+    return () => clearTimeout(timer);
+  }, [glitching]);
+
+  if (glitching)
+    return (
+      <div aria-hidden className="game-over-flash pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
+        <p className="game-over-text px-6 text-center font-agent text-2xl font-bold tracking-[0.2em] text-rose-300 sm:text-4xl lg:text-5xl">CONNECTION TERMINATED</p>
+      </div>
+    );
+
   return (
-    <div className="font-sans">
-      <h2 ref={heading} tabIndex={-1} className="text-xl font-bold text-rose-300 focus:outline-none">
-        You&apos;re locked out. The fight is over.
+    <div>
+      <h2 ref={heading} tabIndex={-1} className="font-agent text-2xl font-bold tracking-wide text-rose-300 focus:outline-none">
+        You&apos;re locked out.
       </h2>
-      <p className="mt-2 text-neutral-200">
-        {stuck
-          ? `There aren't enough questions left to take the ${stuck} offline, so ${agentName} can't be shut down in this fight.`
-          : `You ran out of health: your last answer was ${timedOut ? "out of time" : "wrong"}.`}
-      </p>
-      <p className="mt-1 text-neutral-200">
-        You took {offline} of {systemCount} systems offline and answered {score.right} of {score.total} questions correctly.
-      </p>
-      <p className="mt-1 text-neutral-200">
-        Trying again starts a new fight from the beginning: every system back online, your health back to {YOUR_HEALTH}, and the questions in a new order. You can try as many times as you like.
-      </p>
-      {children}
-      <Go onClick={onRestart} focus={false}>Try again</Go>
+      <Greeting
+        agent={agentName}
+        lines={lines}
+        action="Try again"
+        onDone={onRestart}
+        connection={false}
+        focusAction={false}
+        instant={!animate}
+        after={
+          <div className="mt-8 font-sans text-neutral-200">
+            <p>
+              {stuck
+                ? `There aren't enough questions left to take the ${stuck} offline, so ${agentName} can't be shut down in this fight.`
+                : `You ran out of health: ${gaveUp ? "you gave up on the last question" : `your last answer was ${timedOut ? "out of time" : "wrong"}`}.`}{" "}
+              You took {offline} of {systemCount} systems offline and answered {score.right} of {score.total} questions correctly.
+            </p>
+            <p className="mt-1 text-neutral-300">
+              Trying again starts a new fight from the beginning: every system back online, your health back to {YOUR_HEALTH}, and the questions in a new order. You can try as many times as you like.
+            </p>
+            {children}
+          </div>
+        }
+      />
     </div>
   );
 }

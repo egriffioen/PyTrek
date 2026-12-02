@@ -183,7 +183,13 @@ export async function saveBossRun(
   );
   if (result.matchedCount === 0) {
     const exists = await bossRuns().countDocuments({ userId: oid(userId), runId: run.id });
-    if (exists) return; // already finished
+    if (exists) {
+      // Already finished. The one thing that can still change: the game-over
+      // screen has been shown (so it doesn't replay on the next visit).
+      if (run.endingShown === true)
+        await bossRuns().updateOne({ userId: oid(userId), runId: run.id }, { $set: { "state.endingShown": true } });
+      return;
+    }
     await bossRuns().updateMany(
       { userId: oid(userId), expeditionId, outcome: "in-progress" },
       { $set: { outcome: "abandoned", endedAt: now, "state.phase": "lost" } },

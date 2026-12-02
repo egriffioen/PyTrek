@@ -103,6 +103,12 @@ export type BossContent = {
   greeting: { line: string; clues: boolean }[];
   /** What it says on later visits. */
   again: string;
+  /** Said when a student gives up on a code question. */
+  giveUp: string;
+  /** Typed out when the student wins, before the screen powers off. */
+  shutdown: string[];
+  /** Typed out when the student loses. */
+  gameOver: string[];
   hurt: string;
   wrong: string;
   timeout: string;
