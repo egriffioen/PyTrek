@@ -190,3 +190,20 @@ samp,
   60% { opacity: 1; transform: rotate(-12deg) scale(0.92); }
   100% { opacity: 1; transform: rotate(-12deg) scale(1); }
 }
+
+/* Field notebook open (field-notebook.tsx sets data-notebook-open on <html>):
+   except on phones, the page moves over and shrinks beside it, so nothing is
+   covered. These widths match the notebook's (half the window below 64rem). Same
+   timing as the notebook's slide, so no gap shows between them. */
+@media (min-width: 40rem) {
+  html[data-notebook-open] body { padding-right: 50vw; }
+  @media (prefers-reduced-motion: no-preference) {
+    body { transition: padding-right 300ms cubic-bezier(0, 0, 0.2, 1); }
+  }
+}
+@media (min-width: 64rem) {
+  html[data-notebook-open] body { padding-right: 29rem; }
+}
+@media (min-width: 80rem) {
+  html[data-notebook-open] body { padding-right: 36rem; }
+}

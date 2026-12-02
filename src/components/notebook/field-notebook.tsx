@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NotebookTabs } from "@/lib/content";
 import {
   addPage,
@@ -51,6 +51,15 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
     showNotebook({ pageId: id });
   }
 
+  // Moves the page over beside the open notebook (CSS in globals.css). An
+  // attribute on <html>, not a <style> here: Next.js keeps the last page
+  // mounted but hidden, and its <style> would override this page's. Effects
+  // are cleaned up on hidden pages, so only the visible page sets this.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-notebook-open", open);
+    return () => document.documentElement.removeAttribute("data-notebook-open");
+  }, [open]);
+
   function openUp() {
     showNotebook({ open: true });
     setTimeout(() => closeButton.current?.focus({ preventScroll: true }), 0);
@@ -70,18 +79,8 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
           <NotebookMark />
         </button>
       )}
-      {/* On wide screens the page moves over, so nothing is covered. Same timing
-          as the notebook's slide, so no gap shows between them. */}
-      <style>{`
-        @media (min-width: 64rem) {
-          body { padding-right: ${open ? "29rem" : "0"}; }
-          @media (prefers-reduced-motion: no-preference) { body { transition: padding-right 300ms cubic-bezier(0, 0, 0.2, 1); } }
-        }
-        @media (min-width: 80rem) {
-          body { padding-right: ${open ? "36rem" : "0"}; }
-        }`}</style>
       {/* Wider on big screens, so a line of code fits on one line more often. */}
-      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 w-full overflow-hidden sm:w-[29rem] xl:w-[36rem]">
+      <div className="pointer-events-none fixed inset-y-0 right-0 z-50 w-full overflow-hidden sm:w-[50vw] lg:w-[29rem] xl:w-[36rem]">
       {/* Always here, so it can slide away as well as in. */}
       <aside
         aria-label="Field notebook"
