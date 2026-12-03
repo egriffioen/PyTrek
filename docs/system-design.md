@@ -36,7 +36,7 @@ flowchart LR
     idp["Email-sending service<br/>(sign-in verification + recovery)"]
     cdn["jsDelivr CDN<br/>(Pyodide + BeautifulSoup files)"]
     canvas["Canvas<br/>(student uploads completion<br/>screenshot; grades live here)"]
-    fbhost["Firebase Hosting<br/>+ custom domain"]
+    domain["pytrek.org<br/>(Cloud Run domain mapping)"]
     github["GitHub repo<br/>(code + content)"]
 
     ui -->|"HTTPS: pages, content, API calls<br/>(session cookie)"| next
@@ -46,7 +46,7 @@ flowchart LR
     api -->|"MongoDB driver (TLS)<br/>connection string in env vars"| atlas
     stats -->|"aggregation pipeline"| atlas
     ui -.->|"screenshot, uploaded by student"| canvas
-    fbhost -.->|"later: rewrites to Cloud Run"| next
+    domain -->|"maps to the Cloud Run service"| next
     github -.->|"build Docker image + deploy"| gcp
 ```
 
@@ -111,7 +111,7 @@ flowchart LR
 | MongoDB Atlas | $0 (free M0) | ~$8–30/month (Flex) |
 | Pyodide CDN | $0 | $0 |
 | Better Auth | $0 (open source) | $0 |
-| Custom domain (optional) | ~$10–20/year | same |
+| Custom domain (pytrek.org) | ~$10–20/year | same |
 | **Per student** | **$0** | **well under $0.01/month** |
 
 ## Sign-in at BYU

@@ -225,7 +225,7 @@ internet access needed. The park site can change between lessons as the case
 unfolds. No extra server or database pieces.
 
 **Later / optional:**
-- **Custom domain via Firebase Hosting** in front of Cloud Run ($0 at pilot
+- **Custom domain via Firebase Hosting** (replaced 12/3: see §14) in front of Cloud Run ($0 at pilot
   scale; Hosting only, not the Firebase database). Set it up before real
   students use PyTrek so logins aren't reset by a domain change. Buy the domain
   from an independent registrar.
@@ -407,6 +407,11 @@ The full story, clue chain, and per-activity beats are in
 - **Pasting in is allowed; copying out is blocked**, so students type code
   themselves even when they rely on their notes.
 - Saved in the browser for now, like progress; MongoDB later.
+- **Export (12/3):** students can download their notes as one Markdown file,
+  from the notebook's Contents page (this tab or the whole notebook) or from the
+  account page (whole notebook, from their saved pages). This is the one way to
+  copy out on purpose: the copy block is a nudge to retype code while working,
+  and the notes are theirs to keep.
 
 ## 13. Boss fight (11/25/2026)
 
@@ -426,3 +431,27 @@ The full story, clue chain, and per-activity beats are in
 - Leaving or reloading **doesn't reset the fight**: it's saved every turn, and a
   question's clock keeps running (running out while away counts as a miss).
 - Best winning percent is kept in the browser until runs are saved to MongoDB.
+
+**Idea for later (12/3, not designed yet): boss gauntlet / ultimate final
+boss.** Once there are several expeditions, a final fight that draws questions
+from **all of them**, unlocked after every expedition's boss is beaten. Open
+questions: does it reuse each expedition's `boss.yaml` questions or get its own,
+how health and systems scale with more expeditions, and whether it's back to
+back bosses (a gauntlet) or one big mixed fight.
+
+## 14. Custom domain: pytrek.org (12/3/2026)
+Bought **pytrek.org** on Porkbun. Point it at Cloud Run with **Cloud Run domain
+mapping**, not Firebase Hosting (replaces the §5 "later" plan).
+- **Why not Firebase Hosting:** when it forwards to Cloud Run it drops every
+  cookie except one named `__session`, so Better Auth's session cookies would
+  never reach the app. Making it work needs a cookie rename (signs everyone out)
+  and careful cache settings.
+- **Domain mapping:** free (no charge beyond Cloud Run), Google-managed HTTPS
+  certificate, supported in us-central1. Google labels it Preview and "not
+  recommended for production" because of latency (no figure given). Fine for
+  the pilot; measure pytrek.org against the run.app address once it's live.
+- **Exit:** a Google load balancer (~$18–19/mo) if latency is a problem or
+  PyTrek goes commercial. The address stays pytrek.org, so nobody is signed out.
+- **Old address:** `src/proxy.ts` redirects any `*.run.app` request to the
+  address in `BETTER_AUTH_URL`, keeping the path. Sign-in only works on one
+  address. `www.pytrek.org` is forwarded to `pytrek.org` in Porkbun, not mapped.

@@ -15,6 +15,7 @@ import {
   type NoteSection,
   type NoteStamp,
 } from "@/lib/notebook";
+import { notebookFileName, notebookMarkdown } from "@/lib/notebook-export";
 import { NoCopyOut, Stamp, WRITE } from "./page-parts";
 import { COVER, NotebookMark, PAPER, RULED, SideSpiral, TAB_COLORS } from "./spiral";
 
@@ -131,6 +132,8 @@ export function FieldNotebook({ stamp, tabs }: { stamp: NoteStamp; tabs: Noteboo
                     pages={sectionPages}
                     goToPage={goToPage}
                     onNew={() => goToPage(addPage(stamp, section))}
+                    onExport={(tabOnly) => download(notebookFileName(), notebookMarkdown(pages, tabs, tabOnly ? section : undefined))}
+                    anyPages={pages.length > 0}
                   />
                 )}
               </div>
@@ -169,12 +172,16 @@ function Contents({
   pages,
   goToPage,
   onNew,
+  onExport,
+  anyPages,
 }: {
   heading: string;
   subheading: string;
   pages: NotebookPage[];
   goToPage: (id: string) => void;
   onNew: () => void;
+  onExport: (tabOnly: boolean) => void;
+  anyPages: boolean;
 }) {
   return (
     <div>
@@ -194,8 +201,33 @@ function Contents({
       <button type="button" onClick={onNew} className="mt-4 rounded-lg bg-emerald-700 px-4 py-2 font-medium text-white hover:bg-emerald-800">
         New page
       </button>
+      {anyPages && (
+        <p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm text-emerald-900">
+          <span className="text-stone-600">Download as Markdown:</span>
+          {pages.length > 0 && (
+            <button type="button" onClick={() => onExport(true)} className="underline">
+              This tab
+            </button>
+          )}
+          <button type="button" onClick={() => onExport(false)} className="underline">
+            Whole notebook
+          </button>
+        </p>
+      )}
     </div>
   );
+}
+
+/** Save text as a file through the browser's download. */
+function download(fileName: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function PageEditor({

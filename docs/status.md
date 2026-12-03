@@ -63,12 +63,14 @@
 - [x] CodeMirror editor + Pyodide worker ([src/lib/python-runner.ts](../src/lib/python-runner.ts): harness → preload → student code → check, 10 s limit) + the simulated web (`requests` + BeautifulSoup)
 - [x] Lesson pages built 11/19: `/expeditions/web` (lesson list) and `/expeditions/web/<lesson>` (progress bar, coding + concept activities, hints, feedback). **Lesson 1 (HTTP) complete:** 5 checkpoints + milestone, tested in the browser
 - [x] Field notebook (11/25, [decisions.md §12](decisions.md#12-field-notebook-11252026)), browser-only like progress
+- [x] Notebook export to Markdown (12/3): notebook Contents page (this tab / whole notebook) and account page (`/api/me/notebook`)
 - [ ] Progress is **browser-only for now** ([src/lib/local-progress.ts](../src/lib/local-progress.ts)); replace with the attempts/progress API below
 - [ ] Link to the expedition from the homepage / account page (nothing links to `/expeditions/web` yet)
 - [x] Story layer (11/19, [decisions.md §10](decisions.md#10-story-presentation-and-maps-11192026)): Ruth's briefing + TrailTalk reviews on first visit, ranger's sketch map and cork-board case board, lesson intro/outro notes, Milestone clues, SCOUT-7 log messages, no emojis; lesson 1 rewritten with plausible wrong answers
 - [x] Intro/outro notes and clues written for all 8 lessons (11/24); names Ruth Calloway, SCOUT-7, TrailTalk, PythoniaTrails kept
 - [ ] Stop output-only checks being fooled by hard-coded prints: rerun the student's code against a slightly changed site
 - [ ] Later: home page map of all expeditions; scrape the TrailTalk review site before/after the fix
+- [ ] Later (after more expeditions exist): boss gauntlet / ultimate final boss with questions from every expedition ([decisions.md §13](decisions.md#13-boss-fight-11252026))
 - [ ] API + MongoDB writes for `attempts` and `progress` (per [data-model.md](data-model.md))
 - [ ] Sections: create with a join code, join, `enrollments`, `activeSectionId`
 
@@ -108,7 +110,8 @@
 - [ ] Delete local test accounts from the shared database when testing is done (`+pytrek1` test user)
 - [ ] Ask the CS 111 professor about recruiting students and reusing course problems
 - [ ] Holiday dates list for streaks (BYU academic calendar)
-- [ ] Later: custom domain via Firebase Hosting; Resend + domain for email; BYU sign-in (needs BYU IT)
+- [ ] Custom domain pytrek.org via Cloud Run domain mapping ([decisions.md §14](decisions.md#14-custom-domain-pytrekorg-1232026)): verify in Search Console, map, Porkbun DNS, then set `BETTER_AUTH_URL` to https://pytrek.org and redeploy
+- [ ] Later: Resend + domain for email; BYU sign-in (needs BYU IT)
 - [x] Web-unit prototype copied to [prototype/web-trail/](../prototype/web-trail/index.html)
 
 ## Running it locally

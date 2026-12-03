@@ -137,6 +137,12 @@ export async function markSeen(userId: string, expeditionId: string, key: string
   await progress().updateOne({ userId: oid(userId), [path]: { $exists: false } }, { $set: { [path]: new Date(), updatedAt: new Date() } });
 }
 
+/** All of a student's notebook pages, oldest first (for the Markdown export). */
+export async function loadNotes(userId: string): Promise<NotePage[]> {
+  const docs = await notes().find({ userId: oid(userId) }).sort({ "page.createdAt": 1 }).toArray();
+  return docs.map((n) => n.page);
+}
+
 export async function saveNote(userId: string, page: NotePage) {
   await ensureIndexes();
   await notes().updateOne({ userId: oid(userId), pageId: page.id }, { $set: { page, updatedAt: new Date() } }, { upsert: true });

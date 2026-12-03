@@ -31,6 +31,8 @@ async function AccountDetails() {
         ))}
       </dl>
       <Certificates userId={user.id} timeZone={user.timeZone || "America/Denver"} />
+      <NotebookExport />
+      <Feedback />
       <Link href="/expeditions" className="mt-6 block rounded-xl bg-emerald-700 px-5 py-4 text-center text-lg font-semibold text-white hover:bg-emerald-800">
         Back to the Pythonia Map
       </Link>
@@ -73,6 +75,69 @@ async function Certificates({ userId, timeZone }: { userId: string; timeZone: st
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+/** Download every field-notebook page as one Markdown file (built by /api/me/notebook). */
+function NotebookExport() {
+  return (
+    <section className="mt-8" aria-labelledby="notebook-title">
+      <h2 id="notebook-title" className="text-lg font-semibold">
+        Your field notebook
+      </h2>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm dark:border-neutral-800 dark:bg-neutral-900">
+        <p className="text-neutral-600 dark:text-neutral-400">Keep your notes: every page, grouped by expedition and lesson.</p>
+        <a
+          href="/api/me/notebook"
+          download
+          className="rounded-lg border border-emerald-700 px-3 py-1.5 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950"
+        >
+          Download (.md)
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/** Google Forms for pilot feedback (they open in a new tab). */
+const FEEDBACK_LINKS = [
+  {
+    title: "Report a bug or suggest a feature",
+    description: "Something broken, confusing, or missing? Tell us.",
+    href: "https://docs.google.com/forms/d/e/1FAIpQLSe2amJ7VhJHGoaOCWmQV_HoBgh4yc_nmrjlBef1Ctlo-HI0Pw/viewform",
+  },
+  {
+    title: "CS 111 students: quick survey",
+    description: "How did PyTrek compare to your CS 111 class material?",
+    href: "https://docs.google.com/forms/d/e/1FAIpQLSduecXcYVxgAnImlLStXkYp0oL__gbKagliZdP-35yicu10Hw/viewform",
+  },
+];
+
+function Feedback() {
+  return (
+    <section className="mt-8" aria-labelledby="feedback-title">
+      <h2 id="feedback-title" className="text-lg font-semibold">
+        Feedback
+      </h2>
+      <ul className="mt-2 divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-900">
+        {FEEDBACK_LINKS.map((f) => (
+          <li key={f.href} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+            <div>
+              <p className="font-medium">{f.title}</p>
+              <p className="text-neutral-600 dark:text-neutral-400">{f.description}</p>
+            </div>
+            <a
+              href={f.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-emerald-700 px-3 py-1.5 font-medium text-emerald-800 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950"
+            >
+              Open form<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
