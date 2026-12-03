@@ -10,6 +10,8 @@ content/
     expedition.yaml             title, story, characters, lesson order, final deduction
     briefing.md                 the senior ranger's opening note (first visit)
     reviews.yaml                funny lost-hiker reviews shown after the briefing
+    boss.yaml                   boss fight questions; holds the answers, so git-ignored (local only)
+    boss.example.yaml           committed format sample for boss.yaml (made-up questions)
     harness.py                  Python loaded before every activity (fake requests, check helpers)
     sites/<host>/               simulated websites: pythoniatrails.test and trailtalk.test
     workspace/                  files in the student's working folder (byuimage.py, access.log)

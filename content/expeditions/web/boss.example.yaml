@@ -1,0 +1,81 @@
+# FORMAT SAMPLE ONLY. The real boss fight lives in boss.yaml next to this
+# file. It holds every answer, so it is git-ignored and never committed; the
+# app is deployed from a local copy. Without boss.yaml the summit shows
+# "coming soon". The questions below are made up to show the format and are
+# not the ones students see.
+#
+# One system per lesson, 6 questions each in the real file: 2 easy, 2 medium, 2 hard.
+#   easy    1 damage: concept, multiple choice, 20 seconds
+#   medium  2 damage: read code (predict the output or find the bug), multiple choice, 60 seconds
+#   hard    3 damage: type the missing code; real Python runs it, 150 seconds
+# The first choice is always the right one; the app will shuffle them.
+# `prints: true` means the right choice is exactly what the code prints.
+# Hard questions: `code` ends with example calls and what they should print;
+# `solution` replaces the line(s) marked TODO; every `tests` line must be True.
+address: trailtalk.test/agents/scout-7
+opening: >-
+  This is SCOUT-7's control page. It won't stand down for anyone who doesn't
+  speak the web as well as it does.
+# Typed out once, the first time a student opens the summit.
+greeting:
+  - line: "visitor detected."
+  - line: "shut me down if you can."
+# Said on every later visit, before "Shut it down".
+again: "you again."
+# Typed out when a student wins, before SCOUT-7's screen powers off.
+shutdown:
+  - "shutdown acknowledged."
+# Typed out when a student loses, after the screen glitches.
+gameOver:
+  - "game over."
+hurt: "minor setback. recalculating."
+wrong: "incorrect. efficiency +5%."
+giveUp: "surrender accepted."
+timeout: "time expired."
+victory: "intruder removed."
+defeat: "shutdown acknowledged."
+closing:
+  title: Trail markers restored
+  text: |
+    Ruth's closing note goes here.
+
+systems:
+  - lesson: http
+    name: Sample system
+    taunt: "a sample taunt."
+    offline: "sample system offline."
+    easy:
+      - id: sample-easy-1
+        ask: Which part of a URL names the website?
+        choices:
+          - The domain
+          - The path
+          - The query string
+          - The fragment
+    medium:
+      - id: sample-medium-1
+        ask: What does this print?
+        prints: true
+        code: |
+          parts = "a/b/c".split("/")
+          print(len(parts))
+        choices:
+          - "3"
+          - "2"
+          - "5"
+          - "1"
+    hard:
+      - id: sample-hard-1
+        ask: Finish shout(word) so it returns the word in capital letters.
+        code: |
+          def shout(word):
+              # TODO
+
+          print(shout("trail"))  # TRAIL
+        solution: |
+          def shout(word):
+              return word.upper()
+
+          print(shout("trail"))  # TRAIL
+        tests:
+          - shout("trail") == "TRAIL"

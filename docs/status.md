@@ -78,7 +78,7 @@
 - [x] Story beats written for *The Case of the Missing Trail Markers* ([story-outline.md](story-outline.md))
 - [x] Lessons for all 8 web-unit topics: HTTP, HTML + BeautifulSoup, URLs, `robots.txt`, crawling, images, charts, regex
 - [x] Activities: tweaks, finish-the-code, concept checks, and puzzles in every lesson
-- [x] Boss fight content: 48 questions (11/25). `boss.yaml` isn't committed yet, because the repo is public and it holds the answers
+- [x] Boss fight content: 48 questions (11/25). `boss.yaml` holds the answers, so it is git-ignored and kept local; `boss.example.yaml` shows the format (12/3)
 
 ### 4. Pilot launch (Mon 11/30 – Tue 12/1)
 - [x] Boss fight (11/25, [decisions.md §13](decisions.md#13-boss-fight-11252026)): timed questions, easy/medium/hard, health, restart on loss, best score (browser-only)

@@ -7,3 +7,6 @@
 docs/
 PROJECT_LOG.md
 #!include:.gitignore
+# ...but the boss fight must still be uploaded for deploys (it's git-ignored
+# only so the answers stay out of the public repo).
+!content/expeditions/*/boss.yaml
