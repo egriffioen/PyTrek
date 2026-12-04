@@ -18,6 +18,12 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: Bytespider
 User-agent: meta-externalagent
+User-agent: Meta-ExternalFetcher
+User-agent: FacebookBot
+User-agent: Google-CloudVertexBot
+User-agent: AI2Bot
+User-agent: YouBot
+User-agent: DuckAssistBot
 User-agent: Amazonbot
 User-agent: cohere-ai
 User-agent: cohere-training-data-crawler
