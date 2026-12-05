@@ -37,7 +37,7 @@
 | Homepage | Forest-green banner on a sand page, big sign-up/sign-in buttons, no-sign-in "Hello World" Python demo (Pyodide in a Web Worker, 5-second loop guard) | ✅ Yes (11/19) |
 | Prototype | Web-unit prototype with 5 scraping/crawling checkpoints (temporary folder, not in the repo) | n/a |
 
-**Live site:** https://pytrek-102065497723.us-central1.run.app (redeployed 11/19 with sign-in, email, fonts, and the new homepage)
+**Live site:** https://pytrek.org (Cloud Run domain mapping since 12/3; the old run.app address redirects there)
 
 ### Not built yet
 - Saving progress, attempts, notes, and boss runs to MongoDB (all browser-only today)
@@ -110,7 +110,7 @@
 - [ ] Delete local test accounts from the shared database when testing is done (`+pytrek1` test user)
 - [ ] Ask the CS 111 professor about recruiting students and reusing course problems
 - [ ] Holiday dates list for streaks (BYU academic calendar)
-- [ ] Custom domain pytrek.org via Cloud Run domain mapping ([decisions.md §14](decisions.md#14-custom-domain-pytrekorg-1232026)): verify in Search Console, map, Porkbun DNS, then set `BETTER_AUTH_URL` to https://pytrek.org and redeploy
+- [x] Custom domain pytrek.org via Cloud Run domain mapping ([decisions.md §14](decisions.md#14-custom-domain-pytrekorg-1232026)): verify in Search Console, map, Porkbun DNS, then set `BETTER_AUTH_URL` to https://pytrek.org and redeploy
 - [ ] Later: Resend + domain for email; BYU sign-in (needs BYU IT)
 - [x] Web-unit prototype copied to [prototype/web-trail/](../prototype/web-trail/index.html)
 

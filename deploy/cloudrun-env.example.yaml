@@ -2,7 +2,7 @@
 # and fill in. Secrets (MONGODB_URI, BETTER_AUTH_SECRET, SMTP_PASS) come from
 # Secret Manager instead; see the deploy command in the README.
 MONGODB_DB: "pytrek"
-BETTER_AUTH_URL: "https://pytrek-102065497723.us-central1.run.app"
+BETTER_AUTH_URL: "https://pytrek.org"
 EMAIL_PROVIDER: "smtp"
 SMTP_HOST: "smtp.gmail.com"
 SMTP_PORT: "465"

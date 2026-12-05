@@ -1,0 +1,48 @@
+erDiagram
+    user ||--o{ session : "has (Better Auth)"
+    user ||--o{ account : "sign-in methods (Better Auth)"
+    user ||--|| progress : "has one"
+    user ||--o{ attempts : "makes"
+    user ||--o{ notes : "writes"
+    user ||--o{ bossRuns : "fights"
+
+    user {
+        ObjectId _id
+        string email "unique"
+        string name "display username"
+        bool emailVerified
+        string timeZone
+    }
+    progress {
+        ObjectId userId "unique"
+        object expeditions "{ web: { activities, seen, boss } }"
+        date updatedAt
+    }
+    attempts {
+        ObjectId userId
+        string activityId
+        int activityVersion
+        string expeditionId "copied from content"
+        string lessonId "copied from content"
+        string difficulty "copied from content"
+        string activityType
+        bool correct
+        int hintsUsed
+        string code "passing attempts only"
+        date createdAt "server time"
+    }
+    notes {
+        ObjectId userId
+        string pageId "unique per user"
+        object page "embedded notebook page"
+        date updatedAt
+    }
+    bossRuns {
+        ObjectId userId
+        string runId "unique per user"
+        string expeditionId
+        string status "in-progress | won | lost | abandoned"
+        array questions "embedded answers"
+        object state "fight as the page keeps it"
+        date startedAt
+    }

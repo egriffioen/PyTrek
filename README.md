@@ -45,7 +45,7 @@ Then open http://localhost:8080.
 
 ## Deploying
 
-Live (pilot): https://pytrek-102065497723.us-central1.run.app
+Live (pilot): https://pytrek.org (the old https://pytrek-102065497723.us-central1.run.app address redirects there)
 (health check: `/api/health`)
 
 Deploy to Google Cloud Run (project `pytrek`, region `us-central1`). Cloud Build

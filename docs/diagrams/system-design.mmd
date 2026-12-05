@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph browser["Student's browser (untrusted)"]
+        ui["Next.js React pages<br/>trail map, lessons, notebook,<br/>boss fight, certificate"]
+        editor["Code editor<br/>(CodeMirror)"]
+        subgraph worker["Web Worker"]
+            pyodide["Pyodide<br/>(Python in the browser)"]
+            fakeweb["Simulated web<br/>(fake requests + park site pages)"]
+            checks["Answer checks"]
+        end
+        ui --> editor
+        editor -->|"student code"| pyodide
+        pyodide --> fakeweb
+        pyodide --> checks
+        checks -->|"pass / fail"| ui
+    end
+
+    subgraph gcp["Google Cloud Run (Docker container)"]
+        direction TB
+        next["Next.js server<br/>pages + static lesson content"]
+        api["API routes<br/>progress, attempts, notes,<br/>boss runs, boss grading"]
+        auth["Better Auth<br/>(email + password sessions)"]
+        next --- api
+        api --- auth
+    end
+
+    atlas[("MongoDB Atlas<br/>users, sessions, progress,<br/>attempts, notes, bossRuns")]
+    secrets["Secret Manager<br/>(DB URI, auth secret, SMTP password)"]
+    smtp["Email (SMTP)<br/>verification + password reset"]
+    cdn["jsDelivr CDN<br/>(Pyodide runtime)"]
+    domain["pytrek.org<br/>(Cloud Run domain mapping)"]
+    canvas["Canvas<br/>(student uploads certificate<br/>screenshot; grades live here)"]
+
+    browser -->|"HTTPS + session cookie"| domain
+    domain -->|"maps to"| gcp
+    gcp ==>|"MongoDB driver (TLS)"| atlas
+    secrets -.->|"env at startup"| gcp
+    gcp -->|"sign-in emails"| smtp
+    worker -->|"download once, cached"| cdn
+    browser -.->|"screenshot"| canvas
